@@ -6,13 +6,16 @@ import { pathToFileURL } from "node:url";
 
 const dist = path.resolve("dist");
 const base = process.env.BASE_PATH ?? "/carcat-landing/";
+const staging = process.env.STAGING === "1"; // test site: hidden from search engines, marked with a TEST badge
 const site = (process.env.SITE_URL ?? "https://lamiya2706.github.io/carcat-landing").replace(/\/$/, "");
 const { render, NEWS, SITE: S } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
 // Preload the two fonts every page needs first (Latin Inter + Manrope), so text paints in its final font sooner.
 const fontPreloads = fs.readdirSync(path.join(dist, "assets"))
   .filter((f) => /^(inter|manrope)-latin-wght-normal-.*\.woff2$/.test(f))
   .map((f) => `<link rel="preload" href="${base}assets/${f}" as="font" type="font/woff2" crossorigin>`).join("");
-const template = fs.readFileSync(path.join(dist, "index.html"), "utf8").replace("</title>", "</title>" + fontPreloads);
+const stagingBadge = `<div style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#e5484d;color:#fff;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none">TEST</div>`;
+const template = fs.readFileSync(path.join(dist, "index.html"), "utf8").replace("</title>", "</title>" + fontPreloads)
+  .replace("</body>", staging ? stagingBadge + "</body>" : "</body>");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const abs = (p) => site + "/" + p.replace(/^\/+/, "");
 const toIso = (d) => new Date(d + " UTC").toISOString().slice(0, 10);
@@ -29,7 +32,7 @@ function page({ route, title, description, image, type, jsonld, html }) {
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<meta name="robots" content="index,follow,max-image-preview:large" />`,
+    staging ? `<meta name="robots" content="noindex,nofollow" />` : `<meta name="robots" content="index,follow,max-image-preview:large" />`,
     `<meta property="og:site_name" content="CarCat" />`,
     `<meta property="og:type" content="${type}" />`,
     `<meta property="og:url" content="${url}" />`,
@@ -107,7 +110,7 @@ const urls = [{ loc: abs(""), lastmod: today, pri: "1.0" }, { loc: abs("news/"),
 fs.writeFileSync(path.join(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.pri}</priority></url>`).join("\n") + `\n</urlset>\n`);
-fs.writeFileSync(path.join(dist, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: ${base}get/\nDisallow: ${base}admin/\n\nSitemap: ${abs("sitemap.xml")}\n`);
+fs.writeFileSync(path.join(dist, "robots.txt"), staging ? `User-agent: *\nDisallow: /\n` : `User-agent: *\nAllow: /\nDisallow: ${base}get/\nDisallow: ${base}admin/\n\nSitemap: ${abs("sitemap.xml")}\n`);
 
 // 404: send visitors to the homepage
 fs.writeFileSync(path.join(dist, "404.html"),
