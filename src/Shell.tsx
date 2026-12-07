@@ -30,7 +30,7 @@ export default function Shell({ title, children }: { title: string; children: (l
             <a href={home + "#team"}>{t("Team")}</a>
           </nav>
           <div className="nd-tools">
-            <a href={BUSINESS_URL} target="_blank" rel="noopener" className="cc-biz nd-biz">CarCat Business</a>
+            <a href={BUSINESS_URL} className="cc-biz nd-biz">CarCat Business</a>
             <div className="nd-lang" role="group" aria-label="Language">
               {(["en", "az"] as const).map((lang) => (
                 <button key={lang} type="button" aria-pressed={v.lang === lang} className={v.lang === lang ? "on" : ""} onClick={() => v.setLang(lang)}>
