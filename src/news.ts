@@ -33,7 +33,8 @@ export type Route =
   | { page: "home" }
   | { page: "news"; slug: string }
   | { page: "newsIndex" }
-  | { page: "legal"; doc: "privacy" | "terms" };
+  | { page: "legal"; doc: "privacy" | "terms" }
+  | { page: "business"; tab: "login" | "signup" };
 
 /** Route for a path relative to the site root, e.g. "/news/x/". Unknown paths fall back to home. */
 export const routeFor = (rel: string): Route => {
@@ -41,6 +42,8 @@ export const routeFor = (rel: string): Route => {
   if (p === "/news") return { page: "newsIndex" };
   if (p === "/privacy-policy") return { page: "legal", doc: "privacy" };
   if (p === "/terms-of-service") return { page: "legal", doc: "terms" };
+  if (p === "/business" || p === "/business/login") return { page: "business", tab: "login" };
+  if (p === "/business/signup") return { page: "business", tab: "signup" };
   const m = p.match(/^\/news\/([a-z0-9-]+)$/);
   if (m && NEWS.some((n) => n.slug === m[1])) return { page: "news", slug: m[1] };
   return { page: "home" };

@@ -1,6 +1,7 @@
 import App from "./App";
 import NewsPage, { NewsIndex } from "./NewsPage";
 import LegalPage from "./LegalPage";
+import BusinessAuth from "./business/BusinessAuth";
 import type { Route } from "./news";
 
 export default function Router({ route }: { route: Route }) {
@@ -11,6 +12,8 @@ export default function Router({ route }: { route: Route }) {
       return <NewsIndex />;
     case "legal":
       return <LegalPage doc={route.doc} />;
+    case "business":
+      return <BusinessAuth key={route.tab} tab={route.tab} />;
     default:
       return <App />;
   }

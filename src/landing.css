@@ -453,3 +453,49 @@ a.mp-tag:hover{border-color:#C6F24E!important}
 .hd-link{position:relative;transition:color .2s}.hd-link:hover{color:var(--ink)!important}
 .hd-link.on{color:var(--ink)!important;font-weight:600}
 .hd-link::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:3px;background:#C6F24E;transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}.hd-link.on::after{transform:scaleX(1)}
+/* CarCat Business: log in / sign up */
+.ba-root{min-height:100vh;display:flex;flex-direction:column;background:var(--soft);color:var(--ink);font-family:Inter,system-ui,sans-serif;transition:background .4s,color .4s}
+.ba-hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1360px;width:100%;margin:0 auto;padding:28px 40px;box-sizing:border-box}
+.ba-logo{display:flex;align-items:center;gap:6px;text-decoration:none}.ba-logo img{height:34px;width:auto;display:block}
+.ba-logo span{background:var(--ink);color:var(--page);font-size:8px;font-weight:800;letter-spacing:.06em;padding:2px 4px;border-radius:2px;align-self:flex-end;margin-bottom:3px}
+.ba-lang{display:flex;gap:6px}.ba-lang button{width:34px;height:34px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.ba-lang button.on{background:var(--band);color:#fff}
+.ba-main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 24px 64px}
+.ba-card{position:relative;display:flex;gap:24px;background:var(--card);border-radius:28px;padding:20px;width:100%;max-width:812px;box-sizing:border-box;box-shadow:0 30px 60px -40px rgba(0,0,0,.25)}
+.ba-form{flex:1;display:flex;flex-direction:column;padding:32px 28px 24px;min-height:520px;box-sizing:border-box}
+.ba-form h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+.ba-sub{margin:0 0 24px;color:var(--muted);font-size:15px;line-height:1.45}
+.ba-tabs{display:flex;background:var(--soft2);border-radius:999px;padding:4px;margin-bottom:20px}
+.ba-tabs button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:999px;padding:10px 12px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+.ba-tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ba-fields{display:flex;flex-direction:column;gap:14px}
+.ba-field{display:flex;align-items:center;gap:6px;background:var(--soft2);border-radius:14px;padding:0 16px;height:54px;border:1.5px solid transparent;transition:border-color .2s,background .2s}
+.ba-field:focus-within{border-color:var(--ink);background:var(--card)}
+.ba-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;height:100%}
+.ba-field input::placeholder{color:var(--muted);opacity:.75}.ba-field input:disabled{cursor:not-allowed}
+.ba-prefix{font-size:15px;font-weight:500}
+.ba-eye{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:6px;display:flex}
+.ba-row-end{display:flex;justify-content:flex-end;margin-top:16px}
+.ba-link,.ba-switch button{border:0;background:none;padding:0;font:inherit;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ba-row-end .ba-link{font-size:13px}
+.ba-check{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--muted);cursor:pointer}
+.ba-check input{width:18px;height:18px;accent-color:#111;margin:0;flex:none}
+.ba-check a{color:var(--ink);text-underline-offset:3px}
+.ba-submit{margin-top:24px;height:54px;border:0;border-radius:999px;background:#111111;color:#ffffff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:transform .2s,background-color .2s,opacity .2s}
+.ba-submit:hover:not(:disabled){transform:translateY(-1px)}.ba-submit:disabled{opacity:.45;cursor:not-allowed}
+.cc-root.dark .ba-submit{background:#C6F24E;color:#111}
+.ba-back{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;border:0;background:none;padding:0;margin-bottom:28px;color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.ba-note{margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted)}.ba-note strong{color:var(--ink)}.ba-note .ba-link{font-size:13px}.ba-note.ba-left{text-align:left}
+.ba-locked{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;font-size:14px;font-weight:500}.ba-locked strong{font-size:18px}
+.ba-test{margin:10px 0 0;text-align:center;font-size:12px;color:#b45309;background:#fff7e6;border-radius:8px;padding:6px 8px}
+.ba-error{margin:14px 0 0;color:#d93025;font-size:13px}
+.ba-grow{flex:1;min-height:24px}
+.ba-switch{margin:0;text-align:center;font-size:13px;color:var(--muted)}.ba-switch button{font-size:13px}
+.ba-done{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}.ba-done .ba-submit{margin-top:28px}
+.ba-badge{position:relative;width:64px;height:64px;margin:0 auto 22px}
+.ba-badge i{position:absolute;width:6px;height:6px;border-radius:1px;background:#C6F24E;animation:ba-pop 1.6s ease-out infinite alternate}
+.ba-badge .c1{left:-14px;top:6px;transform:rotate(25deg)}.ba-badge .c2{right:-12px;top:-6px;background:#bbb}.ba-badge .c3{right:-18px;top:30px;transform:rotate(-20deg)}.ba-badge .c4{left:-18px;top:40px;background:#ccc}.ba-badge .c5{left:22px;top:-16px;background:#999;width:4px;height:4px}
+@keyframes ba-pop{to{translate:0 -4px;opacity:.6}}
+.ba-photo{width:346px;flex:none;border-radius:20px;overflow:hidden;background:#e4e3e5}.ba-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ba-close{position:absolute;top:36px;right:36px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#111;text-decoration:none;transition:background .2s}.ba-close:hover{background:rgba(255,255,255,.7)}
+@media (max-width:820px){.ba-photo{display:none}.ba-close{top:16px;right:16px;color:var(--ink)}.ba-card{padding:8px}.ba-form{padding:40px 20px 20px;min-height:0}.ba-hdr{padding:20px}.ba-main{align-items:flex-start;padding:8px 16px 40px}.ba-form h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.ba-badge i{animation:none}}
