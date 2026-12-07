@@ -11,6 +11,30 @@ npm run build    # production build into dist/
 Every push to `main` builds and deploys to GitHub Pages via `.github/workflows/deploy.yml`.
 For a custom domain (e.g. carcat.app), build with `BASE_PATH=/` and add a `public/CNAME` file.
 
+## Test site (staging)
+
+Push to the `staging` branch to see changes on the test site before they go live
+(`.github/workflows/deploy-staging.yml`). It is published to the separate repo
+`Lamiya2706/carcat-landing-staging`, shows the live published content (read-only),
+has no admin panel, is hidden from search engines (`noindex`, `robots.txt: Disallow: /`)
+and carries a red **TEST** badge.
+
+```bash
+git checkout -b staging        # or: git checkout staging && git merge main
+git push origin staging        # → https://lamiya2706.github.io/carcat-landing-staging/
+# happy with it? merge staging into main → carcat.app
+```
+
+Local check of the staging build: `STAGING=1 npm run build:fast && npm run preview`.
+
+One-time setup:
+1. Create an empty public repo `Lamiya2706/carcat-landing-staging`.
+2. Make a deploy key: `ssh-keygen -t ed25519 -C staging-deploy -f staging_key -N ""`.
+3. In **carcat-landing-staging** → Settings → Deploy keys → add `staging_key.pub`, tick *Allow write access*.
+4. In **carcat-landing** → Settings → Secrets and variables → Actions → new secret `STAGING_DEPLOY_KEY` = contents of `staging_key`. Then delete both key files.
+5. Push to `staging` once; then in **carcat-landing-staging** → Settings → Pages → Source: *Deploy from a branch*, `gh-pages` / root.
+6. Optional domain: add a DNS `CNAME staging → lamiya2706.github.io` and set the repository variable `STAGING_DOMAIN=staging.carcat.app` in **carcat-landing**.
+
 - Copy: English strings live inline in `src/App.tsx`; Azerbaijani translations are in `src/i18n.ts`.
 - Behaviour (hero steps, scroll reveal, partner map rotation, menu, theme, language): `src/useLanding.ts`.
 - Styles: `src/landing.css`.

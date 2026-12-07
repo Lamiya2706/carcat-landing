@@ -1,0 +1,62 @@
+name: Deploy test site (staging)
+
+# Every push to the `staging` branch builds the site and publishes it to the separate
+# Lamiya2706/carcat-landing-staging repo (GitHub Pages allows only one site per repo).
+# The test site reads the live published content, has no admin panel, is hidden from
+# search engines and shows a red TEST badge. main / carcat.app are not touched.
+#
+# One-time setup: see "Test site (staging)" in README.md.
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cache node_modules
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.deps.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+      # Optional custom domain: set the repository variable STAGING_DOMAIN (e.g. staging.carcat.app).
+      - name: Configure staging build
+        run: |
+          echo "STAGING=1" >> "$GITHUB_ENV"
+          if [ -n "${{ vars.STAGING_DOMAIN }}" ]; then
+            echo "BASE_PATH=/" >> "$GITHUB_ENV"
+            echo "SITE_URL=https://${{ vars.STAGING_DOMAIN }}" >> "$GITHUB_ENV"
+          else
+            echo "BASE_PATH=/carcat-landing-staging/" >> "$GITHUB_ENV"
+            echo "SITE_URL=https://lamiya2706.github.io/carcat-landing-staging" >> "$GITHUB_ENV"
+          fi
+      - name: Pull published content from Supabase (read-only)
+        run: node scripts/fetch-content.mjs
+      - run: npx tsc -b
+      - run: npm run build:fast
+      - name: Publish to the staging repo
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          deploy_key: ${{ secrets.STAGING_DEPLOY_KEY }}
+          external_repository: Lamiya2706/carcat-landing-staging
+          publish_branch: gh-pages
+          publish_dir: ./dist
+          cname: ${{ vars.STAGING_DOMAIN }}
+          force_orphan: true
+          commit_message: "staging: ${{ github.sha }}"
