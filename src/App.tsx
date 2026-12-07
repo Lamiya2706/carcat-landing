@@ -22,6 +22,30 @@ import img_d9166747 from "./assets/screen-service.webp";
 
 
 
+const NAV_IDS = ["how", "centers", "news", "team", "partners-centers"];
+
+/** Which nav section is under the header right now (for the active link). */
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = React.useState("");
+  React.useEffect(() => {
+    const onScroll = () => {
+      const y = 120;
+      let cur = "";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= y) cur = id;
+      }
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      setActive(atEnd ? ids[ids.length - 1] : cur);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, [ids]);
+  return active;
+}
+
 const ArrowUpRight = () => (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>);
 
 /** Header right side on desktop: CarCat Business link + a globe button with language and theme. */
@@ -36,8 +60,8 @@ function HeaderPrefs({ v, t }: { v: ReturnType<typeof useLanding>["v"]; t: (s: s
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [open]);
-  const seg = (on: boolean): React.CSSProperties => ({border: "0", background: on ? "var(--band)" : "transparent", color: on ? "#ffffff" : "var(--ink2)", borderRadius: "999px", padding: "7px 14px", font: "inherit", cursor: "pointer"});
-  const row: React.CSSProperties = {display: "flex", background: "var(--soft)", borderRadius: "999px", padding: "3px", fontSize: "13px", fontWeight: "600"};
+  const seg = (on: boolean): React.CSSProperties => ({border: "0", background: on ? "var(--band)" : "transparent", color: on ? "#ffffff" : "var(--ink2)", borderRadius: "999px", padding: "4px 10px", font: "inherit", cursor: "pointer", flex: "1"});
+  const row: React.CSSProperties = {display: "flex", background: "var(--soft)", borderRadius: "999px", padding: "2px", fontSize: "12px", fontWeight: "600"};
   return (
     <div ref={ref} className="hd-desk" style={{position: "relative", display: "flex", alignItems: "center", gap: "8px", background: "var(--card)", borderRadius: "999px", padding: "4px"}}>
       <a href={BUSINESS_URL} className="cc-biz" style={{display: "flex", alignItems: "center", gap: "10px", background: "#111111", color: "#ffffff", textDecoration: "none", borderRadius: "999px", padding: "11px 20px", fontSize: "15px", fontWeight: "600", whiteSpace: "nowrap"}}>CarCat Business<ArrowUpRight /></a>
@@ -45,7 +69,7 @@ function HeaderPrefs({ v, t }: { v: ReturnType<typeof useLanding>["v"]; t: (s: s
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
       </button>
       {open && (
-        <div role="group" aria-label={t("Language and theme")} style={{position: "absolute", top: "calc(100% + 8px)", right: "0", background: "var(--card)", border: "1px solid var(--line)", borderRadius: "18px", padding: "8px", display: "flex", flexDirection: "column", gap: "8px", boxShadow: "0 14px 32px -18px rgba(0,0,0,.35)", zIndex: "20"}}>
+        <div role="group" aria-label={t("Language and theme")} style={{position: "absolute", top: "calc(100% + 8px)", right: "0", background: "var(--card)", border: "1px solid var(--line)", borderRadius: "14px", padding: "6px", display: "flex", flexDirection: "column", gap: "6px", minWidth: "128px", boxShadow: "0 14px 32px -18px rgba(0,0,0,.35)", zIndex: "20"}}>
           <div style={row}>
             <button type="button" onClick={() => v.setLang("en")} aria-pressed={v.lang === "en"} style={seg(v.lang === "en")}>EN</button>
             <button type="button" onClick={() => v.setLang("az")} aria-pressed={v.lang === "az"} style={seg(v.lang === "az")}>AZ</button>
@@ -62,19 +86,21 @@ function HeaderPrefs({ v, t }: { v: ReturnType<typeof useLanding>["v"]; t: (s: s
 
 export default function App() {
   const { v, t } = useLanding();
+  const active = useActiveSection(NAV_IDS);
+  const navCls = (id: string) => "hd-link" + (active === id ? " on" : "");
   return (
       <div className={v.rootCls} style={{display: "flex", flexDirection: "column", fontFamily: "Inter, system-ui, sans-serif", color: "var(--ink)", background: "var(--page)", width: "100%", minWidth: "0", transition: "background .4s, color .4s"}}>
 
       {/* NAV */}
-      <header style={{position: "sticky", top: "0", zIndex: "10", background: "var(--hdr2)", borderBottom: "1px solid var(--line)"}}>
+      <header style={{position: "sticky", top: "0", zIndex: "10", background: "var(--hdr2)"}}>
       <div style={{maxWidth: "1200px", margin: "0 auto", padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap"}}>
       <a href="#top" aria-label="CarCat home" style={{display: "flex", alignItems: "center", textDecoration: "none"}}><img src={img_bec8cbd1} className="cc-logo" alt="CarCat, always ready to drive" style={{height: "40px", width: "auto", display: "block"}} /></a>
       <nav className="hd-desk" aria-label="Main" style={{display: "flex", gap: "28px", flexWrap: "wrap", fontSize: "15px", fontWeight: "500", background: "var(--card)", borderRadius: "999px", padding: "14px 28px"}}>
-      <a href="#how" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("How it works")}</a>
-      <a href="#centers" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("For service centers")}</a>
-      <a href="#news" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("News")}</a>
-      <a href="#team" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("Team")}</a>
-      <a href="#partners-centers" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("Partners")}</a>
+      <a href="#how" className={navCls("how")} aria-current={active === "how" ? "true" : undefined} style={{textDecoration: "none", color: "var(--ink2)"}}>{t("How it works")}</a>
+      <a href="#centers" className={navCls("centers")} aria-current={active === "centers" ? "true" : undefined} style={{textDecoration: "none", color: "var(--ink2)"}}>{t("For service centers")}</a>
+      <a href="#news" className={navCls("news")} aria-current={active === "news" ? "true" : undefined} style={{textDecoration: "none", color: "var(--ink2)"}}>{t("News")}</a>
+      <a href="#team" className={navCls("team")} aria-current={active === "team" ? "true" : undefined} style={{textDecoration: "none", color: "var(--ink2)"}}>{t("Team")}</a>
+      <a href="#partners-centers" className={navCls("partners-centers")} aria-current={active === "partners-centers" ? "true" : undefined} style={{textDecoration: "none", color: "var(--ink2)"}}>{t("Partners")}</a>
       </nav>
       <div style={{display: "flex", alignItems: "center", gap: "12px"}}>
       <HeaderPrefs v={v} t={t} />

@@ -450,3 +450,6 @@ a.mp-tag:hover{border-color:#C6F24E!important}
 .cc-root.dark .cc-biz{background:#C6F24E!important;color:#111111!important}
 .nd-biz{background:#111111;color:#ffffff;text-decoration:none;border-radius:999px;padding:11px 20px;font-size:15px;font-weight:600;white-space:nowrap}
 @media (max-width:640px){.nd-biz{display:none}}
+.hd-link{position:relative;transition:color .2s}.hd-link:hover{color:var(--ink)!important}
+.hd-link.on{color:var(--ink)!important;font-weight:600}
+.hd-link::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:3px;background:#C6F24E;transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}.hd-link.on::after{transform:scaleX(1)}
