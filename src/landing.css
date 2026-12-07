@@ -501,7 +501,7 @@ a.mp-tag:hover{border-color:#C6F24E!important}
 @media (max-width:820px){.ba-photo{display:none}.ba-card{padding:8px}.ba-form{padding:40px 20px 20px;min-height:0}.ba-hdr{padding:20px}.ba-main{align-items:flex-start;padding:8px 16px 40px}.ba-form h1{font-size:26px}}
 @media (prefers-reduced-motion:reduce){.ba-badge i{animation:none}}
 .ba-step{flex:1;display:flex;flex-direction:column;animation:ba-in .35s cubic-bezier(.2,.8,.2,1)}
-.ba-fade{animation:ba-in .35s cubic-bezier(.2,.8,.2,1)}.ba-head{min-height:118px}
+.ba-fade{display:flex;flex-direction:column;animation:ba-in .35s cubic-bezier(.2,.8,.2,1)}.ba-head{min-height:118px}
 @keyframes ba-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ba-step,.ba-fade{animation:none}.ba-tabs::before{transition:none}}
 /* Input component (Figma: Components / Input). Variants: .ci-grey on white cards, .ci-white on grey pages */
