@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { useLanding } from "../useLanding";
 import logo from "../assets/carcat-business-logo.svg";
 import photo from "../assets/business-auth.webp";
+import badge from "../assets/success-badge.webp";
 import "@fontsource-variable/dm-sans";
 import Input from "./Input";
 import { businessAuth, TEST_CODE, TEST_MODE } from "./auth";
@@ -320,8 +321,8 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
     body = (
       <div className="ba-done">
         <div className="ba-badge" aria-hidden="true">
-          <i className="c1" /><i className="c2" /><i className="c3" /><i className="c4" /><i className="c5" />
-          <svg width="64" height="64" viewBox="0 0 64 64"><path d="M32 3l6.5 4.6 7.9-.3 3 7.3 6.9 3.9-1 7.9 3.6 7.1-5.2 6 .1 7.9-7.6 2.2-4.4 6.6-7.8-1.6L32 61l-6.5-4.6-7.9.3-3-7.3-6.9-3.9 1-7.9L5.1 30.5l5.2-6-.1-7.9 7.6-2.2 4.4-6.6 7.8 1.6z" fill="#1a1a1a" /><path d="M22 32.5l7 7 13-14" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <img src={badge} alt="" width="124" height="100" />
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => <i key={n} className={"bc bc" + n} />)}
         </div>
         <h1>{created ? t("Account created!") : t("Password updated!")}</h1>
         <p className="ba-sub">{created ? t("Your business account is ready. Log in to continue") : t("Your password has been successfully changed")}</p>
