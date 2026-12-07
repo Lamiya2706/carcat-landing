@@ -9,6 +9,7 @@ import app_head from "./assets/app/s3-head.webp";
 import app_list from "./assets/app/s3-list.webp";
 import React from "react";
 import { useLanding } from "./useLanding";
+import { BUSINESS_URL } from "./business";
 import { NEWS, newsUrl } from "./news";
 import { CENTERS, PARTNERS, SPONSORS, TEAM, isShown, media } from "./content";
 import historyPreview from "./assets/history-preview.webp";
@@ -21,6 +22,44 @@ import img_d9166747 from "./assets/screen-service.webp";
 
 
 
+const ArrowUpRight = () => (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>);
+
+/** Header right side on desktop: CarCat Business link + a globe button with language and theme. */
+function HeaderPrefs({ v, t }: { v: ReturnType<typeof useLanding>["v"]; t: (s: string) => string }) {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  const seg = (on: boolean): React.CSSProperties => ({border: "0", background: on ? "var(--band)" : "transparent", color: on ? "#ffffff" : "var(--ink2)", borderRadius: "999px", padding: "7px 14px", font: "inherit", cursor: "pointer"});
+  const row: React.CSSProperties = {display: "flex", background: "var(--soft)", borderRadius: "999px", padding: "3px", fontSize: "13px", fontWeight: "600"};
+  return (
+    <div ref={ref} className="hd-desk" style={{position: "relative", display: "flex", alignItems: "center", gap: "8px", background: "var(--card)", borderRadius: "999px", padding: "4px"}}>
+      <a href={BUSINESS_URL} target="_blank" rel="noopener" className="cc-biz" style={{display: "flex", alignItems: "center", gap: "10px", background: "#111111", color: "#ffffff", textDecoration: "none", borderRadius: "999px", padding: "11px 20px", fontSize: "15px", fontWeight: "600", whiteSpace: "nowrap"}}>CarCat Business<ArrowUpRight /></a>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label={t("Language and theme")} title={t("Language and theme")} style={{width: "42px", height: "42px", borderRadius: "50%", border: "1px solid var(--line)", background: "var(--soft)", color: "var(--ink)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: "0"}}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+      </button>
+      {open && (
+        <div role="group" aria-label={t("Language and theme")} style={{position: "absolute", top: "calc(100% + 8px)", right: "0", background: "var(--card)", border: "1px solid var(--line)", borderRadius: "18px", padding: "8px", display: "flex", flexDirection: "column", gap: "8px", boxShadow: "0 14px 32px -18px rgba(0,0,0,.35)", zIndex: "20"}}>
+          <div style={row}>
+            <button type="button" onClick={() => v.setLang("en")} aria-pressed={v.lang === "en"} style={seg(v.lang === "en")}>EN</button>
+            <button type="button" onClick={() => v.setLang("az")} aria-pressed={v.lang === "az"} style={seg(v.lang === "az")}>AZ</button>
+          </div>
+          <div style={row}>
+            <button type="button" onClick={() => v.isDark && v.toggleDark()} aria-pressed={v.isLight} style={seg(v.isLight)}>{t("Light")}</button>
+            <button type="button" onClick={() => v.isLight && v.toggleDark()} aria-pressed={v.isDark} style={seg(v.isDark)}>{t("Dark")}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   const { v, t } = useLanding();
   return (
@@ -30,7 +69,7 @@ export default function App() {
       <header style={{position: "sticky", top: "0", zIndex: "10", background: "var(--hdr)", borderBottom: "1px solid var(--line)"}}>
       <div style={{maxWidth: "1200px", margin: "0 auto", padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap"}}>
       <a href="#top" aria-label="CarCat home" style={{display: "flex", alignItems: "center", textDecoration: "none"}}><img src={img_bec8cbd1} className="cc-logo" alt="CarCat, always ready to drive" style={{height: "40px", width: "auto", display: "block"}} /></a>
-      <nav className="hd-desk" aria-label="Main" style={{display: "flex", gap: "28px", flexWrap: "wrap", fontSize: "15px", fontWeight: "500"}}>
+      <nav className="hd-desk" aria-label="Main" style={{display: "flex", gap: "28px", flexWrap: "wrap", fontSize: "15px", fontWeight: "500", background: "var(--card)", borderRadius: "999px", padding: "14px 28px"}}>
       <a href="#how" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("How it works")}</a>
       <a href="#centers" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("For service centers")}</a>
       <a href="#news" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("News")}</a>
@@ -38,11 +77,8 @@ export default function App() {
       <a href="#partners-centers" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("Partners")}</a>
       </nav>
       <div style={{display: "flex", alignItems: "center", gap: "12px"}}>
-      <div className="hd-desk" style={{display: "flex", border: "1px solid var(--line)", borderRadius: "999px", padding: "3px", fontSize: "13px", fontWeight: "600"}}>
-      <button type="button" onClick={() => v.setLang("en")} aria-pressed={v.lang === "en"} style={{border: "0", background: v.lang === "en" ? "var(--band)" : "transparent", color: v.lang === "en" ? "#ffffff" : "var(--ink2)", borderRadius: "999px", padding: "6px 12px", font: "inherit", cursor: "pointer"}}>EN</button>
-      <button type="button" onClick={() => v.setLang("az")} aria-pressed={v.lang === "az"} style={{border: "0", background: v.lang === "az" ? "var(--band)" : "transparent", color: v.lang === "az" ? "#ffffff" : "var(--ink2)", borderRadius: "999px", padding: "6px 12px", font: "inherit", cursor: "pointer"}}>AZ</button>
-      </div>
-      <button type="button" className="cc-theme" onClick={v.toggleDark} aria-label={v.themeLabel} title={v.themeLabel} style={{width: "44px", height: "44px", borderRadius: "50%", border: "1px solid var(--line)", background: "var(--card)", color: "var(--ink)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: "0"}}>
+      <HeaderPrefs v={v} t={t} />
+      <button type="button" className="cc-theme hd-mob" onClick={v.toggleDark} aria-label={v.themeLabel} title={v.themeLabel} style={{width: "44px", height: "44px", borderRadius: "50%", border: "1px solid var(--line)", background: "var(--card)", color: "var(--ink)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: "0"}}>
       {v.isDark && (<><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></>)}
       {v.isLight && (<><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></>)}
       </button>
@@ -58,6 +94,7 @@ export default function App() {
       <a href="#news" onClick={v.closeMenu} style={{textDecoration: "none", color: "var(--ink)", fontSize: "20px", fontWeight: "700", padding: "14px 0", borderBottom: "1px solid var(--line)"}}>{t("News")}</a>
       <a href="#team" onClick={v.closeMenu} style={{textDecoration: "none", color: "var(--ink)", fontSize: "20px", fontWeight: "700", padding: "14px 0", borderBottom: "1px solid var(--line)"}}>{t("Team")}</a>
       <a href="#partners-centers" onClick={v.closeMenu} style={{textDecoration: "none", color: "var(--ink)", fontSize: "20px", fontWeight: "700", padding: "14px 0", borderBottom: "1px solid var(--line)"}}>{t("Partners map")}</a>
+      <a href={BUSINESS_URL} target="_blank" rel="noopener" onClick={v.closeMenu} style={{textDecoration: "none", color: "#ffffff", background: "#111111", borderRadius: "999px", fontSize: "17px", fontWeight: "600", padding: "14px 22px", marginTop: "16px", display: "flex", alignItems: "center", justifyContent: "space-between"}}>CarCat Business<ArrowUpRight /></a>
       <div style={{display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: "16px"}}>
       <div style={{display: "flex", border: "1px solid var(--line)", borderRadius: "999px", padding: "3px", fontSize: "14px", fontWeight: "600"}}><button type="button" onClick={() => v.setLang("en")} aria-pressed={v.lang === "en"} style={{border: "0", background: v.lang === "en" ? "var(--band)" : "transparent", color: v.lang === "en" ? "#ffffff" : "var(--ink2)", borderRadius: "999px", padding: "8px 14px", font: "inherit", cursor: "pointer"}}>EN</button><button type="button" onClick={() => v.setLang("az")} aria-pressed={v.lang === "az"} style={{border: "0", background: v.lang === "az" ? "var(--band)" : "transparent", color: v.lang === "az" ? "#ffffff" : "var(--ink2)", borderRadius: "999px", padding: "8px 14px", font: "inherit", cursor: "pointer"}}>AZ</button></div>
       <button type="button" onClick={v.toggleDark} style={{display: "flex", alignItems: "center", gap: "8px", border: "1px solid var(--line)", background: "var(--card)", color: "var(--ink)", borderRadius: "999px", padding: "10px 16px", font: "inherit", fontSize: "14px", fontWeight: "600", cursor: "pointer"}}>{v.themeLabel}</button>

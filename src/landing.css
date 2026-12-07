@@ -445,3 +445,8 @@ a.mp-tag:hover{border-color:#C6F24E!important}
 .ph-tap3{animation:ph-tap3 11s ease-out infinite}
 @keyframes ph-tap3{0%,4%{opacity:0;transform:scale(.4)}6%{opacity:.95;transform:scale(.5)}12%{opacity:0;transform:scale(1.5)}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ph-f,.ph-tap,.ph-zoom,.ph-list{animation:none!important}.ph-f1{opacity:1}.ph-note{animation:none!important}}
+
+.cc-biz{transition:transform .2s,background-color .2s,color .2s}.cc-biz:hover{transform:translateY(-1px);background:#C6F24E!important;color:#111111!important}
+.cc-root.dark .cc-biz{background:#C6F24E!important;color:#111111!important}
+.nd-biz{background:#111111;color:#ffffff;text-decoration:none;border-radius:999px;padding:11px 20px;font-size:15px;font-weight:600;white-space:nowrap}
+@media (max-width:640px){.nd-biz{display:none}}
