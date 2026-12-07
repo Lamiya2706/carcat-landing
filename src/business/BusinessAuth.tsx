@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useLanding } from "../useLanding";
-import logo from "../assets/carcat-logo.png";
+import logo from "../assets/carcat-business-logo.svg";
 import photo from "../assets/business-auth.webp";
 import "@fontsource-variable/dm-sans";
+import Input from "./Input";
 import { businessAuth, TEST_CODE, TEST_MODE } from "./auth";
 
 type Tab = "login" | "signup";
@@ -36,7 +37,12 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
   const [showPw, setShowPw] = useState(false);
   const [agree, setAgree] = useState(false);
   const [code, setCode] = useState("");
-  const [error, setError] = useState("");
+  const [error, setErrorState] = useState("");
+  const [errField, setErrField] = useState<"" | "phone" | "password" | "code">("");
+  const setError = (msg: string, field: "" | "phone" | "password" | "code" = "") => {
+    setErrorState(msg);
+    setErrField(msg ? field : "");
+  };
   const [busy, setBusy] = useState(false);
   const [resendAt, setResendAt] = useState(0);
   const [restrictedUntil, setRestrictedUntil] = useState(0);
@@ -105,24 +111,24 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
     e.preventDefault();
     if (busy) return;
     if (step === "login") {
-      if (!phoneOk) return setError(t("Enter your 9-digit mobile number."));
-      if (!password) return setError(t("Enter your password."));
+      if (!phoneOk) return setError(t("Enter your 9-digit mobile number."), "phone");
+      if (!password) return setError(t("Enter your password."), "password");
       return run(async () => {
         const r = await businessAuth.login(fullPhone, password);
         if (!r.ok) setError(t(r.error));
       });
     }
     if (step === "signup") {
-      if (!phoneOk) return setError(t("Enter your 9-digit mobile number."));
+      if (!phoneOk) return setError(t("Enter your 9-digit mobile number."), "phone");
       if (!agree) return setError(t("Please agree to the Terms of Service and Privacy Policy."));
       return sendCode("signup");
     }
     if (step === "forgot") {
-      if (!phoneOk) return setError(t("Enter your 9-digit mobile number."));
+      if (!phoneOk) return setError(t("Enter your 9-digit mobile number."), "phone");
       return sendCode("reset");
     }
     if (step === "verify") {
-      if (code.length !== 6) return setError(t("Enter the 6-digit code."));
+      if (code.length !== 6) return setError(t("Enter the 6-digit code."), "code");
       return run(async () => {
         const r = await businessAuth.verifyCode(fullPhone, code);
         if (!r.ok && r.restrictedUntil) {
@@ -130,13 +136,13 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
           setStep("restricted");
           return;
         }
-        if (!r.ok) return setError(t(r.error));
+        if (!r.ok) return setError(t(r.error), "code");
         setPassword("");
         setStep(flow === "signup" ? "createPassword" : "newPassword");
       });
     }
     if (step === "newPassword" || step === "createPassword") {
-      if (!pwOk) return setError(t("Use at least 8 characters."));
+      if (!pwOk) return setError(t("Use at least 8 characters."), "password");
       return run(async () => {
         const r = await businessAuth.setPassword(fullPhone, password, flow);
         if (!r.ok) return setError(t(r.error));
@@ -152,40 +158,43 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
     if (step === "newPassword" || step === "createPassword") return setStep("verify");
   };
 
+  const fe = (f: string) => (errField === f ? error : undefined);
+  const eye = password ? (
+    <button type="button" className="ba-eye" onClick={() => setShowPw((x) => !x)} aria-label={t(showPw ? "Hide password" : "Show password")} aria-pressed={showPw}>
+      {showPw ? (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.3 6.3C4.3 7.6 2.8 9.6 2 12c1 2.5 5 7 10 7 1.6 0 3.1-.4 4.4-1.1" /></svg>
+      ) : (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+      )}
+    </button>
+  ) : null;
   const phoneField = (
-    <label className="ba-field">
-      <span className="ba-prefix">+994</span>
-      <input
-        ref={firstField}
-        type="tel"
-        inputMode="numeric"
-        autoComplete="tel-national"
-        aria-label={t("Mobile number")}
-        placeholder="XX XXX XX XX"
-        value={fmtPhone(phone)}
-        onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").replace(/^994/, "").replace(/^0/, "").slice(0, 9))}
-      />
-    </label>
+    <Input
+      inputRef={firstField}
+      label={t("Mobile number")}
+      prefix="+994"
+      placeholder="XX XXX XX XX"
+      type="tel"
+      inputMode="numeric"
+      autoComplete="tel-national"
+      clearable
+      clearLabel={t("Clear")}
+      error={fe("phone")}
+      value={fmtPhone(phone)}
+      onChange={(val) => { setPhone(val.replace(/\D/g, "").replace(/^994/, "").replace(/^0/, "").slice(0, 9)); if (errField === "phone") setError(""); }}
+    />
   );
-  const passwordField = (placeholder: string, autoComplete: string, ref?: typeof firstField) => (
-    <label className="ba-field">
-      <input
-        ref={ref}
-        type={showPw ? "text" : "password"}
-        autoComplete={autoComplete}
-        aria-label={placeholder}
-        placeholder={placeholder}
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      {password && <button type="button" className="ba-eye" onClick={() => setShowPw((s) => !s)} aria-label={t(showPw ? "Hide password" : "Show password")} aria-pressed={showPw}>
-        {showPw ? (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.3 6.3C4.3 7.6 2.8 9.6 2 12c1 2.5 5 7 10 7 1.6 0 3.1-.4 4.4-1.1" /></svg>
-        ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
-        )}
-      </button>}
-    </label>
+  const passwordField = (label: string, autoComplete: string, ref?: typeof firstField) => (
+    <Input
+      inputRef={ref}
+      label={label}
+      type={showPw ? "text" : "password"}
+      autoComplete={autoComplete}
+      error={fe("password")}
+      end={eye}
+      value={password}
+      onChange={(val) => { setPassword(val); if (errField === "password") setError(""); }}
+    />
   );
 
   const tabs = (
@@ -209,7 +218,7 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
   const submitBtn = (label: string, disabled = false) => (
     <button type="submit" className="ba-submit" disabled={busy || disabled}>{busy ? t("Please wait…") : label}</button>
   );
-  const err = error ? <p className="ba-error" role="alert">{error}</p> : null;
+  const err = error && !errField ? <p className="ba-error" role="alert">{error}</p> : null;
 
   let body: ReactNode;
   if (step === "login" || step === "signup") {
@@ -262,19 +271,17 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
         <h1>{locked ? t("Verification restricted") : t("Verify your number")}</h1>
         <p className="ba-sub">{locked ? t("You've reached the maximum number of verification attempts") : `${t("Enter the 6-digit code sent to")} +994 ${fmtPhone(phone)}`}</p>
         <div className="ba-fields">
-          <label className="ba-field">
-            <input
-              ref={firstField}
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              aria-label={t("Enter 6-digit code")}
-              placeholder={t("Enter 6-digit code")}
-              disabled={locked}
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            />
-          </label>
+          <Input
+            inputRef={firstField}
+            label={t("Enter 6-digit code")}
+            placeholder="______"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            disabled={locked}
+            error={fe("code")}
+            value={code}
+            onChange={(val) => { setCode(val.replace(/\D/g, "").slice(0, 6)); if (errField === "code") setError(""); }}
+          />
         </div>
         {locked ? (
           <div className="ba-locked" aria-live="polite">
@@ -327,8 +334,7 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
     <div className={v.rootCls + " ba-root"}>
       <header className="ba-hdr">
         <a href={home} className="ba-logo" aria-label="CarCat home">
-          <img src={logo} className="cc-logo" alt="CarCat" />
-          <span>BUSINESS</span>
+          <img src={logo} alt="CarCat Business" width="132" height="32" />
         </a>
         <div className="ba-lang" role="group" aria-label="Language">
           {(["en", "az"] as const).map((l) => (

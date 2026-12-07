@@ -18,6 +18,7 @@ export const AZ: Record<string, string> = {
   "Switch to light mode": "İşıqlı rejimə keç",
   "Switch to dark mode": "Qaranlıq rejimə keç",
   "Language and theme": "Dil və rejim",
+  "Clear": "Təmizlə",
   "Log in": "Daxil ol",
   "Sign up": "Qeydiyyatdan keç",
   "Log In": "Daxil ol",
