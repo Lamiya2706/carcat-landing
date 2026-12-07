@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { useLanding } from "../useLanding";
 import logo from "../assets/carcat-logo.png";
 import photo from "../assets/business-auth.webp";
+import "@fontsource-variable/dm-sans";
 import { businessAuth, TEST_CODE, TEST_MODE } from "./auth";
 
 type Tab = "login" | "signup";
@@ -177,18 +178,18 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
-      <button type="button" className="ba-eye" onClick={() => setShowPw((s) => !s)} aria-label={t(showPw ? "Hide password" : "Show password")} aria-pressed={showPw}>
+      {password && <button type="button" className="ba-eye" onClick={() => setShowPw((s) => !s)} aria-label={t(showPw ? "Hide password" : "Show password")} aria-pressed={showPw}>
         {showPw ? (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.3 6.3C4.3 7.6 2.8 9.6 2 12c1 2.5 5 7 10 7 1.6 0 3.1-.4 4.4-1.1" /></svg>
         ) : (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
         )}
-      </button>
+      </button>}
     </label>
   );
 
   const tabs = (
-    <div className="ba-tabs" role="tablist" aria-label={t("Log in or sign up")}>
+    <div className={"ba-tabs" + (step === "signup" ? " right" : "")} role="tablist" aria-label={t("Log in or sign up")}>
       <button type="button" role="tab" aria-selected={step === "login"} className={step === "login" ? "on" : ""} onClick={() => switchTab("login")}>{t("Log In")}</button>
       <button type="button" role="tab" aria-selected={step === "signup"} className={step === "signup" ? "on" : ""} onClick={() => switchTab("signup")}>{t("Sign Up")}</button>
     </div>
@@ -215,9 +216,12 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
     const login = step === "login";
     body = (
       <>
-        <h1>{login ? t("Welcome back") : t("Create your business account")}</h1>
-        <p className="ba-sub">{login ? t("Log in to your business account with your mobile number and password") : t("Enter your mobile number to get started")}</p>
+        <div className="ba-fade ba-head" key={"h" + step}>
+          <h1>{login ? t("Welcome back") : t("Create your business account")}</h1>
+          <p className="ba-sub">{login ? t("Log in to your business account with your mobile number and password") : t("Enter your mobile number to get started")}</p>
+        </div>
         {tabs}
+        <div className="ba-fade" key={"b" + step}>
         <div className="ba-fields">
           {phoneField}
           {login && passwordField(t("Enter your password"), "current-password")}
@@ -234,6 +238,7 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
         )}
         {err}
         {submitBtn(login ? t("Log in") : t("Sign up"))}
+        </div>
       </>
     );
   } else if (step === "forgot") {
@@ -336,14 +341,11 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
       <main className="ba-main">
         <div className="ba-card">
           <form className="ba-form" onSubmit={submit} noValidate>
-            {body}
+            <div className="ba-step" key={step === "signup" || step === "login" ? "tabs" : step}>{body}</div>
           </form>
           <div className="ba-photo">
             <img src={photo} alt="" />
           </div>
-          <a href={home} className="ba-close" aria-label={t("Close and go back to carcat.app")}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </a>
         </div>
       </main>
     </div>
