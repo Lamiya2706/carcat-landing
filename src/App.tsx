@@ -66,7 +66,7 @@ export default function App() {
       <div className={v.rootCls} style={{display: "flex", flexDirection: "column", fontFamily: "Inter, system-ui, sans-serif", color: "var(--ink)", background: "var(--page)", width: "100%", minWidth: "0", transition: "background .4s, color .4s"}}>
 
       {/* NAV */}
-      <header style={{position: "sticky", top: "0", zIndex: "10", background: "var(--hdr)", borderBottom: "1px solid var(--line)"}}>
+      <header style={{position: "sticky", top: "0", zIndex: "10", background: "var(--hdr2)", borderBottom: "1px solid var(--line)"}}>
       <div style={{maxWidth: "1200px", margin: "0 auto", padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap"}}>
       <a href="#top" aria-label="CarCat home" style={{display: "flex", alignItems: "center", textDecoration: "none"}}><img src={img_bec8cbd1} className="cc-logo" alt="CarCat, always ready to drive" style={{height: "40px", width: "auto", display: "block"}} /></a>
       <nav className="hd-desk" aria-label="Main" style={{display: "flex", gap: "28px", flexWrap: "wrap", fontSize: "15px", fontWeight: "500", background: "var(--card)", borderRadius: "999px", padding: "14px 28px"}}>
