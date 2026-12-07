@@ -43,9 +43,10 @@ export default function BusinessAuth({ tab: initialTab }: { tab: Tab }) {
   const restrictLeft = useCountdown(restrictedUntil);
   const firstField = useRef<HTMLInputElement>(null);
 
+  const titleTab: Tab = step === "signup" || (step !== "login" && flow === "signup" && step !== "forgot" && step !== "newPassword") ? "signup" : "login";
   useEffect(() => {
-    document.title = (initialTab === "signup" ? t("Sign up") : t("Log in")) + " — CarCat Business";
-  }, [initialTab, t]);
+    document.title = (titleTab === "signup" ? t("Sign up") : t("Log in")) + " — CarCat Business";
+  }, [titleTab, t]);
   useEffect(() => {
     const onPop = () => setStep(location.pathname.includes("/business/signup") ? "signup" : "login");
     addEventListener("popstate", onPop);
