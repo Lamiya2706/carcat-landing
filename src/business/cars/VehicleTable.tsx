@@ -1,5 +1,5 @@
 import { Box, Button, Flex, Image, Stack, Table, Text, VisuallyHidden } from "@chakra-ui/react";
-import { ChevronRightIcon, DragIcon } from "../components/icons";
+import { CarIcon, ChevronRightIcon, DragIcon } from "../components/icons";
 import { useLocaleContext } from "../i18n/LocaleContext";
 import { CopyVin } from "./CopyVin";
 import { formatEngine, formatMileage, formatYearBody } from "./format";
@@ -59,7 +59,13 @@ export function VehicleTable({ vehicles, onOpen, busy }: Props) {
               <Table.Cell {...cellPadding} borderColor="border.secondary" py="10px">
                 <Flex align="center" gap="12px">
                   <Flex w="88px" h="52px" flexShrink={0} borderRadius="14px" bg="surface.secondary" align="center" justify="center" overflow="hidden">
-                    {v.imageUrl && <Image src={v.imageUrl} alt="" w="76px" h="auto" objectFit="contain" loading="lazy" />}
+                    {v.imageUrl ? (
+                      <Image src={v.imageUrl} alt="" w="76px" h="auto" objectFit="contain" loading="lazy" />
+                    ) : (
+                      <Box color="fg.placeholder">
+                        <CarIcon size={28} />
+                      </Box>
+                    )}
                   </Flex>
                   <Stack gap={0} minW={0}>
                     <Text textStyle="prM.semibold" color="fg.primary" truncate>

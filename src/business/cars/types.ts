@@ -9,6 +9,8 @@ export type MaintenanceStatus = {
   wear: number;
 };
 
+export type VinType = "standard" | "special";
+
 export type Vehicle = {
   id: string;
   make: string;
@@ -20,7 +22,10 @@ export type Vehicle = {
   /** Engine size in litres; absent for electric cars. */
   engineLitres?: number;
   vin: string;
+  vinType?: VinType;
   mileageKm: number;
+  /** Colour name, e.g. "Black". */
+  color?: string;
   imageUrl?: string;
   maintenance: MaintenanceStatus[];
 };
@@ -35,7 +40,19 @@ export type VehicleQuery = {
 
 export type VehiclePage = { items: Vehicle[]; total: number };
 
+/** What the Add vehicle form sends. */
+export type NewVehicle = Omit<Vehicle, "id" | "imageUrl" | "maintenance">;
+
+export type AddVehicleResult = { ok: true; vehicle: Vehicle } | { ok: false; error: string; field?: keyof NewVehicle };
+
 /** Everything the My Cars screens need from the backend. Swap the implementation in vehicleService.ts. */
 export interface VehicleService {
   listVehicles(query: VehicleQuery): Promise<VehiclePage>;
+  addVehicle(vehicle: NewVehicle): Promise<AddVehicleResult>;
+}
+
+/** Choices for the Add vehicle form. Makes and models will come from the backend. */
+export interface CatalogService {
+  listMakes(): Promise<string[]>;
+  listModels(make: string): Promise<string[]>;
 }

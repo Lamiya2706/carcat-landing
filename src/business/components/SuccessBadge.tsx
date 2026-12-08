@@ -1,6 +1,6 @@
 import { Box, Image } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
-import badge from "../../../assets/success-badge.webp";
+import badge from "../../assets/success-badge.webp";
 
 const popIn = keyframes`
   0% { opacity: 0; transform: scale(.3) rotate(-25deg) }

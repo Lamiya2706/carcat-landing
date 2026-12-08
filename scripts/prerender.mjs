@@ -107,6 +107,7 @@ for (const [route, title, description] of [
   ["business/login/", "Log in — CarCat Business", "Log in to your CarCat Business account with your mobile number and password."],
   ["business/signup/", "Sign up — CarCat Business", "Create your CarCat Business account to manage your company's vehicles."],
   ["business/cars/", "My Cars — CarCat Business", "Every vehicle your company manages, in one place."],
+  ["business/cars/add/", "Add vehicle — CarCat Business", "Add a vehicle to your CarCat Business garage."],
 ]) {
   write(route, page({ route, title, description, image: abs("og/home.jpg"), type: "website", html: render("/" + route), jsonld: [org] }));
 }

@@ -2,6 +2,7 @@ import "@fontsource-variable/dm-sans";
 import { ChakraProvider } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import { AuthPage } from "./auth/AuthPage";
+import { AddVehiclePage } from "./cars/add/AddVehiclePage";
 import { MyCarsPage } from "./cars/MyCarsPage";
 import { Toaster } from "./components/toaster";
 import { LocaleProvider } from "./i18n/LocaleContext";
@@ -24,12 +25,10 @@ export default function BusinessApp({ view }: { view: BusinessView }) {
   return (
     <ChakraProvider value={businessSystem}>
       <LocaleProvider>
-        {view === "cars" ? (
-          <RequireSession>
-            <MyCarsPage />
-          </RequireSession>
-        ) : (
+        {view === "login" || view === "signup" ? (
           <AuthPage key={view} initialTab={view} />
+        ) : (
+          <RequireSession>{view === "addCar" ? <AddVehiclePage /> : <MyCarsPage />}</RequireSession>
         )}
         <Toaster />
       </LocaleProvider>

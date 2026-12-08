@@ -3,7 +3,7 @@ import { PrimaryButton } from "../../components/PrimaryButton";
 import { useT } from "../../i18n/LocaleContext";
 import { StepTitle } from "../parts";
 import type { AuthFlow } from "../useAuthFlow";
-import { SuccessBadge } from "./SuccessBadge";
+import { SuccessBadge } from "../../components/SuccessBadge";
 
 export function DoneStep({ flow }: { flow: AuthFlow }) {
   const t = useT();

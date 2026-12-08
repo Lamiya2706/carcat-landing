@@ -7,6 +7,7 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { SearchField } from "../components/SearchField";
 import { toaster } from "../components/toaster";
 import { useT } from "../i18n/LocaleContext";
+import { businessPath } from "../paths";
 import { EmptyGarage } from "./EmptyGarage";
 import { PAGE_SIZE, useVehicles } from "./useVehicles";
 import { VehicleTable } from "./VehicleTable";
@@ -20,9 +21,9 @@ export function MyCarsPage() {
     document.title = `${t("My Cars")} — CarCat Business`;
   }, [t]);
 
-  // Add vehicle and Vehicle details are the next screens in Figma; until they exist, say so.
+  // Vehicle details is the next screen in Figma; until it exists, say so.
   const comingSoon = (title: string) => toaster.create({ title, description: t("This screen is coming next."), type: "info" });
-  const addVehicle = () => comingSoon(t("Add vehicle"));
+  const addVehicle = () => location.assign(businessPath("addCar"));
 
   const firstLoad = cars.garageSize === null;
   const emptyGarage = cars.garageSize === 0;
