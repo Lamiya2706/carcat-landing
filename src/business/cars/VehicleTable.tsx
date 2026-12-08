@@ -7,7 +7,7 @@ import { MaintenanceBadges } from "./MaintenanceBadges";
 import { PlateChip } from "./PlateChip";
 import type { Vehicle } from "./types";
 
-type Props = { vehicles: Vehicle[]; onOpen: (vehicle: Vehicle) => void; busy?: boolean };
+type Props = { vehicles: Vehicle[]; detailsHref: (vehicle: Vehicle) => string; busy?: boolean };
 
 /** Column widths from the Figma table row (1,104px wide, 16px gaps). */
 const COLUMNS = [
@@ -23,7 +23,7 @@ const COLUMNS = [
 const cellPadding = { px: "8px", _first: { pl: "8px" }, _last: { pr: "16px" } };
 
 /** The fleet table of the My Cars page (Figma: Fleet table / Business / Table row). */
-export function VehicleTable({ vehicles, onOpen, busy }: Props) {
+export function VehicleTable({ vehicles, detailsHref, busy }: Props) {
   const { t, lang } = useLocaleContext();
   return (
     <Box overflowX="auto" aria-busy={busy || undefined}>
@@ -96,6 +96,7 @@ export function VehicleTable({ vehicles, onOpen, busy }: Props) {
               </Table.Cell>
               <Table.Cell {...cellPadding} borderColor="border.secondary">
                 <Button
+                  asChild
                   variant="ghost"
                   px="0"
                   h="40px"
@@ -103,11 +104,11 @@ export function VehicleTable({ vehicles, onOpen, busy }: Props) {
                   textStyle="prM.semibold"
                   color="fg.primary"
                   _hover={{ bg: "transparent", textDecoration: "underline", textUnderlineOffset: "4px" }}
-                  onClick={() => onOpen(v)}
-                  aria-label={`${t("View details")}: ${v.make} ${v.model}, ${v.plate}`}
                 >
-                  {t("View details")}
-                  <ChevronRightIcon size={20} />
+                  <a href={detailsHref(v)} aria-label={`${t("View details")}: ${v.make} ${v.model}, ${v.plate}`}>
+                    {t("View details")}
+                    <ChevronRightIcon size={20} />
+                  </a>
                 </Button>
               </Table.Cell>
             </Table.Row>

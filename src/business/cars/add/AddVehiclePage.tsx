@@ -4,7 +4,7 @@ import { AppShell } from "../../components/AppShell";
 import { ArrowLeftIcon } from "../../components/icons";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { useT } from "../../i18n/LocaleContext";
-import { businessPath } from "../../paths";
+import { businessPath, vehicleDetailsPath } from "../../paths";
 import { CarAddedDialog } from "./CarAddedDialog";
 import { useAddVehicleForm } from "./useAddVehicleForm";
 import { VehicleDetailsFields } from "./VehicleDetailsFields";
@@ -21,8 +21,7 @@ export function AddVehiclePage() {
     document.title = `${t("Add vehicle")} — CarCat Business`;
   }, [t]);
 
-  // "View car" opens the car once Vehicle details exists; until then it goes back to the list.
-  const goToMyCars = () => location.assign(myCars);
+  const viewCar = () => form.added && location.assign(vehicleDetailsPath(form.added.id));
 
   return (
     <AppShell current="cars" trail={[t("Workspace"), t("My Cars")]}>
@@ -42,8 +41,8 @@ export function AddVehiclePage() {
           </Button>
         </Flex>
 
-        <VinTypePicker value={form.values.vinType} onChange={(v) => form.set("vinType", v)} />
-        <VehicleDetailsFields form={form} />
+        <VinTypePicker value={form.fields.values.vinType} onChange={(v) => form.fields.set("vinType", v)} />
+        <VehicleDetailsFields fields={form.fields} />
 
         <Flex direction="column" align="flex-end" gap="12px">
           {form.formError && (
@@ -57,7 +56,7 @@ export function AddVehiclePage() {
         </Flex>
       </chakra.form>
 
-      <CarAddedDialog vehicle={form.added} onViewCar={goToMyCars} onAddAnother={form.reset} />
+      <CarAddedDialog vehicle={form.added} onViewCar={viewCar} onAddAnother={form.reset} />
     </AppShell>
   );
 }

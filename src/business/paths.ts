@@ -1,11 +1,21 @@
 /** Pages of the CarCat Business panel and their URLs (relative to the site's base path). */
-export type BusinessView = "login" | "signup" | "cars" | "addCar";
+export type BusinessView = "login" | "signup" | "cars" | "addCar" | "carDetails";
 
 const BASE = import.meta.env.BASE_URL;
 
-const SEGMENTS: Record<BusinessView, string> = { login: "login", signup: "signup", cars: "cars", addCar: "cars/add" };
+const SEGMENTS: Record<BusinessView, string> = {
+  login: "login",
+  signup: "signup",
+  cars: "cars",
+  addCar: "cars/add",
+  carDetails: "cars/details",
+};
 
 export const businessPath = (view: BusinessView) => `${BASE}business/${SEGMENTS[view]}/`;
+/** One static page serves every car, so the id travels in the query: /business/cars/details/?id=veh-1 */
+export const vehicleDetailsPath = (id: string) => `${businessPath("carDetails")}?id=${encodeURIComponent(id)}`;
+export const vehicleIdFromLocation = () => new URLSearchParams(location.search).get("id");
+
 export const siteHome = BASE;
 export const termsPath = `${BASE}terms-of-service/`;
 export const privacyPath = `${BASE}privacy-policy/`;
@@ -17,5 +27,6 @@ export function businessViewFor(path: string): BusinessView | null {
   if (p === "/business/signup") return "signup";
   if (p === "/business/cars") return "cars";
   if (p === "/business/cars/add") return "addCar";
+  if (p === "/business/cars/details") return "carDetails";
   return null;
 }

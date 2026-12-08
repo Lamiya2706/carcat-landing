@@ -7,7 +7,8 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { SearchField } from "../components/SearchField";
 import { toaster } from "../components/toaster";
 import { useT } from "../i18n/LocaleContext";
-import { businessPath } from "../paths";
+import { businessPath, vehicleDetailsPath } from "../paths";
+import { takeFlash } from "../shared/flash";
 import { EmptyGarage } from "./EmptyGarage";
 import { PAGE_SIZE, useVehicles } from "./useVehicles";
 import { VehicleTable } from "./VehicleTable";
@@ -21,8 +22,12 @@ export function MyCarsPage() {
     document.title = `${t("My Cars")} — CarCat Business`;
   }, [t]);
 
-  // Vehicle details is the next screen in Figma; until it exists, say so.
-  const comingSoon = (title: string) => toaster.create({ title, description: t("This screen is coming next."), type: "info" });
+  // e.g. "The car was deleted." from the Vehicle details page
+  useEffect(() => {
+    const message = takeFlash();
+    if (message) toaster.create({ title: message, type: "success" });
+  }, []);
+
   const addVehicle = () => location.assign(businessPath("addCar"));
 
   const firstLoad = cars.garageSize === null;
@@ -65,7 +70,7 @@ export function MyCarsPage() {
           />
           <Box bg="surface.primary" borderRadius="card" p="16px">
             {cars.vehicles.length > 0 ? (
-              <VehicleTable vehicles={cars.vehicles} busy={cars.pending} onOpen={() => comingSoon(t("Vehicle details"))} />
+              <VehicleTable vehicles={cars.vehicles} busy={cars.pending} detailsHref={(v) => vehicleDetailsPath(v.id)} />
             ) : (
               <Text textStyle="prM.regular" color="fg.secondary" textAlign="center" py="48px">
                 {cars.pending ? t("Searching…") : t("No cars match your search.")}

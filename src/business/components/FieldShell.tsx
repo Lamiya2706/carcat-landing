@@ -83,3 +83,12 @@ export function FieldError({ id, message }: { id: string; message?: string }) {
     </Flex>
   );
 }
+
+/** Icon at the start of a field (Figma: calendar, speedometer, gearbox). */
+export function FieldIcon({ children }: { children: ReactNode }) {
+  return (
+    <Box as="span" display="flex" flexShrink={0} color="fg.primary" aria-hidden="true">
+      {children}
+    </Box>
+  );
+}

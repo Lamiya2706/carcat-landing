@@ -1,7 +1,7 @@
-import type { FuelType, VinType } from "../types";
+import type { FuelType, NewVehicle, Vehicle, VinType } from "../types";
 
-/** Raw values of the Add vehicle form, as typed. */
-export type AddVehicleValues = {
+/** Raw values of the Add vehicle and Update details forms, as typed. */
+export type VehicleFormValues = {
   vinType: VinType;
   vin: string;
   make: string;
@@ -15,10 +15,10 @@ export type AddVehicleValues = {
   bodyType: string;
 };
 
-export type FieldName = Exclude<keyof AddVehicleValues, "vinType">;
+export type FieldName = Exclude<keyof VehicleFormValues, "vinType">;
 export type FieldErrors = Partial<Record<FieldName, string>>;
 
-export const EMPTY_VALUES: AddVehicleValues = {
+export const EMPTY_VALUES: VehicleFormValues = {
   vinType: "standard",
   vin: "",
   make: "",
@@ -51,10 +51,10 @@ export function normalizePlate(input: string) {
 
 export const digitsOnly = (input: string, max: number) => input.replace(/\D/g, "").slice(0, max);
 
-export const needsEngineSize = (fuel: AddVehicleValues["fuel"]) => fuel !== "electric";
+export const needsEngineSize = (fuel: VehicleFormValues["fuel"]) => fuel !== "electric";
 
 /** Checks every field; messages are English source strings for t(). */
-export function validate(v: AddVehicleValues): FieldErrors {
+export function validate(v: VehicleFormValues): FieldErrors {
   const errors: FieldErrors = {};
   const required = "This field is required.";
 
@@ -84,3 +84,49 @@ export function validate(v: AddVehicleValues): FieldErrors {
   if (!v.bodyType) errors.bodyType = required;
   return errors;
 }
+
+/** Form values for an existing car (Update details). */
+export const valuesFromVehicle = (v: Vehicle): VehicleFormValues => ({
+  vinType: v.vinType ?? "standard",
+  vin: v.vin,
+  make: v.make,
+  model: v.model,
+  plate: v.plate,
+  fuel: v.fuel,
+  mileage: String(v.mileageKm),
+  engineCc: v.engineLitres ? String(Math.round(v.engineLitres * 1000)) : "",
+  year: String(v.year),
+  color: v.color ?? "",
+  bodyType: v.bodyType,
+});
+
+/** What the API receives, from values that passed validate(). Engine size goes from cm³ to litres (1 decimal). */
+export const toNewVehicle = (v: VehicleFormValues): NewVehicle => ({
+  vin: v.vin,
+  vinType: v.vinType,
+  make: v.make,
+  model: v.model,
+  plate: v.plate,
+  fuel: v.fuel as FuelType,
+  mileageKm: Number(v.mileage),
+  engineLitres: needsEngineSize(v.fuel) ? Math.round(Number(v.engineCc) / 100) / 10 : undefined,
+  year: Number(v.year),
+  color: v.color,
+  bodyType: v.bodyType,
+});
+
+const API_FIELDS: Partial<Record<keyof NewVehicle, FieldName>> = {
+  vin: "vin",
+  make: "make",
+  model: "model",
+  plate: "plate",
+  fuel: "fuel",
+  mileageKm: "mileage",
+  engineLitres: "engineCc",
+  year: "year",
+  color: "color",
+  bodyType: "bodyType",
+};
+
+/** The form field a server rejection is about, if any. */
+export const formFieldFor = (field: keyof NewVehicle | undefined): FieldName | undefined => (field ? API_FIELDS[field] : undefined);

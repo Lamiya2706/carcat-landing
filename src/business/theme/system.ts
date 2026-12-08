@@ -31,6 +31,9 @@ const config = defineConfig({
         },
         brandLime: { value: "#C6F24E" },
         danger: { value: "#F04438" },
+        success: { value: "#16A34A" },
+        warning: { value: "#BE6702" },
+        error: { value: "#E53C3C" },
         dangerBadge: { value: "#E5383B" },
       },
       radii: {
@@ -54,6 +57,9 @@ const config = defineConfig({
           label: { value: "{colors.grey.500}" },
           inverse: { value: "#FFFFFF" },
           danger: { value: "{colors.danger}" },
+          success: { value: "{colors.success}" },
+          warning: { value: "{colors.warning}" },
+          error: { value: "{colors.error}" },
         },
         border: {
           primary: { value: "{colors.grey.250}" },
@@ -70,6 +76,7 @@ const config = defineConfig({
       h1: { value: { fontSize: "34px", lineHeight: "40px", fontWeight: "700" } },
       h2: { value: { fontSize: "30px", lineHeight: "36px", fontWeight: "700" } },
       h3: { value: { fontSize: "28px", lineHeight: "34px", fontWeight: "700" } },
+      h4: { value: { fontSize: "24px", lineHeight: "32px", fontWeight: "700" } },
       "prM.regular": { value: { fontSize: "16px", lineHeight: "24px", fontWeight: "400" } },
       "prM.semibold": { value: { fontSize: "16px", lineHeight: "24px", fontWeight: "600" } },
       "prS.regular": { value: { fontSize: "14px", lineHeight: "20px", fontWeight: "400" } },

@@ -11,6 +11,9 @@ export type MaintenanceStatus = {
 
 export type VinType = "standard" | "special";
 
+/** Person who currently drives the car. */
+export type Driver = { name: string; avatarUrl?: string };
+
 export type Vehicle = {
   id: string;
   make: string;
@@ -27,6 +30,9 @@ export type Vehicle = {
   /** Colour name, e.g. "Black". */
   color?: string;
   imageUrl?: string;
+  /** Service achievement emblem shown on the car photo (Figma: Service Achievement Badge). */
+  serviceBadgeUrl?: string;
+  driver?: Driver;
   maintenance: MaintenanceStatus[];
 };
 
@@ -40,15 +46,22 @@ export type VehicleQuery = {
 
 export type VehiclePage = { items: Vehicle[]; total: number };
 
-/** What the Add vehicle form sends. */
-export type NewVehicle = Omit<Vehicle, "id" | "imageUrl" | "maintenance">;
+/** What the Add vehicle and Update details forms send. */
+export type NewVehicle = Omit<Vehicle, "id" | "imageUrl" | "serviceBadgeUrl" | "driver" | "maintenance">;
 
-export type AddVehicleResult = { ok: true; vehicle: Vehicle } | { ok: false; error: string; field?: keyof NewVehicle };
+/** Result of adding or updating a car; `field` names the input a rejection is about. */
+export type SaveVehicleResult = { ok: true; vehicle: Vehicle } | { ok: false; error: string; field?: keyof NewVehicle };
+export type AddVehicleResult = SaveVehicleResult;
 
-/** Everything the My Cars screens need from the backend. Swap the implementation in vehicleService.ts. */
+/** Everything the My Cars and Vehicle details screens need from the backend. Swap the implementation in vehicleService.ts. */
 export interface VehicleService {
   listVehicles(query: VehicleQuery): Promise<VehiclePage>;
-  addVehicle(vehicle: NewVehicle): Promise<AddVehicleResult>;
+  /** null when the car does not exist (or is not this company's). */
+  getVehicle(id: string): Promise<Vehicle | null>;
+  addVehicle(vehicle: NewVehicle): Promise<SaveVehicleResult>;
+  updateVehicle(id: string, changes: NewVehicle): Promise<SaveVehicleResult>;
+  updateMileage(id: string, mileageKm: number): Promise<Vehicle>;
+  deleteVehicle(id: string): Promise<void>;
 }
 
 /** Choices for the Add vehicle form. Makes and models will come from the backend. */

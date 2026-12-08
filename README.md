@@ -41,7 +41,8 @@ One-time setup:
 
 ## CarCat Business panel
 
-`/business/login/`, `/business/signup/`, `/business/cars/` (My Cars) and `/business/cars/add/` (Add vehicle) live in `src/business/`. They use
+`/business/login/`, `/business/signup/`, `/business/cars/` (My Cars), `/business/cars/add/` (Add vehicle) and
+`/business/cars/details/?id=…` (Vehicle details) live in `src/business/`. They use
 [Chakra UI](https://chakra-ui.com) with a theme built from the Figma file "CarCat Business"
 (`src/business/theme/system.ts`) and load as their own chunk, so the landing page does not download them.
 
@@ -53,7 +54,12 @@ src/business/
   i18n/               Azerbaijani copy (az.ts) and the language context
   components/         shared UI: AppShell, Sidebar, WorkspaceHeader, TextField, PrimaryButton, ...
   auth/               log in / sign up / reset flow (useAuthFlow.ts holds the logic, steps/ the screens)
-  cars/               My Cars page, table, empty garage; add/ is the Add vehicle form
+  cars/               My Cars page, table, empty garage
+    add/              Add vehicle form
+    form/             vehicle fields and validation shared by Add vehicle and Update details
+    details/          Vehicle details page, schedule table and its pop-ups (dialogs/)
+    schedule/         service schedule types, progress maths, mock
+  shared/             dates, session storage, small hooks
   session/            signed-in session and account
 ```
 
@@ -62,9 +68,11 @@ The backend is a **test stand-in** for now. To connect the real CarCat Business 
 | Interface | File | Used for |
 | --- | --- | --- |
 | `AuthService` | `src/business/auth/authService.ts` | log in, SMS code, set password |
-| `VehicleService` | `src/business/cars/vehicleService.ts` | My Cars list, search, paging, adding a car |
+| `VehicleService` | `src/business/cars/vehicleService.ts` | My Cars list, search, paging; adding, editing, deleting a car; mileage |
+| `ScheduleService` | `src/business/cars/vehicleService.ts` | Car schedule: add / edit / delete / hide a service, drivetrain |
 | `CatalogService` | `src/business/cars/vehicleService.ts` | makes and models in Add vehicle |
 | `AccountService` | `src/business/session/accountService.ts` | name and photo in the header |
 
 Test mode: any 9-digit number and password log in, the SMS code is always `123456`, and
-`/business/cars/?demo=empty` shows the empty garage. Cars you add are kept for the browser tab.
+`/business/cars/?demo=empty` shows the empty garage. Changes to cars and schedules are kept for the browser tab
+(sessionStorage); the mock's service intervals in `schedule/mockScheduleService.ts` are placeholders for the API's.

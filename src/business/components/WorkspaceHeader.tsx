@@ -31,8 +31,12 @@ export function WorkspaceHeader({ trail, account, onOpenMenu }: Props) {
             {trail.map((crumb, i) => {
               const last = i === trail.length - 1;
               return (
-                <Flex as="li" key={crumb} gap="8px" align="center" color={last ? "fg.primary" : "fg.secondary"}>
-                  {i > 0 && <span aria-hidden="true">/</span>}
+                <Flex as="li" key={crumb} gap="8px" align="center" minW={0} color={last ? "fg.primary" : "fg.secondary"} display={last ? "flex" : { base: "none", md: "flex" }}>
+                  {i > 0 && (
+                    <Box as="span" aria-hidden="true" display={{ base: "none", md: "inline" }}>
+                      /
+                    </Box>
+                  )}
                   <Text as="span" fontWeight={last ? "500" : "400"} aria-current={last ? "page" : undefined} truncate>
                     {crumb}
                   </Text>

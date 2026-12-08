@@ -6,7 +6,7 @@ import { useT } from "../i18n/LocaleContext";
 const COPIED_MS = 1500;
 
 /** VIN with a copy-to-clipboard button that briefly shows a tick. */
-export function CopyVin({ vin }: { vin: string }) {
+export function CopyVin({ vin, label, textStyle = "caption.regular" }: { vin: string; label?: string; textStyle?: string }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -26,7 +26,8 @@ export function CopyVin({ vin }: { vin: string }) {
 
   return (
     <Flex align="center" gap="4px">
-      <Text as="span" textStyle="caption.regular" color="fg.primary" fontVariantNumeric="tabular-nums">
+      <Text as="span" textStyle={textStyle} color="fg.primary" fontVariantNumeric="tabular-nums">
+        {label && `${label} `}
         {vin}
       </Text>
       <IconButton

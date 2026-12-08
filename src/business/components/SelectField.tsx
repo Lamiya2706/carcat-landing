@@ -1,7 +1,7 @@
 import { Box, chakra, Flex, Popover, Portal, Stack, Text } from "@chakra-ui/react";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useT } from "../i18n/LocaleContext";
-import { FieldBody, FieldError, FieldShell, FloatingLabel, type FieldVariant } from "./FieldShell";
+import { FieldBody, FieldError, FieldIcon, FieldShell, FloatingLabel, type FieldVariant } from "./FieldShell";
 import { CheckIcon, ChevronDownIcon, CloseIcon, NoResultsIcon, SearchIcon } from "./icons";
 
 export type SelectOption = {
@@ -25,13 +25,17 @@ type Props = {
   error?: string;
   /** Shown in the list instead of options, e.g. while models load. */
   emptyText?: string;
+  /** Icon at the start of the field (Figma: transmission type). */
+  icon?: ReactNode;
+  /** false inside a dialog: the list opens in place so the dialog keeps focus. */
+  portalled?: boolean;
 };
 
 /**
  * Field that opens "Select an option" under itself (Figma: Make, Colors, No results found).
  * Keyboard: Enter/Space/↓ opens, ↑↓ Home End move, Enter picks, Esc closes; typing filters when searchable.
  */
-export function SelectField({ id: fieldId, label, value, onChange, options, searchable, variant = "white", disabled, error, emptyText }: Props) {
+export function SelectField({ id: fieldId, label, value, onChange, options, searchable, variant = "white", disabled, error, emptyText, icon, portalled = true }: Props) {
   const t = useT();
   const id = useId();
   const labelId = `${id}-label`;
@@ -111,6 +115,7 @@ export function SelectField({ id: fieldId, label, value, onChange, options, sear
             _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px", borderRadius: "field" }}
           >
             <FieldShell variant={variant} focused={open} invalid={Boolean(error)} disabled={disabled} cursor={disabled ? "not-allowed" : "pointer"}>
+              {icon && <FieldIcon>{icon}</FieldIcon>}
               <FieldBody raised={raised} label={<FloatingLabel id={labelId} raised={raised}>{label}</FloatingLabel>}>
                 {selected && (
                   <Flex align="center" gap="8px" fontSize="16px" color="fg.primary" minW={0}>
@@ -127,7 +132,7 @@ export function SelectField({ id: fieldId, label, value, onChange, options, sear
             </FieldShell>
           </chakra.button>
         </Popover.Trigger>
-        <Portal>
+        <Portal disabled={!portalled}>
           <Popover.Positioner>
             <Popover.Content
               w="var(--reference-width)"

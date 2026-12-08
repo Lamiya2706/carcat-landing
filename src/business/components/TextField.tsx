@@ -1,6 +1,6 @@
 import { chakra, Flex, Text } from "@chakra-ui/react";
 import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { FieldBody, FieldError, FieldShell, FloatingLabel, type FieldVariant } from "./FieldShell";
+import { FieldBody, FieldError, FieldIcon, FieldShell, FloatingLabel, type FieldVariant } from "./FieldShell";
 import { CloseIcon } from "./icons";
 
 /**
@@ -17,6 +17,8 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | 
   prefix?: ReactNode;
   /** Shown after the value once the label has floated up, e.g. "km". */
   suffix?: ReactNode;
+  /** Icon at the start of the field, always shown (Figma: speedometer on mileage fields). */
+  icon?: ReactNode;
   /** Element at the end of the field, e.g. a show-password button. */
   end?: ReactNode;
   clearable?: boolean;
@@ -25,7 +27,7 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | 
 };
 
 export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
-  { label, value, onChange, variant = "grey", prefix, suffix, end, clearable, clearLabel = "Clear", error, disabled, placeholder, id, onFocus, onBlur, ...rest },
+  { label, value, onChange, variant = "grey", icon, prefix, suffix, end, clearable, clearLabel = "Clear", error, disabled, placeholder, id, onFocus, onBlur, ...rest },
   ref,
 ) {
   const autoId = useId();
@@ -37,6 +39,7 @@ export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
   return (
     <Flex direction="column" gap="6px">
       <FieldShell variant={variant} focused={focused} invalid={Boolean(error)} disabled={disabled}>
+        {icon && <FieldIcon>{icon}</FieldIcon>}
         <FieldBody raised={raised} label={<FloatingLabel htmlFor={inputId} raised={raised}>{label}</FloatingLabel>}>
           {prefix && raised && <Affix>{prefix}</Affix>}
           <chakra.input

@@ -174,3 +174,59 @@ export const NoResultsIcon = (p: IconProps) => (
     <path d="M21 21l-4.2-4.2M8.2 13.6a3.3 3.3 0 0 1 5.6 0M8.7 9.3h.01M13.3 9.3h.01" />
   </Svg>
 );
+
+export const MoreVerticalIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="5.5" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="18.5" r="1.2" fill="currentColor" stroke="none" />
+  </Svg>
+);
+
+export const PlusIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+
+export const PencilIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16z" />
+    <path d="M13.5 6.5l4 4" />
+  </Svg>
+);
+
+export const TrashIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7" />
+  </Svg>
+);
+
+/** Calendar with day dots (Figma: date fields). */
+export const DateIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+    <path d="M8 3v4M16 3v4M3.5 10h17" />
+    <circle cx="8" cy="14" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="14" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="16" cy="14" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="8" cy="17.3" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="17.3" r=".9" fill="currentColor" stroke="none" />
+  </Svg>
+);
+
+/** Speedometer (Figma: mileage fields). */
+export const GaugeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5.6 18.4a9 9 0 1 1 12.8 0" />
+    <path d="M12 14l3.5-4" />
+    <circle cx="12" cy="14.5" r="1.4" />
+  </Svg>
+);
+
+/** Gear-stick pattern (Figma: transmission type). */
+export const GearboxIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 5v14M12 5v14M18 5v7H6" />
+  </Svg>
+);

@@ -1,13 +1,20 @@
+import avatar from "../../assets/business/avatar.webp";
 import camry from "../../assets/business/car-camry.webp";
+import badge from "../../assets/business/service-badge.webp";
 import { delay } from "../shared/delay";
-import type { NewVehicle, Vehicle, VehicleQuery, VehicleService } from "./types";
+import { readStored, writeStored } from "../shared/sessionStore";
+import type { NewVehicle, SaveVehicleResult, Vehicle, VehicleQuery, VehicleService } from "./types";
+
+const FLEET_SIZE = 24;
+const seededId = (n: number) => `veh-${n}`;
+const isSeeded = (id: string) => /^veh-\d+$/.test(id) && Number(id.slice(4)) <= FLEET_SIZE;
 
 /** A fleet of 24 cars that looks like the Figma table, with enough variety to try search and paging. */
 const buildFleet = (): Vehicle[] =>
-  Array.from({ length: 24 }, (_, i) => {
+  Array.from({ length: FLEET_SIZE }, (_, i) => {
     const n = i + 1;
-    return {
-      id: `veh-${n}`,
+    return withAssets({
+      id: seededId(n),
       make: "Toyota",
       model: "Camry",
       year: 2018 + (i % 6),
@@ -19,33 +26,24 @@ const buildFleet = (): Vehicle[] =>
       vinType: "standard",
       mileageKm: 125_600 - i * 3_150,
       color: "White",
-      imageUrl: camry,
       maintenance: [
         { part: "brakePads", wear: 0.15 + ((i * 13) % 30) / 100 },
         { part: "battery", wear: 0.1 + ((i * 29) % 25) / 100 },
         { part: "sparkPlugs", wear: 0.05 + ((i * 17) % 20) / 100 },
       ],
-    };
+    });
   });
 
-/** Cars added in this browser tab, so they survive going back to My Cars. */
-const ADDED_KEY = "ccb-added-vehicles";
-
-function readAdded(): Vehicle[] {
-  try {
-    return JSON.parse(sessionStorage.getItem(ADDED_KEY) ?? "[]") as Vehicle[];
-  } catch {
-    return [];
-  }
+/**
+ * Pictures are build assets whose URLs change between deploys, so they are not stored:
+ * the seeded cars get them back on every read.
+ */
+function withAssets(v: Vehicle): Vehicle {
+  if (!isSeeded(v.id)) return v;
+  return { ...v, imageUrl: camry, serviceBadgeUrl: badge, driver: { name: "Elçin Salmanov", avatarUrl: avatar } };
 }
 
-function saveAdded(vehicles: Vehicle[]) {
-  try {
-    sessionStorage.setItem(ADDED_KEY, JSON.stringify(vehicles));
-  } catch {
-    /* storage unavailable: the car is kept until the page reloads */
-  }
-}
+const withoutAssets = ({ imageUrl: _i, serviceBadgeUrl: _b, driver: _d, ...rest }: Vehicle): Vehicle => rest;
 
 const compact = (s: string) => s.toLowerCase().replace(/[\s-]/g, "");
 
@@ -56,26 +54,47 @@ const matches = (vehicle: Vehicle, search: string) => {
 
 /** TEST stand-in until the CarCat Business API is connected. `empty: true` starts with no cars. */
 export function createMockVehicleService({ empty = false } = {}): VehicleService {
-  const fleet = empty ? [] : buildFleet();
-  let added = readAdded();
-  const all = () => [...added, ...fleet];
+  const storeKey = empty ? "ccb-garage-empty" : "ccb-garage";
+  let garage: Vehicle[] = (readStored<Vehicle[]>(storeKey) ?? (empty ? [] : buildFleet())).map(withAssets);
+  const persist = () => writeStored(storeKey, garage.map(withoutAssets));
+
+  const find = (id: string) => garage.find((v) => v.id === id) ?? null;
+
+  /** The duplicate checks a real backend would do; `exceptId` skips the car being edited. */
+  function conflict(input: NewVehicle, exceptId?: string): SaveVehicleResult | null {
+    const others = garage.filter((v) => v.id !== exceptId);
+    if (others.some((v) => compact(v.vin) === compact(input.vin))) {
+      return { ok: false, error: "A car with this VIN is already in your garage.", field: "vin" };
+    }
+    if (others.some((v) => compact(v.plate) === compact(input.plate))) {
+      return { ok: false, error: "A car with this plate number is already in your garage.", field: "plate" };
+    }
+    return null;
+  }
+
+  function replace(vehicle: Vehicle) {
+    garage = garage.map((v) => (v.id === vehicle.id ? vehicle : v));
+    persist();
+    return vehicle;
+  }
 
   return {
     async listVehicles({ search, page, pageSize }: VehicleQuery) {
       await delay(250);
-      const found = all().filter((v) => matches(v, search));
+      const found = garage.filter((v) => matches(v, search));
       const start = (page - 1) * pageSize;
       return { items: found.slice(start, start + pageSize), total: found.length };
     },
 
-    async addVehicle(input: NewVehicle) {
+    async getVehicle(id) {
+      await delay(250);
+      return find(id);
+    },
+
+    async addVehicle(input) {
       await delay(600);
-      if (all().some((v) => compact(v.vin) === compact(input.vin))) {
-        return { ok: false, error: "A car with this VIN is already in your garage.", field: "vin" };
-      }
-      if (all().some((v) => compact(v.plate) === compact(input.plate))) {
-        return { ok: false, error: "A car with this plate number is already in your garage.", field: "plate" };
-      }
+      const rejected = conflict(input);
+      if (rejected) return rejected;
       const vehicle: Vehicle = {
         ...input,
         id: `veh-${Date.now()}`,
@@ -85,9 +104,31 @@ export function createMockVehicleService({ empty = false } = {}): VehicleService
           { part: "sparkPlugs", wear: 0 },
         ],
       };
-      added = [vehicle, ...added];
-      saveAdded(added);
+      garage = [vehicle, ...garage];
+      persist();
       return { ok: true, vehicle };
+    },
+
+    async updateVehicle(id, changes) {
+      await delay(500);
+      const current = find(id);
+      if (!current) return { ok: false, error: "This car is no longer in your garage." };
+      const rejected = conflict(changes, id);
+      if (rejected) return rejected;
+      return { ok: true, vehicle: replace({ ...current, ...changes }) };
+    },
+
+    async updateMileage(id, mileageKm) {
+      await delay(400);
+      const current = find(id);
+      if (!current) throw new Error("Vehicle not found");
+      return replace({ ...current, mileageKm });
+    },
+
+    async deleteVehicle(id) {
+      await delay(500);
+      garage = garage.filter((v) => v.id !== id);
+      persist();
     },
   };
 }
