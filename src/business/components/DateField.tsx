@@ -1,5 +1,5 @@
 import { chakra, Flex, Text } from "@chakra-ui/react";
-import { useId, useState } from "react";
+import { forwardRef, useId, useState } from "react";
 import { formatDotted, type IsoDate } from "../shared/dates";
 import { DatePickerDialog } from "./DatePickerDialog";
 import { FieldBody, FieldError, FieldIcon, FieldShell, FloatingLabel } from "./FieldShell";
@@ -18,7 +18,7 @@ type Props = {
 };
 
 /** Field with a calendar icon that opens "Select date"; shows the date as 25.11.2026 (Figma: date fields). */
-export function DateField({ id, label, value, onChange, fromYear, toYear, disabled, error }: Props) {
+export const DateField = forwardRef<HTMLButtonElement, Props>(function DateField({ id, label, value, onChange, fromYear, toYear, disabled, error }, ref) {
   const autoId = useId();
   const buttonId = id ?? autoId;
   const labelId = `${buttonId}-label`;
@@ -29,6 +29,7 @@ export function DateField({ id, label, value, onChange, fromYear, toYear, disabl
   return (
     <Flex direction="column" gap="6px">
       <chakra.button
+        ref={ref}
         id={buttonId}
         type="button"
         aria-haspopup="dialog"
@@ -68,4 +69,4 @@ export function DateField({ id, label, value, onChange, fromYear, toYear, disabl
       />
     </Flex>
   );
-}
+});

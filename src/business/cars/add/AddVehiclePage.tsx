@@ -41,8 +41,14 @@ export function AddVehiclePage() {
           </Button>
         </Flex>
 
-        <VinTypePicker value={form.fields.values.vinType} onChange={(v) => form.fields.set("vinType", v)} />
-        <VehicleDetailsFields fields={form.fields} />
+        <VinTypePicker
+          value={form.vehicle.vinType}
+          onChange={(v) => {
+            form.vehicle.form.setValue("vinType", v);
+            form.vehicle.recheck("vin");
+          }}
+        />
+        <VehicleDetailsFields vehicle={form.vehicle} />
 
         <Flex direction="column" align="flex-end" gap="12px">
           {form.formError && (

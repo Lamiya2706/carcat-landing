@@ -1,116 +1,109 @@
+import { useController } from "react-hook-form";
 import { SelectField } from "../../components/SelectField";
 import { TextField } from "../../components/TextField";
 import { useT } from "../../i18n/LocaleContext";
 import { bodyOptions, colorOptions, fuelOptions, modelYears, toOptions } from "../options";
-import type { FuelType } from "../types";
-import type { VehicleFields } from "./useVehicleFields";
-import { digitsOnly, needsEngineSize, normalizePlate, normalizeVin, type FieldName } from "./validation";
+import { digitsOnly, needsEngineSize, normalizePlate, normalizeVin, type FieldName } from "./schema";
+import type { VehicleForm } from "./useVehicleForm";
 
 const YEARS = toOptions(modelYears());
 
 type Props = {
-  fields: VehicleFields;
+  vehicle: VehicleForm;
   name: FieldName;
   /** Inside a dialog, lists open in place instead of in a portal, so the dialog keeps focus. */
   inDialog?: boolean;
 };
 
-/** One vehicle field (input or list) with its label, formatting and error, for any layout. */
-export function VehicleField({ fields, name, inDialog }: Props) {
+/** One vehicle field (input or list) bound to the form, with its label, formatting and error, for any layout. */
+export function VehicleField({ vehicle, name, inDialog }: Props) {
   const t = useT();
-  const { values, set, errors, fieldId } = fields;
-  const id = fieldId(name);
-  const error = errors[name] ? t(errors[name]!) : undefined;
-  const portalled = !inDialog;
+  const { form } = vehicle;
+  const { field, fieldState } = useController({ control: form.control, name });
+  const id = vehicle.fieldId(name);
+  const error = fieldState.error?.message ? t(fieldState.error.message) : undefined;
+  const common = { id, ref: field.ref, value: field.value, error };
+  const select = { ...common, portalled: !inDialog, onChange: field.onChange };
 
   switch (name) {
     case "vin": {
-      const example = values.vinType === "standard" ? "1HGCM82633A004352" : "V46W-0102345";
+      const example = vehicle.vinType === "standard" ? "1HGCM82633A004352" : "V46W-0102345";
       return (
         <TextField
-          id={id}
+          {...common}
           variant="white"
           label={t("VIN number")}
           placeholder={`${t("e.g.")} ${example}`}
           autoComplete="off"
           spellCheck={false}
-          value={values.vin}
-          onChange={(v) => set("vin", normalizeVin(v))}
-          error={error}
+          onBlur={field.onBlur}
+          onChange={(v) => field.onChange(normalizeVin(v))}
         />
       );
     }
     case "make":
       return (
-        <SelectField id={id} label={t("Make")} searchable portalled={portalled} options={toOptions(fields.makes)} value={values.make} onChange={(v) => set("make", v)} error={error} />
+        <SelectField
+          {...select}
+          label={t("Make")}
+          searchable
+          options={toOptions(vehicle.makes)}
+          onChange={(v) => {
+            if (v !== field.value) form.setValue("model", "");
+            field.onChange(v);
+          }}
+        />
       );
     case "model":
       return (
         <SelectField
-          id={id}
+          {...select}
           label={t("Model")}
           searchable
-          portalled={portalled}
-          options={toOptions(fields.models)}
-          value={values.model}
-          onChange={(v) => set("model", v)}
-          disabled={!values.make}
-          emptyText={fields.modelsLoading ? t("Loading…") : t("Choose the make first")}
-          error={error}
+          options={toOptions(vehicle.models)}
+          disabled={!vehicle.make}
+          emptyText={vehicle.modelsLoading ? t("Loading…") : t("Choose the make first")}
         />
       );
     case "plate":
       return (
-        <TextField
-          id={id}
-          variant="white"
-          label={t("Plate number")}
-          placeholder="99-AA-999"
-          autoComplete="off"
-          value={values.plate}
-          onChange={(v) => set("plate", normalizePlate(v))}
-          error={error}
-        />
+        <TextField {...common} variant="white" label={t("Plate number")} placeholder="99-AA-999" autoComplete="off" onBlur={field.onBlur} onChange={(v) => field.onChange(normalizePlate(v))} />
       );
     case "fuel":
       return (
-        <SelectField id={id} label={t("Engine type")} portalled={portalled} options={fuelOptions(t)} value={values.fuel} onChange={(v) => set("fuel", v as FuelType)} error={error} />
+        <SelectField
+          {...select}
+          label={t("Engine type")}
+          options={fuelOptions(t)}
+          onChange={(v) => {
+            field.onChange(v);
+            vehicle.recheck("engineCc");
+          }}
+        />
       );
     case "mileage":
       return (
-        <TextField
-          id={id}
-          variant="white"
-          label={t("Mileage (km)")}
-          inputMode="numeric"
-          suffix="km"
-          value={values.mileage}
-          onChange={(v) => set("mileage", digitsOnly(v, 7))}
-          error={error}
-        />
+        <TextField {...common} variant="white" label={t("Mileage (km)")} inputMode="numeric" suffix="km" onBlur={field.onBlur} onChange={(v) => field.onChange(digitsOnly(v, 7))} />
       );
     case "engineCc":
       return (
         <TextField
-          id={id}
+          {...common}
           variant="white"
           label={t("Engine size (cm³)")}
           inputMode="numeric"
           suffix="cm³"
           placeholder="1548"
-          disabled={!needsEngineSize(values.fuel)}
-          value={values.engineCc}
-          onChange={(v) => set("engineCc", digitsOnly(v, 5))}
-          error={error}
+          disabled={!needsEngineSize(vehicle.fuel)}
+          onBlur={field.onBlur}
+          onChange={(v) => field.onChange(digitsOnly(v, 5))}
         />
       );
     case "year":
-      return <SelectField id={id} label={t("Year")} portalled={portalled} options={YEARS} value={values.year} onChange={(v) => set("year", v)} error={error} />;
+      return <SelectField {...select} label={t("Year")} options={YEARS} />;
     case "color":
-      return <SelectField id={id} label={t("Color")} portalled={portalled} options={colorOptions(t)} value={values.color} onChange={(v) => set("color", v)} error={error} />;
+      return <SelectField {...select} label={t("Color")} options={colorOptions(t)} />;
     case "bodyType":
-      return (
-        <SelectField id={id} label={t("Body type")} portalled={portalled} options={bodyOptions(t)} value={values.bodyType} onChange={(v) => set("bodyType", v)} error={error} />
-      );
+      return <SelectField {...select} label={t("Body type")} options={bodyOptions(t)} />;
   }
 }

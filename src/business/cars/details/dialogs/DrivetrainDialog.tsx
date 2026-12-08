@@ -2,25 +2,30 @@ import { Box, chakra, Stack, Text } from "@chakra-ui/react";
 import { useState, type FormEvent } from "react";
 import { FormDialog } from "../../../components/FormDialog";
 import { useT } from "../../../i18n/LocaleContext";
-import { useAsyncAction } from "../../../shared/useAsyncAction";
 import { DRIVETRAINS } from "../../schedule/catalog";
 import type { Drivetrain } from "../../schedule/types";
 
-type Props = { value: Drivetrain; onClose: () => void; onSave: (drivetrain: Drivetrain) => Promise<void> };
+type Props = { value: Drivetrain; onClose: () => void; onSave: (drivetrain: Drivetrain) => Promise<unknown> };
 
 /** "Set Drivetrain": three radio cards; the choice adds or removes the axle oil services. */
 export function DrivetrainDialog({ value, onClose, onSave }: Props) {
   const t = useT();
   const [choice, setChoice] = useState(value);
-  const action = useAsyncAction();
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (choice === value) return onClose();
-    await action.run(async () => {
+    setSaving(true);
+    setFailed(false);
+    try {
       await onSave(choice);
       onClose();
-    });
+    } catch {
+      setFailed(true);
+      setSaving(false);
+    }
   };
 
   return (
@@ -31,8 +36,8 @@ export function DrivetrainDialog({ value, onClose, onSave }: Props) {
       onClose={onClose}
       onSubmit={submit}
       submitLabel={t("Confirm")}
-      submitting={action.pending}
-      formError={action.error && t(action.error)}
+      submitting={saving}
+      formError={failed ? t("Something went wrong. Please try again.") : undefined}
     >
       <chakra.fieldset border={0} p={0} m={0} minW={0}>
         <chakra.legend srOnly>{t("Drivetrain")}</chakra.legend>

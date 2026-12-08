@@ -1,43 +1,36 @@
-import { useState, type FormEvent } from "react";
-import { useT } from "../../i18n/LocaleContext";
-import { useVehicleFields } from "../form/useVehicleFields";
-import { EMPTY_VALUES, formFieldFor, toNewVehicle } from "../form/validation";
+import { useState } from "react";
+import { EMPTY_VALUES, formFieldFor } from "../form/schema";
+import { useVehicleForm } from "../form/useVehicleForm";
+import { useAddVehicle } from "../queries";
 import type { Vehicle } from "../types";
-import { vehicleService } from "../vehicleService";
 
-/** Add vehicle page: the shared vehicle fields, submit, and the car that was just added. */
+/** Add vehicle page: the shared vehicle form, the add request, and the car that was just added. */
 export function useAddVehicleForm() {
-  const t = useT();
-  const fields = useVehicleFields(EMPTY_VALUES, "add");
+  const vehicle = useVehicleForm(EMPTY_VALUES, "add");
+  const { form } = vehicle;
+  const addVehicle = useAddVehicle();
   const [formError, setFormError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
   const [added, setAdded] = useState<Vehicle | null>(null);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (submitting) return;
+  const submit = form.handleSubmit(async (input) => {
     setFormError("");
-    if (!fields.validateAll()) return;
-    setSubmitting(true);
     try {
-      const result = await vehicleService.addVehicle(toNewVehicle(fields.values));
+      const result = await addVehicle.mutateAsync(input);
       if (result.ok) return setAdded(result.vehicle);
       const field = formFieldFor(result.field);
-      if (field) fields.setFieldError(field, result.error);
+      if (field) form.setError(field, { message: result.error }, { shouldFocus: true });
       else setFormError(result.error);
     } catch {
-      setFormError(t("Something went wrong. Please try again."));
-    } finally {
-      setSubmitting(false);
+      setFormError("Something went wrong. Please try again.");
     }
-  };
+  });
 
   const reset = () => {
-    fields.reset(EMPTY_VALUES);
+    form.reset(EMPTY_VALUES);
     setFormError("");
     setAdded(null);
-    fields.focus("vin");
+    requestAnimationFrame(() => form.setFocus("vin"));
   };
 
-  return { fields, formError, submitting, submit, added, reset };
+  return { vehicle, formError, submitting: form.formState.isSubmitting, submit, added, reset };
 }

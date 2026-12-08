@@ -1,5 +1,6 @@
 import "@fontsource-variable/dm-sans";
 import { ChakraProvider } from "@chakra-ui/react";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { AuthPage } from "./auth/AuthPage";
 import { AddVehiclePage } from "./cars/add/AddVehiclePage";
@@ -9,7 +10,10 @@ import { Toaster } from "./components/toaster";
 import { LocaleProvider } from "./i18n/LocaleContext";
 import { businessPath, type BusinessView } from "./paths";
 import { readSession } from "./session/session";
+import { createQueryClient } from "./shared/queryClient";
 import { businessSystem } from "./theme/system";
+
+const queryClient = createQueryClient();
 
 /** Signed-in pages send people without a session to the login page. */
 function RequireSession({ children }: { children: React.ReactNode }) {
@@ -40,19 +44,21 @@ function SignedInPage({ view }: { view: BusinessView }) {
 /** Entry of the CarCat Business panel: theme, language and the page for the current URL. */
 export default function BusinessApp({ view }: { view: BusinessView }) {
   return (
-    <ChakraProvider value={businessSystem}>
-      <LocaleProvider>
-        {view === "login" || view === "signup" ? (
-          <RedirectIfSignedIn>
-            <AuthPage key={view} initialTab={view} />
-          </RedirectIfSignedIn>
-        ) : (
-          <RequireSession>
-            <SignedInPage view={view} />
-          </RequireSession>
-        )}
-        <Toaster />
-      </LocaleProvider>
-    </ChakraProvider>
+    <QueryClientProvider client={queryClient}>
+      <ChakraProvider value={businessSystem}>
+        <LocaleProvider>
+          {view === "login" || view === "signup" ? (
+            <RedirectIfSignedIn>
+              <AuthPage key={view} initialTab={view} />
+            </RedirectIfSignedIn>
+          ) : (
+            <RequireSession>
+              <SignedInPage view={view} />
+            </RequireSession>
+          )}
+          <Toaster />
+        </LocaleProvider>
+      </ChakraProvider>
+    </QueryClientProvider>
   );
 }

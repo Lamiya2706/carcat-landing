@@ -56,12 +56,24 @@ src/business/
   auth/               log in / sign up / reset flow (useAuthFlow.ts holds the logic, steps/ the screens)
   cars/               My Cars page, table, empty garage
     add/              Add vehicle form
-    form/             vehicle fields and validation shared by Add vehicle and Update details
+    form/             vehicle fields and the Zod schema shared by Add vehicle and Update details
+    queries.ts        React Query hooks over the car services (screens never call services directly)
     details/          Vehicle details page, schedule table and its pop-ups (dialogs/)
     schedule/         service schedule types, progress maths, mock
-  shared/             dates, session storage, small hooks
+  shared/             dates, query client, session storage, small hooks
+  test/               test setup and renderBusiness() helper
   session/            signed-in session and account
 ```
+
+How the code is put together:
+
+- **Data**: [TanStack Query](https://tanstack.com/query) (`cars/queries.ts`) caches lists, cars and schedules and refreshes
+  them after a change. The services behind it are the only files to replace for the real API.
+- **Forms**: [react-hook-form](https://react-hook-form.com) with [Zod](https://zod.dev) schemas
+  (`cars/form/schema.ts`, `cars/details/dialogs/schemas.ts`, `auth/schemas.ts`). Error messages are English source
+  strings, translated where they are shown.
+- **Tests**: [Vitest](https://vitest.dev) + Testing Library, next to the code as `*.test.ts(x)`. Run `npm test`
+  (or `npm run test:watch`). Both deploy workflows run them, and a failing test stops the deploy.
 
 The backend is a **test stand-in** for now. To connect the real CarCat Business API, replace only these:
 

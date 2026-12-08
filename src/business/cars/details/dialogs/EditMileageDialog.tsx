@@ -1,38 +1,36 @@
 import { Box, Stack, Text } from "@chakra-ui/react";
-import { useState, type FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMemo } from "react";
+import { useController, useForm } from "react-hook-form";
 import { FormDialog } from "../../../components/FormDialog";
 import { GaugeIcon } from "../../../components/icons";
 import { TextField } from "../../../components/TextField";
 import { useLocaleContext } from "../../../i18n/LocaleContext";
-import { useAsyncAction } from "../../../shared/useAsyncAction";
 import { formatMileage } from "../../format";
-import { digitsOnly } from "../../form/validation";
+import { digitsOnly } from "../../form/schema";
 import { MileageGauge } from "./MileageGauge";
+import { mileageSchema } from "./schemas";
 
-type Props = { currentKm: number; onClose: () => void; onSave: (km: number) => Promise<void> };
-
-const MAX_KM = 2_000_000;
+type Props = { currentKm: number; onClose: () => void; onSave: (km: number) => Promise<unknown> };
 
 /** "Edit mileage": a speedometer that follows the number typed, and Save mileage. */
 export function EditMileageDialog({ currentKm, onClose, onSave }: Props) {
   const { t, lang } = useLocaleContext();
-  const [value, setValue] = useState("");
-  const [error, setError] = useState("");
-  const action = useAsyncAction();
-  const shown = value ? Number(value) : currentKm;
+  const schema = useMemo(() => mileageSchema(currentKm), [currentKm]);
+  const form = useForm({ resolver: zodResolver(schema), defaultValues: { km: "" }, reValidateMode: "onChange" });
+  const { field, fieldState } = useController({ control: form.control, name: "km" });
+  const shown = field.value ? Number(field.value) : currentKm;
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    const km = Number(value);
-    if (!value) return setError(t("This field is required."));
-    if (km < currentKm) return setError(`${t("The mileage can't go down. It is now")} ${formatMileage(currentKm, lang)}.`);
-    if (km > MAX_KM) return setError(t("That mileage looks too high."));
-    await action.run(async () => {
+  const submit = form.handleSubmit(async (km) => {
+    try {
       await onSave(km);
       onClose();
-    });
-  };
+    } catch {
+      form.setError("root", { message: "Something went wrong. Please try again." });
+    }
+  });
 
+  const error = fieldState.error?.message;
   return (
     <FormDialog
       open
@@ -41,9 +39,9 @@ export function EditMileageDialog({ currentKm, onClose, onSave }: Props) {
       onSubmit={submit}
       submitLabel={t("Save mileage")}
       withCancel
-      submitting={action.pending}
-      formError={action.error && t(action.error)}
-      dirty={value !== ""}
+      submitting={form.formState.isSubmitting}
+      formError={form.formState.errors.root?.message && t(form.formState.errors.root.message)}
+      dirty={form.formState.isDirty}
     >
       <Stack gap="24px">
         <Box position="relative">
@@ -58,18 +56,17 @@ export function EditMileageDialog({ currentKm, onClose, onSave }: Props) {
           </Box>
         </Box>
         <TextField
+          ref={field.ref}
           variant="white"
           icon={<GaugeIcon size={24} />}
           label={t("Current mileage (km)")}
           inputMode="numeric"
           suffix="km"
           autoFocus
-          value={value}
-          onChange={(v) => {
-            setValue(digitsOnly(v, 7));
-            setError("");
-          }}
-          error={error}
+          value={field.value}
+          onBlur={field.onBlur}
+          onChange={(v) => field.onChange(digitsOnly(v, 7))}
+          error={error && (error === "The mileage can't go down." ? `${t(error)} ${t("It is now")} ${formatMileage(currentKm, lang)}.` : t(error))}
         />
       </Stack>
     </FormDialog>

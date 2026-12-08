@@ -45,6 +45,9 @@ jobs:
       # Type-checking runs only on code pushes; a content publish skips it.
       - if: github.event_name == 'push'
         run: npx tsc -b
+      - name: Unit tests (a failure stops the deploy)
+        if: github.event_name == 'push'
+        run: npm test
       - run: npm run build:fast
       - name: Add CNAME for custom domain
         if: ${{ vars.CUSTOM_DOMAIN != '' }}

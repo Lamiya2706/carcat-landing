@@ -9,7 +9,6 @@ import { toaster } from "../../components/toaster";
 import { useT } from "../../i18n/LocaleContext";
 import { businessPath, vehicleIdFromLocation } from "../../paths";
 import { setFlash } from "../../shared/flash";
-import { useAsyncAction } from "../../shared/useAsyncAction";
 import type { SchedulePart } from "../schedule/types";
 import { AddScheduleDialog } from "./dialogs/AddScheduleDialog";
 import { DrivetrainDialog } from "./dialogs/DrivetrainDialog";
@@ -39,7 +38,7 @@ export function VehicleDetailsPage() {
   const [id] = useState(vehicleIdFromLocation);
   const car = useVehicleDetails(id);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
-  const confirm = useAsyncAction();
+  const schedule = car.scheduleActions;
   const close = () => setDialog(null);
 
   useEffect(() => {
@@ -54,21 +53,19 @@ export function VehicleDetailsPage() {
     if (action === "add") setDialog({ kind: "addSchedule", part });
     else if (action === "edit") setDialog({ kind: "editSchedule", part });
     else if (action === "delete") setDialog({ kind: "deleteSchedule", part });
-    else car.setHidden(part, action === "hide").catch(failed);
+    else schedule.setHidden.mutate({ part, hidden: action === "hide" }, { onError: failed });
   };
 
   const deleteCar = () =>
-    confirm.run(async () => {
-      await car.deleteVehicle();
-      setFlash(t("The car was deleted."));
-      location.assign(myCars);
+    car.deleteVehicle.mutate(undefined, {
+      onSuccess: () => {
+        setFlash(t("The car was deleted."));
+        location.assign(myCars);
+      },
+      onError: failed,
     });
 
-  const deleteSchedule = (part: SchedulePart) =>
-    confirm.run(async () => {
-      await car.deleteSchedule(part);
-      close();
-    });
+  const deleteSchedule = (part: SchedulePart) => schedule.remove.mutate(part, { onSuccess: close, onError: failed });
 
   return (
     <AppShell current="cars" trail={[t("Workspace"), t("My Cars"), t("Vehicle details")]}>
@@ -140,18 +137,18 @@ export function VehicleDetailsPage() {
               </Box>
             </Stack>
 
-            {dialog?.kind === "details" && <UpdateDetailsDialog vehicle={car.vehicle} onClose={close} onSave={car.updateVehicle} />}
-            {dialog?.kind === "mileage" && <EditMileageDialog currentKm={car.vehicle.mileageKm} onClose={close} onSave={car.updateMileage} />}
-            {dialog?.kind === "drivetrain" && <DrivetrainDialog value={car.schedule.drivetrain} onClose={close} onSave={car.setDrivetrain} />}
+            {dialog?.kind === "details" && <UpdateDetailsDialog vehicle={car.vehicle} onClose={close} onSave={car.updateVehicle.mutateAsync} />}
+            {dialog?.kind === "mileage" && <EditMileageDialog currentKm={car.vehicle.mileageKm} onClose={close} onSave={car.updateMileage.mutateAsync} />}
+            {dialog?.kind === "drivetrain" && <DrivetrainDialog value={car.schedule.drivetrain} onClose={close} onSave={schedule.setDrivetrain.mutateAsync} />}
             {dialog?.kind === "addSchedule" && (
-              <AddScheduleDialog part={dialog.part} mileageKm={car.vehicle.mileageKm} onClose={close} onSave={(input) => car.addSchedule(dialog.part, input)} />
+              <AddScheduleDialog part={dialog.part} mileageKm={car.vehicle.mileageKm} onClose={close} onSave={(input) => schedule.add.mutateAsync({ part: dialog.part, input })} />
             )}
             {dialog?.kind === "editSchedule" && (
               <EditScheduleDialog
                 item={car.schedule.items.find((i) => i.part === dialog.part)!}
                 mileageKm={car.vehicle.mileageKm}
                 onClose={close}
-                onSave={(changes) => car.editSchedule(dialog.part, changes)}
+                onSave={(changes) => schedule.edit.mutateAsync({ part: dialog.part, changes })}
               />
             )}
             <ConfirmDialog
@@ -159,7 +156,7 @@ export function VehicleDetailsPage() {
               title={t("Delete schedule?")}
               description={t("Are you sure you want to delete this schedule?")}
               secondary={{ label: t("Cancel"), onClick: close }}
-              primary={{ label: t("Yes, delete"), busy: confirm.pending, onClick: () => dialog?.kind === "deleteSchedule" && deleteSchedule(dialog.part) }}
+              primary={{ label: t("Yes, delete"), busy: schedule.remove.isPending, onClick: () => dialog?.kind === "deleteSchedule" && deleteSchedule(dialog.part) }}
               onDismiss={close}
             />
             <ConfirmDialog
@@ -167,7 +164,7 @@ export function VehicleDetailsPage() {
               title={t("Delete this car?")}
               description={t("This car and its service history will be permanently removed from your garage")}
               secondary={{ label: t("Cancel"), onClick: close }}
-              primary={{ label: t("Yes, delete"), busy: confirm.pending, onClick: deleteCar }}
+              primary={{ label: t("Yes, delete"), busy: car.deleteVehicle.isPending, onClick: deleteCar }}
               onDismiss={close}
             />
           </>

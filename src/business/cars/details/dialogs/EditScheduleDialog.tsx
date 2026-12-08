@@ -1,59 +1,44 @@
 import { Stack } from "@chakra-ui/react";
-import { useState, type FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMemo } from "react";
+import { useController, useForm, type Control } from "react-hook-form";
 import { DateField } from "../../../components/DateField";
 import { FormDialog } from "../../../components/FormDialog";
 import { GaugeIcon } from "../../../components/icons";
 import { TextField } from "../../../components/TextField";
 import { useT } from "../../../i18n/LocaleContext";
-import type { IsoDate } from "../../../shared/dates";
-import { useAsyncAction } from "../../../shared/useAsyncAction";
-import { digitsOnly } from "../../form/validation";
+import { digitsOnly } from "../../form/schema";
 import { PARTS } from "../../schedule/catalog";
 import type { ScheduleChanges, ScheduleItem } from "../../schedule/types";
-import { checkLastService, checkNextService, SERVICE_YEARS, type ServiceErrors } from "./scheduleValidation";
+import { editScheduleSchema, SERVICE_YEARS } from "./schemas";
 
-type Props = { item: ScheduleItem; mileageKm: number; onClose: () => void; onSave: (changes: ScheduleChanges) => Promise<void> };
+type Props = { item: ScheduleItem; mileageKm: number; onClose: () => void; onSave: (changes: ScheduleChanges) => Promise<unknown> };
 
-type Values = { lastDate: IsoDate | ""; lastKm: string; nextDate: IsoDate | ""; nextKm: string };
+type Values = { lastDate: string; lastKm: string; nextDate: string; nextKm: string };
 
 /** "Edit schedule": last and next service, each with a date and a mileage. Asks before discarding changes. */
 export function EditScheduleDialog({ item, mileageKm, onClose, onSave }: Props) {
   const t = useT();
-  const initial: Values = {
-    lastDate: item.last?.date ?? "",
-    lastKm: item.last ? String(item.last.km) : "",
-    nextDate: item.next?.date ?? "",
-    nextKm: item.next ? String(item.next.km) : "",
-  };
-  const [values, setValues] = useState<Values>(initial);
-  const [errors, setErrors] = useState<ServiceErrors>({});
-  const action = useAsyncAction();
-  const dirty = (Object.keys(initial) as (keyof Values)[]).some((k) => values[k] !== initial[k]);
+  const schema = useMemo(() => editScheduleSchema(mileageKm), [mileageKm]);
+  const form = useForm<Values, unknown, ScheduleChanges>({
+    resolver: zodResolver(schema),
+    reValidateMode: "onChange",
+    defaultValues: {
+      lastDate: item.last?.date ?? "",
+      lastKm: item.last ? String(item.last.km) : "",
+      nextDate: item.next?.date ?? "",
+      nextKm: item.next ? String(item.next.km) : "",
+    },
+  });
 
-  const set = (key: keyof Values, value: string) => {
-    setValues((v) => ({ ...v, [key]: value }));
-    setErrors((e) => ({ ...e, [key]: undefined }));
-  };
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    const found = {
-      ...checkLastService(values.lastDate, values.lastKm, mileageKm),
-      ...checkNextService(values.lastDate, values.lastKm, values.nextDate, values.nextKm),
-    };
-    setErrors(found);
-    if (Object.keys(found).length) return;
-    await action.run(async () => {
-      await onSave({
-        last: { date: values.lastDate as IsoDate, km: Number(values.lastKm) },
-        next: { date: values.nextDate as IsoDate, km: Number(values.nextKm) },
-      });
+  const submit = form.handleSubmit(async (changes) => {
+    try {
+      await onSave(changes);
       onClose();
-    });
-  };
-
-  const err = (key: keyof ServiceErrors) => (errors[key] ? t(errors[key]!) : undefined);
-  const year = new Date().getFullYear();
+    } catch {
+      form.setError("root", { message: "Something went wrong. Please try again." });
+    }
+  });
 
   return (
     <FormDialog
@@ -64,34 +49,51 @@ export function EditScheduleDialog({ item, mileageKm, onClose, onSave }: Props) 
       onSubmit={submit}
       submitLabel={t("Save changes")}
       withCancel
-      submitting={action.pending}
-      formError={action.error && t(action.error)}
-      dirty={dirty}
+      submitting={form.formState.isSubmitting}
+      formError={form.formState.errors.root?.message && t(form.formState.errors.root.message)}
+      dirty={form.formState.isDirty}
     >
       <Stack gap="16px">
-        <DateField label={t("Last service date")} value={values.lastDate} fromYear={SERVICE_YEARS.from} toYear={year} onChange={(v) => set("lastDate", v)} error={err("lastDate")} />
-        <TextField
-          variant="white"
-          icon={<GaugeIcon size={24} />}
-          label={t("Last service mileage (km)")}
-          inputMode="numeric"
-          suffix="km"
-          value={values.lastKm}
-          onChange={(v) => set("lastKm", digitsOnly(v, 7))}
-          error={err("lastKm")}
-        />
-        <DateField label={t("Next service date")} value={values.nextDate} fromYear={SERVICE_YEARS.from} toYear={SERVICE_YEARS.to} onChange={(v) => set("nextDate", v)} error={err("nextDate")} />
-        <TextField
-          variant="white"
-          icon={<GaugeIcon size={24} />}
-          label={t("Next service mileage (km)")}
-          inputMode="numeric"
-          suffix="km"
-          value={values.nextKm}
-          onChange={(v) => set("nextKm", digitsOnly(v, 7))}
-          error={err("nextKm")}
-        />
+        <ServiceDate control={form.control} name="lastDate" label={t("Last service date")} toYear={SERVICE_YEARS.now} />
+        <ServiceKm control={form.control} name="lastKm" label={t("Last service mileage (km)")} />
+        <ServiceDate control={form.control} name="nextDate" label={t("Next service date")} toYear={SERVICE_YEARS.to} />
+        <ServiceKm control={form.control} name="nextKm" label={t("Next service mileage (km)")} />
       </Stack>
     </FormDialog>
+  );
+}
+
+function ServiceDate({ control, name, label, toYear }: { control: Control<Values, unknown, ScheduleChanges>; name: "lastDate" | "nextDate"; label: string; toYear: number }) {
+  const t = useT();
+  const { field, fieldState } = useController({ control, name });
+  return (
+    <DateField
+      ref={field.ref}
+      label={label}
+      value={field.value}
+      fromYear={SERVICE_YEARS.from}
+      toYear={toYear}
+      onChange={field.onChange}
+      error={fieldState.error?.message && t(fieldState.error.message)}
+    />
+  );
+}
+
+function ServiceKm({ control, name, label }: { control: Control<Values, unknown, ScheduleChanges>; name: "lastKm" | "nextKm"; label: string }) {
+  const t = useT();
+  const { field, fieldState } = useController({ control, name });
+  return (
+    <TextField
+      ref={field.ref}
+      variant="white"
+      icon={<GaugeIcon size={24} />}
+      label={label}
+      inputMode="numeric"
+      suffix="km"
+      value={field.value}
+      onBlur={field.onBlur}
+      onChange={(v) => field.onChange(digitsOnly(v, 7))}
+      error={fieldState.error?.message && t(fieldState.error.message)}
+    />
   );
 }

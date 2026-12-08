@@ -2,17 +2,16 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useT } from "../i18n/LocaleContext";
 import { businessPath } from "../paths";
 import { saveSession } from "../session/session";
-import { COUNTRY_CODE, PHONE_DIGITS } from "../shared/phone";
+import { COUNTRY_CODE } from "../shared/phone";
 import { useCountdown } from "../shared/useCountdown";
 import { authService, type AuthPurpose } from "./authService";
+import { CODE_LENGTH, codeSchema, loginPasswordSchema, newPasswordSchema, phoneSchema, problem, termsSchema } from "./schemas";
 
 export type AuthTab = "login" | "signup";
 export type AuthStep = AuthTab | "forgot" | "verify" | "restricted" | "newPassword" | "createPassword" | "done";
 export type ErrorField = "" | "phone" | "password" | "code";
 
 const RESEND_SECONDS = 30;
-const MIN_PASSWORD = 8;
-const CODE_LENGTH = 6;
 
 /**
  * State and actions of the sign-in / sign-up / reset flow. The step components only render what this returns.
@@ -102,11 +101,13 @@ export function useAuthFlow(initialTab: AuthTab) {
     setStep(tab);
   };
 
-  const requirePhone = () => {
-    if (phone.length === PHONE_DIGITS) return true;
-    setError(t("Enter your 9-digit mobile number."), "phone");
-    return false;
+  /** Shows the first rule a value breaks (on its field, if it has one); true when it passes. */
+  const check = (schema: Parameters<typeof problem>[0], value: unknown, field: ErrorField = "") => {
+    const message = problem(schema, value);
+    if (message) setError(t(message), field);
+    return !message;
   };
+  const requirePhone = () => check(phoneSchema, phone, "phone");
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -114,7 +115,7 @@ export function useAuthFlow(initialTab: AuthTab) {
     switch (step) {
       case "login":
         if (!requirePhone()) return;
-        if (!password) return setError(t("Enter your password."), "password");
+        if (!check(loginPasswordSchema, password, "password")) return;
         return run(async () => {
           const r = await authService.login(fullPhone, password);
           if (!r.ok) return setError(t(r.error));
@@ -123,13 +124,13 @@ export function useAuthFlow(initialTab: AuthTab) {
         });
       case "signup":
         if (!requirePhone()) return;
-        if (!agreed) return setError(t("Please agree to the Terms of Service and Privacy Policy."));
+        if (!check(termsSchema, agreed)) return;
         return sendCode("signup");
       case "forgot":
         if (!requirePhone()) return;
         return sendCode("reset");
       case "verify":
-        if (code.length !== CODE_LENGTH) return setError(t("Enter the 6-digit code."), "code");
+        if (!check(codeSchema, code, "code")) return;
         return run(async () => {
           const r = await authService.verifyCode(fullPhone, code);
           if (!r.ok) return r.restrictedUntil ? restrict(r.restrictedUntil) : setError(t(r.error), "code");
@@ -138,7 +139,7 @@ export function useAuthFlow(initialTab: AuthTab) {
         });
       case "newPassword":
       case "createPassword":
-        if (password.length < MIN_PASSWORD) return setError(t("Use at least 8 characters."), "password");
+        if (!check(newPasswordSchema, password, "password")) return;
         return run(async () => {
           const r = await authService.setPassword(fullPhone, password, purpose);
           if (!r.ok) return setError(t(r.error));

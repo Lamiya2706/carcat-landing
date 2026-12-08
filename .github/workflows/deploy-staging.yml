@@ -49,6 +49,8 @@ jobs:
       - name: Pull published content from Supabase (read-only)
         run: node scripts/fetch-content.mjs
       - run: npx tsc -b
+      - name: Unit tests (a failure stops the deploy)
+        run: npm test
       - run: npm run build:fast
       - name: Publish to the staging repo
         uses: peaceiris/actions-gh-pages@v4

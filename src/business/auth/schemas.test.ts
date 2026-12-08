@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest";
+import { codeSchema, loginPasswordSchema, newPasswordSchema, phoneSchema, problem, termsSchema } from "./schemas";
+
+describe("auth schemas", () => {
+  it("checks the 9-digit phone number", () => {
+    expect(problem(phoneSchema, "705495589")).toBeNull();
+    expect(problem(phoneSchema, "70549558")).toBe("Enter your 9-digit mobile number.");
+  });
+
+  it("checks passwords, codes and the terms box", () => {
+    expect(problem(loginPasswordSchema, "")).toBe("Enter your password.");
+    expect(problem(newPasswordSchema, "short")).toBe("Use at least 8 characters.");
+    expect(problem(newPasswordSchema, "long enough")).toBeNull();
+    expect(problem(codeSchema, "12345")).toBe("Enter the 6-digit code.");
+    expect(problem(codeSchema, "123456")).toBeNull();
+    expect(problem(termsSchema, false)).toBe("Please agree to the Terms of Service and Privacy Policy.");
+    expect(problem(termsSchema, true)).toBeNull();
+  });
+});

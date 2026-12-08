@@ -1,62 +1,29 @@
-import { useCallback, useEffect, useState } from "react";
-import type { Drivetrain, NewSchedule, ScheduleChanges, SchedulePart, VehicleSchedule } from "../schedule/types";
-import type { NewVehicle, Vehicle } from "../types";
-import { scheduleService, vehicleService } from "../vehicleService";
+import { useDeleteVehicle, useSchedule, useScheduleActions, useUpdateMileage, useUpdateVehicle, useVehicle } from "../queries";
 
 type Status = "loading" | "ready" | "notFound" | "error";
 
-/**
- * One car and its service schedule, and every change the Vehicle details page can make.
- * Each action resolves once the backend has answered and the page shows the new state.
- */
+/** One car, its service schedule, and the requests the Vehicle details page can make (React Query). */
 export function useVehicleDetails(id: string | null) {
-  const [status, setStatus] = useState<Status>("loading");
-  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
-  const [schedule, setSchedule] = useState<VehicleSchedule | null>(null);
+  const vehicle = useVehicle(id);
+  const schedule = useSchedule(id, Boolean(vehicle.data));
+  const key = id ?? "";
 
-  const load = useCallback(async () => {
-    if (!id) return setStatus("notFound");
-    setStatus("loading");
-    try {
-      const found = await vehicleService.getVehicle(id);
-      if (!found) return setStatus("notFound");
-      setVehicle(found);
-      setSchedule(await scheduleService.getSchedule(id));
-      setStatus("ready");
-    } catch {
-      setStatus("error");
-    }
-  }, [id]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const vehicleId = id ?? "";
-  const applySchedule = async (request: Promise<VehicleSchedule>) => setSchedule(await request);
+  let status: Status = "ready";
+  if (!id || vehicle.data === null) status = "notFound";
+  else if (vehicle.isError || schedule.isError) status = "error";
+  else if (vehicle.isPending || schedule.isPending) status = "loading";
 
   return {
     status,
-    vehicle,
-    schedule,
-    reload: load,
-
-    async updateVehicle(changes: NewVehicle) {
-      const result = await vehicleService.updateVehicle(vehicleId, changes);
-      if (result.ok) setVehicle(result.vehicle);
-      return result;
+    vehicle: vehicle.data ?? null,
+    schedule: schedule.data ?? null,
+    reload: () => {
+      vehicle.refetch();
+      schedule.refetch();
     },
-    async updateMileage(km: number) {
-      setVehicle(await vehicleService.updateMileage(vehicleId, km));
-    },
-    deleteVehicle: () => vehicleService.deleteVehicle(vehicleId),
-
-    setDrivetrain: (drivetrain: Drivetrain) => applySchedule(scheduleService.setDrivetrain(vehicleId, drivetrain)),
-    addSchedule: (part: SchedulePart, input: NewSchedule) => applySchedule(scheduleService.addSchedule(vehicleId, part, input)),
-    editSchedule: (part: SchedulePart, changes: ScheduleChanges) => applySchedule(scheduleService.editSchedule(vehicleId, part, changes)),
-    deleteSchedule: (part: SchedulePart) => applySchedule(scheduleService.deleteSchedule(vehicleId, part)),
-    setHidden: (part: SchedulePart, hidden: boolean) => applySchedule(scheduleService.setHidden(vehicleId, part, hidden)),
+    updateVehicle: useUpdateVehicle(key),
+    updateMileage: useUpdateMileage(key),
+    deleteVehicle: useDeleteVehicle(key),
+    scheduleActions: useScheduleActions(key),
   };
 }
-
-export type VehicleDetails = ReturnType<typeof useVehicleDetails>;

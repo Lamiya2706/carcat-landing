@@ -1,24 +1,14 @@
 import { useEffect, useState } from "react";
-import { vehicleService } from "./vehicleService";
-import type { VehiclePage } from "./types";
+import { useVehicleList } from "./queries";
 
 export const PAGE_SIZE = 7;
 const SEARCH_DEBOUNCE_MS = 250;
 
-type State =
-  | { status: "loading"; data?: VehiclePage }
-  | { status: "ready"; data: VehiclePage }
-  | { status: "error"; data?: VehiclePage };
-
-/** Search, paging and loading state for the My Cars table. */
+/** Search (debounced) and paging for the My Cars table, on top of the cached vehicle list. */
 export function useVehicles() {
   const [search, setSearchState] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const [state, setState] = useState<State>({ status: "loading" });
-  const [reloadKey, setReloadKey] = useState(0);
-  /** Cars in the whole garage (the count in the title), known after the first unfiltered load. */
-  const [garageSize, setGarageSize] = useState<number | null>(null);
 
   // wait until typing pauses before asking the backend
   useEffect(() => {
@@ -26,41 +16,29 @@ export function useVehicles() {
     return () => clearTimeout(id);
   }, [search]);
 
-  useEffect(() => {
-    let active = true;
-    setState((s) => ({ status: "loading", data: s.data }));
-    vehicleService
-      .listVehicles({ search: query, page, pageSize: PAGE_SIZE })
-      .then((data) => {
-        if (!active) return;
-        setState({ status: "ready", data });
-        if (query.trim() === "") setGarageSize(data.total);
-      })
-      .catch(() => active && setState((s) => ({ status: "error", data: s.data })));
-    return () => {
-      active = false;
-    };
-  }, [query, page, reloadKey]);
+  const list = useVehicleList({ search: query, page, pageSize: PAGE_SIZE });
+  // the whole garage (the count in the title) is the unfiltered first page's total
+  const garage = useVehicleList({ search: "", page: 1, pageSize: PAGE_SIZE });
 
   const setSearch = (value: string) => {
     setSearchState(value);
     setPage(1);
   };
 
-  const total = state.data?.total ?? 0;
+  const total = list.data?.total ?? 0;
   return {
     search,
     setSearch,
     /** True while the search box text has not been searched yet or a request is running. */
-    pending: state.status === "loading" || search !== query,
+    pending: list.isFetching || search !== query,
     hasSearch: query.trim() !== "",
-    garageSize,
-    status: state.status,
-    vehicles: state.data?.items ?? [],
+    garageSize: garage.data?.total ?? null,
+    status: list.isError ? ("error" as const) : list.isPending ? ("loading" as const) : ("ready" as const),
+    vehicles: list.data?.items ?? [],
     total,
     page,
     pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     setPage,
-    retry: () => setReloadKey((k) => k + 1),
+    retry: () => list.refetch(),
   };
 }

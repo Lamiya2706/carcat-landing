@@ -35,17 +35,13 @@ export function addDays(iso: IsoDate, days: number): IsoDate {
 /** Whole days from a to b (negative when b is earlier). */
 export const daysBetween = (a: IsoDate, b: IsoDate) => Math.round((fromIso(b).getTime() - fromIso(a).getTime()) / 86_400_000);
 
-/** Calendar difference from a to b in years, months and days (a ≤ b). */
+/** Calendar difference from a to b in years, months and days (a ≤ b): whole months first, then the days left. */
 export function diffYmd(a: IsoDate, b: IsoDate): { years: number; months: number; days: number } {
-  const [y1, m1, d1] = a.split("-").map(Number);
-  const [y2, m2, d2] = b.split("-").map(Number);
+  const [y1, m1] = a.split("-").map(Number);
+  const [y2, m2] = b.split("-").map(Number);
   let months = (y2 - y1) * 12 + (m2 - m1);
-  let days = d2 - d1;
-  if (days < 0) {
-    months -= 1;
-    const prev = m2 === 1 ? { y: y2 - 1, m: 12 } : { y: y2, m: m2 - 1 };
-    days += daysInMonth(prev.y, prev.m);
-  }
+  if (addMonths(a, months) > b) months -= 1;
+  const days = daysBetween(addMonths(a, months), b);
   return { years: Math.floor(months / 12), months: months % 12, days };
 }
 

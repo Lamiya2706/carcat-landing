@@ -1,5 +1,5 @@
 import { Box, chakra, Flex, Popover, Portal, Stack, Text } from "@chakra-ui/react";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { forwardRef, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useT } from "../i18n/LocaleContext";
 import { FieldBody, FieldError, FieldIcon, FieldShell, FloatingLabel, type FieldVariant } from "./FieldShell";
 import { CheckIcon, ChevronDownIcon, CloseIcon, NoResultsIcon, SearchIcon } from "./icons";
@@ -35,7 +35,10 @@ type Props = {
  * Field that opens "Select an option" under itself (Figma: Make, Colors, No results found).
  * Keyboard: Enter/Space/↓ opens, ↑↓ Home End move, Enter picks, Esc closes; typing filters when searchable.
  */
-export function SelectField({ id: fieldId, label, value, onChange, options, searchable, variant = "white", disabled, error, emptyText, icon, portalled = true }: Props) {
+export const SelectField = forwardRef<HTMLButtonElement, Props>(function SelectField(
+  { id: fieldId, label, value, onChange, options, searchable, variant = "white", disabled, error, emptyText, icon, portalled = true },
+  ref,
+) {
   const t = useT();
   const id = useId();
   const labelId = `${id}-label`;
@@ -103,6 +106,7 @@ export function SelectField({ id: fieldId, label, value, onChange, options, sear
       >
         <Popover.Trigger asChild disabled={disabled}>
           <chakra.button
+            ref={ref}
             id={fieldId}
             type="button"
             aria-haspopup="listbox"
@@ -237,7 +241,7 @@ export function SelectField({ id: fieldId, label, value, onChange, options, sear
       <FieldError id={messageId} message={error} />
     </Flex>
   );
-}
+});
 
 function Swatch({ color }: { color: string }) {
   return <Box as="span" w="12px" h="12px" borderRadius="full" bg={color} borderWidth="1px" borderColor="rgba(18,18,18,.08)" flexShrink={0} />;
