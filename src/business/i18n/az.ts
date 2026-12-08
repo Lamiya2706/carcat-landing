@@ -260,4 +260,5 @@ export const AZ: Record<string, string> = {
   "mo": "ay",
   "day": "gün",
   "days": "gün",
+  "Log out": "Çıxış",
 };

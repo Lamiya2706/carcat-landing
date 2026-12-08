@@ -21,6 +21,16 @@ function RequireSession({ children }: { children: React.ReactNode }) {
   return allowed ? <>{children}</> : null;
 }
 
+/** Log in / Sign up skip straight to My Cars when this browser is already signed in. */
+function RedirectIfSignedIn({ children }: { children: React.ReactNode }) {
+  const [signedOut, setSignedOut] = useState(false);
+  useEffect(() => {
+    if (readSession()) location.replace(businessPath("cars"));
+    else setSignedOut(true);
+  }, []);
+  return signedOut ? <>{children}</> : null;
+}
+
 function SignedInPage({ view }: { view: BusinessView }) {
   if (view === "addCar") return <AddVehiclePage />;
   if (view === "carDetails") return <VehicleDetailsPage />;
@@ -33,7 +43,9 @@ export default function BusinessApp({ view }: { view: BusinessView }) {
     <ChakraProvider value={businessSystem}>
       <LocaleProvider>
         {view === "login" || view === "signup" ? (
-          <AuthPage key={view} initialTab={view} />
+          <RedirectIfSignedIn>
+            <AuthPage key={view} initialTab={view} />
+          </RedirectIfSignedIn>
         ) : (
           <RequireSession>
             <SignedInPage view={view} />

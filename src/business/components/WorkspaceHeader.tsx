@@ -1,4 +1,6 @@
-import { Avatar, Box, Flex, IconButton, Stack, Text } from "@chakra-ui/react";
+import { Avatar, Box, chakra, Flex, IconButton, Menu, Portal, Stack, Text } from "@chakra-ui/react";
+import { businessPath } from "../paths";
+import { clearSession } from "../session/session";
 import { useT } from "../i18n/LocaleContext";
 import type { Account } from "../session/accountService";
 import { MenuIcon } from "./icons";
@@ -9,6 +11,11 @@ type Props = {
   trail: string[];
   account: Account | null;
   onOpenMenu: () => void;
+};
+
+const logOut = () => {
+  clearSession();
+  location.assign(businessPath("login"));
 };
 
 /** Top bar of the workspace: breadcrumb on the left, account on the right (Figma: Workspace header, 76px). */
@@ -49,20 +56,33 @@ export function WorkspaceHeader({ trail, account, onOpenMenu }: Props) {
       <Flex align="center" gap="20px">
         <LanguageSwitch />
         {account && (
-          <Flex align="center" gap="10px">
-            <Avatar.Root size="sm" w="36px" h="36px" bg="surface.secondary">
-              <Avatar.Fallback name={account.name} />
-              {account.avatarUrl && <Avatar.Image src={account.avatarUrl} alt="" />}
-            </Avatar.Root>
-            <Stack gap="0" display={{ base: "none", sm: "flex" }}>
-              <Text textStyle="prS.medium" fontWeight="600">
-                {account.name}
-              </Text>
-              <Text textStyle="caption.regular" color="fg.secondary">
-                {t("Account settings")}
-              </Text>
-            </Stack>
-          </Flex>
+          <Menu.Root positioning={{ placement: "bottom-end", gutter: 8 }} onSelect={(e) => e.value === "logout" && logOut()}>
+            <Menu.Trigger asChild>
+              <chakra.button type="button" display="flex" alignItems="center" gap="10px" textAlign="left" borderRadius="12px" cursor="pointer" _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "4px" }}>
+                <Avatar.Root size="sm" w="36px" h="36px" bg="surface.secondary">
+                  <Avatar.Fallback name={account.name} />
+                  {account.avatarUrl && <Avatar.Image src={account.avatarUrl} alt="" />}
+                </Avatar.Root>
+                <Stack gap="0" display={{ base: "none", sm: "flex" }}>
+                  <Text textStyle="prS.medium" fontWeight="600">
+                    {account.name}
+                  </Text>
+                  <Text textStyle="caption.regular" color="fg.secondary">
+                    {t("Account settings")}
+                  </Text>
+                </Stack>
+              </chakra.button>
+            </Menu.Trigger>
+            <Portal>
+              <Menu.Positioner>
+                <Menu.Content minW="180px" p="8px" bg="surface.primary" borderRadius="16px" borderWidth="1px" borderColor="border.primary" boxShadow="0 16px 32px -12px rgba(18,18,18,.16)">
+                  <Menu.Item value="logout" h="44px" px="12px" borderRadius="10px" textStyle="prM.regular" color="fg.error" cursor="pointer" _highlighted={{ bg: "surface.secondary" }}>
+                    {t("Log out")}
+                  </Menu.Item>
+                </Menu.Content>
+              </Menu.Positioner>
+            </Portal>
+          </Menu.Root>
         )}
       </Flex>
     </Flex>
