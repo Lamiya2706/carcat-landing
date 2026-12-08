@@ -1,4 +1,5 @@
 import { CONTENT, formatDate, media, onContentChange } from "./content";
+import { businessViewFor, type BusinessView } from "./business/paths";
 
 export type NewsItem = {
   slug: string;
@@ -34,7 +35,7 @@ export type Route =
   | { page: "news"; slug: string }
   | { page: "newsIndex" }
   | { page: "legal"; doc: "privacy" | "terms" }
-  | { page: "business"; tab: "login" | "signup" };
+  | { page: "business"; view: BusinessView };
 
 /** Route for a path relative to the site root, e.g. "/news/x/". Unknown paths fall back to home. */
 export const routeFor = (rel: string): Route => {
@@ -42,8 +43,8 @@ export const routeFor = (rel: string): Route => {
   if (p === "/news") return { page: "newsIndex" };
   if (p === "/privacy-policy") return { page: "legal", doc: "privacy" };
   if (p === "/terms-of-service") return { page: "legal", doc: "terms" };
-  if (p === "/business" || p === "/business/login") return { page: "business", tab: "login" };
-  if (p === "/business/signup") return { page: "business", tab: "signup" };
+  const businessView = businessViewFor(p);
+  if (businessView) return { page: "business", view: businessView };
   const m = p.match(/^\/news\/([a-z0-9-]+)$/);
   if (m && NEWS.some((n) => n.slug === m[1])) return { page: "news", slug: m[1] };
   return { page: "home" };

@@ -1,8 +1,11 @@
+import { lazy, Suspense } from "react";
 import App from "./App";
 import NewsPage, { NewsIndex } from "./NewsPage";
 import LegalPage from "./LegalPage";
-import BusinessAuth from "./business/BusinessAuth";
 import type { Route } from "./news";
+
+// The business panel (Chakra UI) is a separate chunk, so the landing page does not download it.
+const BusinessApp = lazy(() => import("./business/BusinessApp"));
 
 export default function Router({ route }: { route: Route }) {
   switch (route.page) {
@@ -13,7 +16,11 @@ export default function Router({ route }: { route: Route }) {
     case "legal":
       return <LegalPage doc={route.doc} />;
     case "business":
-      return <BusinessAuth key={route.tab} tab={route.tab} />;
+      return (
+        <Suspense fallback={null}>
+          <BusinessApp view={route.view} />
+        </Suspense>
+      );
     default:
       return <App />;
   }

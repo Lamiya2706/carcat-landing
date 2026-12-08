@@ -1,0 +1,74 @@
+import { Box, chakra, Flex, Image } from "@chakra-ui/react";
+import photo from "../../assets/business-auth.webp";
+import { BusinessLogo } from "../components/BusinessLogo";
+import { LanguageSwitch } from "../components/LanguageSwitch";
+import { DoneStep } from "./steps/DoneStep";
+import { ForgotStep } from "./steps/ForgotStep";
+import { PasswordStep } from "./steps/PasswordStep";
+import { TabsStep } from "./steps/TabsStep";
+import { VerifyStep } from "./steps/VerifyStep";
+import { useAuthFlow, type AuthFlow, type AuthTab } from "./useAuthFlow";
+
+function CurrentStep({ flow }: { flow: AuthFlow }) {
+  switch (flow.step) {
+    case "login":
+    case "signup":
+      return <TabsStep flow={flow} tab={flow.step} />;
+    case "forgot":
+      return <ForgotStep flow={flow} />;
+    case "verify":
+    case "restricted":
+      return <VerifyStep flow={flow} />;
+    case "newPassword":
+    case "createPassword":
+      return <PasswordStep flow={flow} />;
+    case "done":
+      return <DoneStep flow={flow} />;
+  }
+}
+
+/** /business/login/ and /business/signup/: the form card with the photo on the right. */
+export function AuthPage({ initialTab }: { initialTab: AuthTab }) {
+  const flow = useAuthFlow(initialTab);
+  const stepKey = flow.step === "login" || flow.step === "signup" ? "tabs" : flow.step;
+
+  return (
+    <Flex minH="100vh" direction="column" bg="bg.page" color="fg.primary">
+      <Flex as="header" align="center" justify="space-between" gap="16px" maxW="1360px" w="full" mx="auto" px={{ base: "20px", md: "40px" }} py={{ base: "20px", md: "28px" }}>
+        <BusinessLogo />
+        <LanguageSwitch />
+      </Flex>
+      <Flex as="main" flex="1" align={{ base: "flex-start", md: "center" }} justify="center" px={{ base: "16px", md: "24px" }} pt={{ base: "8px", md: "24px" }} pb={{ base: "40px", md: "64px" }}>
+        <Flex
+          position="relative"
+          gap="24px"
+          w="full"
+          maxW="812px"
+          p={{ base: "8px", md: "20px" }}
+          bg="surface.primary"
+          borderRadius="28px"
+          boxShadow="0 30px 60px -40px rgba(0,0,0,.25)"
+        >
+          <chakra.form
+            onSubmit={flow.submit}
+            noValidate
+            flex="1"
+            display="flex"
+            flexDirection="column"
+            px={{ base: "20px", md: "28px" }}
+            pt={{ base: "40px", md: "32px" }}
+            pb={{ base: "20px", md: "24px" }}
+            minH={{ base: 0, md: "520px" }}
+          >
+            <Flex key={stepKey} flex="1" direction="column" animation="fade-in 0.35s cubic-bezier(.2,.8,.2,1)">
+              <CurrentStep flow={flow} />
+            </Flex>
+          </chakra.form>
+          <Box display={{ base: "none", md: "block" }} w="346px" flexShrink={0} borderRadius="20px" overflow="hidden" bg="#e4e3e5">
+            <Image src={photo} alt="" w="full" h="full" objectFit="cover" />
+          </Box>
+        </Flex>
+      </Flex>
+    </Flex>
+  );
+}

@@ -1,0 +1,66 @@
+import { Avatar, Box, Flex, IconButton, Stack, Text } from "@chakra-ui/react";
+import { useT } from "../i18n/LocaleContext";
+import type { Account } from "../session/accountService";
+import { MenuIcon } from "./icons";
+import { LanguageSwitch } from "./LanguageSwitch";
+
+type Props = {
+  /** Breadcrumb trail; the last entry is the current page. */
+  trail: string[];
+  account: Account | null;
+  onOpenMenu: () => void;
+};
+
+/** Top bar of the workspace: breadcrumb on the left, account on the right (Figma: Workspace header, 76px). */
+export function WorkspaceHeader({ trail, account, onOpenMenu }: Props) {
+  const t = useT();
+  return (
+    <Flex as="header" h="76px" px={{ base: "16px", md: "40px" }} bg="surface.primary" align="center" justify="space-between" gap="16px">
+      <Flex align="center" gap="8px" minW={0}>
+        <IconButton
+          aria-label={t("Open menu")}
+          variant="ghost"
+          display={{ base: "inline-flex", lg: "none" }}
+          onClick={onOpenMenu}
+          color="fg.primary"
+        >
+          <MenuIcon size={22} />
+        </IconButton>
+        <Box as="nav" aria-label={t("Breadcrumb")} minW={0}>
+          <Flex as="ol" listStyleType="none" m={0} p={0} gap="8px" textStyle="prS.regular" align="center">
+            {trail.map((crumb, i) => {
+              const last = i === trail.length - 1;
+              return (
+                <Flex as="li" key={crumb} gap="8px" align="center" color={last ? "fg.primary" : "fg.secondary"}>
+                  {i > 0 && <span aria-hidden="true">/</span>}
+                  <Text as="span" fontWeight={last ? "500" : "400"} aria-current={last ? "page" : undefined} truncate>
+                    {crumb}
+                  </Text>
+                </Flex>
+              );
+            })}
+          </Flex>
+        </Box>
+      </Flex>
+      <Flex align="center" gap="20px">
+        <LanguageSwitch />
+        {account && (
+          <Flex align="center" gap="10px">
+            <Avatar.Root size="sm" w="36px" h="36px" bg="surface.secondary">
+              <Avatar.Fallback name={account.name} />
+              {account.avatarUrl && <Avatar.Image src={account.avatarUrl} alt="" />}
+            </Avatar.Root>
+            <Stack gap="0" display={{ base: "none", sm: "flex" }}>
+              <Text textStyle="prS.medium" fontWeight="600">
+                {account.name}
+              </Text>
+              <Text textStyle="caption.regular" color="fg.secondary">
+                {t("Account settings")}
+              </Text>
+            </Stack>
+          </Flex>
+        )}
+      </Flex>
+    </Flex>
+  );
+}

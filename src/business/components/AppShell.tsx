@@ -1,0 +1,49 @@
+import { Box, Drawer, Flex, Portal } from "@chakra-ui/react";
+import { useState, type ReactNode } from "react";
+import { useAccount } from "../session/useAccount";
+import type { BusinessView } from "../paths";
+import { Sidebar } from "./Sidebar";
+import { WorkspaceHeader } from "./WorkspaceHeader";
+
+const SIDEBAR_WIDTH = "224px";
+
+type Props = { current: BusinessView; trail: string[]; children: ReactNode };
+
+/** Signed-in layout: sidebar (a drawer on small screens), workspace header and the page body. */
+export function AppShell({ current, trail, children }: Props) {
+  const account = useAccount();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const sidebar = <Sidebar current={current} unreadChats={account?.unreadChats} />;
+
+  return (
+    <Flex minH="100vh" bg="bg.page">
+      <Box
+        as="aside"
+        w={SIDEBAR_WIDTH}
+        flexShrink={0}
+        display={{ base: "none", lg: "block" }}
+        position="sticky"
+        top={0}
+        h="100vh"
+      >
+        {sidebar}
+      </Box>
+      <Drawer.Root open={menuOpen} onOpenChange={(e) => setMenuOpen(e.open)} placement="start">
+        <Portal>
+          <Drawer.Backdrop />
+          <Drawer.Positioner>
+            <Drawer.Content w={SIDEBAR_WIDTH} maxW={SIDEBAR_WIDTH}>
+              {sidebar}
+            </Drawer.Content>
+          </Drawer.Positioner>
+        </Portal>
+      </Drawer.Root>
+      <Flex direction="column" flex="1" minW={0}>
+        <WorkspaceHeader trail={trail} account={account} onOpenMenu={() => setMenuOpen(true)} />
+        <Box as="main" flex="1" display="flex" flexDirection="column" px={{ base: "16px", md: "40px" }} pt="28px" pb="40px">
+          {children}
+        </Box>
+      </Flex>
+    </Flex>
+  );
+}
