@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { TextField } from "../../components/TextField";
 import { useT } from "../../i18n/LocaleContext";
 import { useTaxpayer } from "../registration/queries";
-import { describeRegistrationError } from "../registration/registrationErrors";
+import { describeAuthError } from "../authErrors";
 import type { AuthFlow } from "../useAuthFlow";
 
 /**
@@ -25,7 +25,7 @@ export function CompanyFields({ flow }: { flow: AuthFlow }) {
   const hint = lookup.isFetching
     ? t("Looking up the TIN…")
     : lookup.isError
-      ? t(describeRegistrationError(lookup.error).message)
+      ? t(describeAuthError(lookup.error).message)
       : foundName
         ? `${t("Registered as")} ${foundName}`
         : "";

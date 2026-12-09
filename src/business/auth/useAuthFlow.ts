@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useT } from "../i18n/LocaleContext";
 import { businessPath } from "../paths";
+import { sessionFromTokens } from "../session/fromTokens";
 import { saveSession } from "../session/session";
-import { tokenExpiry } from "../session/tokenExpiry";
 import { COUNTRY_CODE } from "../shared/phone";
 import { useCountdown } from "../shared/useCountdown";
-import { authService, type AuthPurpose } from "./authService";
+import type { AuthTokens } from "./authResponse";
+import { describeAuthError, type AuthProblem, type ErrorField } from "./authErrors";
+import { useForgotPassword, useLogin, useResendResetOtp, useResetPassword, useVerifyResetOtp } from "./login/queries";
 import { useRegister, useResendOtp, useSetPassword, useVerifyOtp } from "./registration/queries";
-import { describeRegistrationError, type ErrorField, type RegistrationProblem } from "./registration/registrationErrors";
 import {
   CODE_LENGTH,
   codeSchema,
@@ -23,21 +24,22 @@ import {
 
 export type AuthTab = "login" | "signup";
 export type AuthStep = AuthTab | "forgot" | "verify" | "restricted" | "newPassword" | "createPassword" | "done";
+/** Which code flow the verify / password steps belong to. */
+export type AuthPurpose = "signup" | "reset";
 export type { ErrorField };
 
 /** Timings of the registration API contract. */
 export const RESEND_SECONDS = 30;
 export const CODE_VALID_SECONDS = 3 * 60;
-/** The access token lasts 15 minutes and there is no refresh token. */
-export const ACCESS_TOKEN_MINUTES = 15;
 
 const secondsFromNow = (seconds: number) => Date.now() + seconds * 1000;
 
 /**
  * State and actions of the sign-in / sign-up / reset flow. The step components only render what this returns.
  *
- * login ──forgot──> forgot ──> verify ──> newPassword ──> done          (test stand-in: authService)
+ * login ──forgot──> forgot ──> verify ──> newPassword ──> done          (login API)
  * signup ─register─────────> verify ──> createPassword ──> done         (registration API)
+ * login (correct password, locked account) shows a countdown until it can be tried again
  *                            verify ──(3 wrong codes)──> restricted ──(time up)──> verify
  */
 export function useAuthFlow(initialTab: AuthTab) {
@@ -51,21 +53,29 @@ export function useAuthFlow(initialTab: AuthTab) {
   const [password, setPassword] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [code, setCode] = useState("");
-  const [passwordSetupToken, setPasswordSetupToken] = useState("");
+  /** passwordSetupToken (sign up) or resetToken (reset) from the code check. */
+  const [passwordToken, setPasswordToken] = useState("");
   const [error, setErrorText] = useState("");
   const [errorField, setErrorField] = useState<ErrorField>("");
   const [busy, setBusy] = useState(false);
   const [resendAt, setResendAt] = useState(0);
   const [codeExpiresAt, setCodeExpiresAt] = useState(0);
   const [restrictedUntil, setRestrictedUntil] = useState(0);
+  const [loginLockedUntil, setLoginLockedUntil] = useState(0);
   const resendLeft = useCountdown(resendAt);
   const codeLeft = useCountdown(codeExpiresAt);
   const restrictLeft = useCountdown(restrictedUntil);
+  const loginLockLeft = useCountdown(loginLockedUntil);
 
   const register = useRegister();
   const resendOtp = useResendOtp();
   const verifyOtp = useVerifyOtp();
   const createAccount = useSetPassword();
+  const login = useLogin();
+  const forgotPassword = useForgotPassword();
+  const resendResetOtp = useResendResetOtp();
+  const verifyResetOtp = useVerifyResetOtp();
+  const resetPassword = useResetPassword();
 
   const setError = useCallback((message: string, field: ErrorField = "") => {
     setErrorText(message);
@@ -104,6 +114,14 @@ export function useAuthFlow(initialTab: AuthTab) {
     }
   }, [step, restrictLeft, restrictedUntil, go]);
 
+  // when the login lock ends, the form is usable again
+  useEffect(() => {
+    if (loginLockedUntil && loginLockLeft === 0) {
+      setLoginLockedUntil(0);
+      setError("");
+    }
+  }, [loginLockedUntil, loginLockLeft, setError]);
+
   const fullPhone = COUNTRY_CODE + phone;
 
   const restrict = (until: number) => {
@@ -111,19 +129,21 @@ export function useAuthFlow(initialTab: AuthTab) {
     go("restricted");
   };
 
-  /** Shows what a failed registration call means on the current screen. */
-  const showProblem = (p: RegistrationProblem) => {
+  /** Shows what a failed API call means on the current screen. */
+  const showProblem = (p: AuthProblem) => {
     if (p.lockSeconds) return restrict(secondsFromNow(p.lockSeconds));
+    if (p.loginLockSeconds) setLoginLockedUntil(secondsFromNow(p.loginLockSeconds));
     if (p.cooldownSeconds) setResendAt(secondsFromNow(p.cooldownSeconds));
     if (p.reverify) {
-      setPasswordSetupToken("");
+      setPasswordToken("");
       setCode("");
       setCodeExpiresAt(0);
       setResendAt(0);
       go("verify");
       return setError(t(p.message));
     }
-    if (p.field === "phone" && step !== "signup") return setError(t(p.message));
+    // the phone field is only on the first screen of each flow
+    if (p.field === "phone" && !["login", "signup", "forgot"].includes(step)) return setError(t(p.message));
     setError(t(p.message), p.field);
   };
 
@@ -133,7 +153,7 @@ export function useAuthFlow(initialTab: AuthTab) {
     try {
       await action();
     } catch (e) {
-      showProblem(describeRegistrationError(e));
+      showProblem(describeAuthError(e));
     } finally {
       setBusy(false);
     }
@@ -144,9 +164,11 @@ export function useAuthFlow(initialTab: AuthTab) {
     setPurpose(forPurpose);
     setCode("");
     setResendAt(secondsFromNow(resendAfterSeconds ?? RESEND_SECONDS));
-    // only the registration API tells us the code's lifetime
-    setCodeExpiresAt(forPurpose === "signup" ? secondsFromNow(CODE_VALID_SECONDS) : 0);
+    setCodeExpiresAt(secondsFromNow(CODE_VALID_SECONDS));
   };
+
+  /** Login, reset and sign up end with tokens: keep them as the session. */
+  const signIn = (tokens: AuthTokens) => saveSession(sessionFromTokens(tokens, fullPhone));
 
   const startSignup = () =>
     run(async () => {
@@ -155,22 +177,18 @@ export function useAuthFlow(initialTab: AuthTab) {
       go("verify");
     });
 
-  /** Password reset is not in the API yet: it still runs on the test stand-in. */
   const startReset = () =>
     run(async () => {
-      const r = await authService.sendCode(fullPhone, "reset");
-      if (!r.ok) return r.restrictedUntil ? restrict(r.restrictedUntil) : setError(t(r.error));
-      codeSent("reset");
+      const r = await forgotPassword.mutateAsync(fullPhone);
+      codeSent("reset", r.resendAfterSeconds);
       go("verify");
     });
 
   const resendCode = () =>
-    purpose === "signup"
-      ? run(async () => {
-          const r = await resendOtp.mutateAsync(fullPhone);
-          codeSent("signup", r.resendAfterSeconds);
-        })
-      : startReset();
+    run(async () => {
+      const r = await (purpose === "signup" ? resendOtp : resendResetOtp).mutateAsync(fullPhone);
+      codeSent(purpose, r.resendAfterSeconds);
+    });
 
   const switchTab = (tab: AuthTab) => {
     if (step === tab) return;
@@ -194,10 +212,9 @@ export function useAuthFlow(initialTab: AuthTab) {
       case "login":
         if (!requirePhone()) return;
         if (!check(loginPasswordSchema, password, "password")) return;
+        if (loginLockLeft > 0) return;
         return run(async () => {
-          const r = await authService.login(fullPhone, password);
-          if (!r.ok) return setError(t(r.error));
-          saveSession(r.session);
+          signIn(await login.mutateAsync({ phoneNumber: fullPhone, password }));
           location.assign(businessPath("cars"));
         });
       case "signup":
@@ -210,38 +227,30 @@ export function useAuthFlow(initialTab: AuthTab) {
         if (!requirePhone()) return;
         return startReset();
       case "verify":
-        if (purpose === "signup" && codeExpiresAt && codeLeft === 0) return setError(t("This code has expired. Request a new one."), "code");
+        if (codeExpiresAt && codeLeft === 0) return setError(t("This code has expired. Request a new one."), "code");
         if (!check(codeSchema, code, "code")) return;
         return run(async () => {
           if (purpose === "signup") {
             const r = await verifyOtp.mutateAsync({ phoneNumber: fullPhone, otp: code });
-            setPasswordSetupToken(r.passwordSetupToken);
+            setPasswordToken(r.passwordSetupToken);
           } else {
-            const r = await authService.verifyCode(fullPhone, code);
-            if (!r.ok) return r.restrictedUntil ? restrict(r.restrictedUntil) : setError(t(r.error), "code");
+            const r = await verifyResetOtp.mutateAsync({ phoneNumber: fullPhone, otp: code });
+            setPasswordToken(r.resetToken);
           }
           setPassword("");
           go(purpose === "signup" ? "createPassword" : "newPassword");
         });
       case "createPassword":
-        if (!check(newPasswordSchema, password, "password")) return;
-        return run(async () => {
-          const r = await createAccount.mutateAsync({ passwordSetupToken, password });
-          saveSession({
-            token: r.accessToken,
-            phone: r.phoneNumber ?? fullPhone,
-            expiresAt: tokenExpiry(r.accessToken) ?? Date.now() + ACCESS_TOKEN_MINUTES * 60_000,
-          });
-          setPassword("");
-          setPasswordSetupToken("");
-          go("done");
-        });
       case "newPassword":
         if (!check(newPasswordSchema, password, "password")) return;
         return run(async () => {
-          const r = await authService.setPassword(fullPhone, password, purpose);
-          if (!r.ok) return setError(t(r.error));
+          const tokens =
+            step === "createPassword"
+              ? await createAccount.mutateAsync({ passwordSetupToken: passwordToken, password })
+              : await resetPassword.mutateAsync({ resetToken: passwordToken, password });
+          signIn(tokens);
           setPassword("");
+          setPasswordToken("");
           go("done");
         });
     }
@@ -267,9 +276,11 @@ export function useAuthFlow(initialTab: AuthTab) {
     goToForgot: () => go("forgot"),
     resendCode,
     resendLeft,
-    /** Seconds the signup code stays valid; 0 once it has expired (or on reset, where it is not tracked). */
+    /** Seconds the SMS code stays valid; 0 once it has expired. */
     codeLeft,
-    codeExpired: purpose === "signup" && codeExpiresAt > 0 && codeLeft === 0,
+    codeExpired: codeExpiresAt > 0 && codeLeft === 0,
+    /** Seconds until a locked account can try to log in again. */
+    loginLockLeft,
     restrictLeft,
     /** Message for one field, or undefined when the error belongs elsewhere. */
     fieldError: (field: Exclude<ErrorField, "">) => (errorField === field ? error : undefined),

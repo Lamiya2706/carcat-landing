@@ -1,11 +1,16 @@
 /**
  * The signed-in business session, kept in localStorage so it survives new tabs, links and restarts
- * until it expires or the person logs out. Replace the token with whatever the CarCat Business API
- * returns on login (and its expiry, if it gives one).
+ * until it expires or the person logs out. `token` is the API access token (15 minutes); the refresh
+ * token (1 year) gets a new one, see refresh.ts.
  */
 export type Session = {
+  /** API access token. */
   token: string;
+  /** Exchanged for a new access token when it runs out. Absent right after sign up. */
+  refreshToken?: string;
   phone: string;
+  /** Epoch ms when the access token runs out. */
+  accessExpiresAt?: number;
   /** Epoch ms after which the person has to log in again. */
   expiresAt?: number;
 };

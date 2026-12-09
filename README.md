@@ -79,18 +79,24 @@ How the code is put together:
 - **Tests**: [Vitest](https://vitest.dev) + Testing Library, next to the code as `*.test.ts(x)`. Run `npm test`
   (or `npm run test:watch`). Both deploy workflows run them, and a failing test stops the deploy.
 
-**Sign up uses the real CarCat Business registration API** (`src/business/auth/registration/`): TIN lookup,
-register, SMS code resend/verify and set password. The base URL comes from `VITE_BUSINESS_API_URL`
-(default `https://digital-innovation.agency/auth/server`; e.g. `VITE_BUSINESS_API_URL=http://localhost:9090 npm run dev`).
-The shared JSON client is `src/business/api/http.ts`; API error codes become screen messages in
-`registration/registrationErrors.ts`. The access token from sign-up is stored as the session (it expires after 15 minutes).
+**Log in, password reset and sign up use the real CarCat Business API** (base URL from `VITE_BUSINESS_API_URL`,
+default `https://digital-innovation.agency/auth/server`; e.g. `VITE_BUSINESS_API_URL=http://localhost:9090 npm run dev`):
+
+- `src/business/api/` – the shared JSON client (`http.ts`, typed `ApiError` / `NetworkError`) and its config.
+- `src/business/auth/login/` – login, forgot password (SMS code → reset token → new password), refresh.
+- `src/business/auth/registration/` – TIN lookup, register, SMS code, set password.
+- `src/business/auth/authErrors.ts` – API error codes → screen messages, lock and cooldown countdowns.
+- `src/business/session/` – the session keeps the access token (15 min) and refresh token (1 year);
+  `useSessionKeeper` refreshes the access token a minute before it runs out, and `getAccessToken()` gives a fresh
+  token for authenticated calls. A refused refresh token logs the person out. Sign up returns no refresh token,
+  so that session ends after 15 minutes.
+
 The API must allow the site's origin (CORS) for the browser to call it.
 
-Everything else is a **test stand-in** for now. To connect the real CarCat Business API, replace only these:
+The rest of the panel is a **test stand-in** for now. To connect the real CarCat Business API, replace only these:
 
 | Interface | File | Used for |
 | --- | --- | --- |
-| `AuthService` | `src/business/auth/authService.ts` | log in and password reset (not in the registration API yet) |
 | `VehicleService` | `src/business/cars/vehicleService.ts` | My Cars list, search, paging; adding, editing, deleting a car; mileage |
 | `ScheduleService` | `src/business/cars/vehicleService.ts` | Car schedule: add / edit / delete / hide a service, drivetrain |
 | `HistoryService` | `src/business/history/historyService.ts` | Digital history: completed visits, share link for the QR code |
@@ -98,7 +104,6 @@ Everything else is a **test stand-in** for now. To connect the real CarCat Busin
 | `CatalogService` | `src/business/cars/vehicleService.ts` | makes and models in Add vehicle |
 | `AccountService` | `src/business/session/accountService.ts` | name and photo in the header |
 
-Test mode: any 9-digit number and password log in, the password-reset SMS code is always `123456`, and
-`/business/cars/?demo=empty` shows the empty garage. In Digital history every 4th demo car (e.g. `?id=veh-4`) has no
+Test mode: `/business/cars/?demo=empty` shows the empty garage. In Digital history every 4th demo car (e.g. `?id=veh-4`) has no
 visits, to show the empty state; the share link points to a placeholder address until the public history page exists. Changes to cars and schedules are kept for the browser tab
 (sessionStorage); the mock's service intervals in `schedule/mockScheduleService.ts` are placeholders for the API's.

@@ -13,14 +13,16 @@ import { Toaster } from "./components/toaster";
 import { LocaleProvider } from "./i18n/LocaleContext";
 import { businessPath, type BusinessView } from "./paths";
 import { readSession } from "./session/session";
+import { useSessionKeeper } from "./session/useSessionKeeper";
 import { createQueryClient } from "./shared/queryClient";
 import { businessSystem } from "./theme/system";
 
 const queryClient = createQueryClient();
 
-/** Signed-in pages send people without a session to the login page. */
+/** Signed-in pages send people without a session to the login page, and keep the access token fresh. */
 function RequireSession({ children }: { children: React.ReactNode }) {
   const [allowed, setAllowed] = useState(false);
+  useSessionKeeper();
   useEffect(() => {
     if (readSession()) setAllowed(true);
     else location.replace(businessPath("login"));

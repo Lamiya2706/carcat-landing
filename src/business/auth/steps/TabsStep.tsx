@@ -1,7 +1,8 @@
 import { Box, Checkbox, Flex, Link, SegmentGroup, Stack } from "@chakra-ui/react";
 import { useT } from "../../i18n/LocaleContext";
 import { privacyPath, termsPath } from "../../paths";
-import { FormError, PasswordField, PhoneField, StepTitle, SubmitButton, TextButton } from "../parts";
+import { formatMmSs } from "../../shared/useCountdown";
+import { FormError, Note, PasswordField, PhoneField, StepTitle, SubmitButton, TextButton } from "../parts";
 import type { AuthFlow, AuthTab } from "../useAuthFlow";
 import { CompanyFields } from "./CompanyFields";
 
@@ -86,8 +87,16 @@ export function TabsStep({ flow, tab }: { flow: AuthFlow; tab: AuthTab }) {
             </Checkbox.Label>
           </Checkbox.Root>
         )}
-        <FormError message={flow.formError} />
-        <SubmitButton busy={flow.busy}>{login ? t("Log in") : t("Sign up")}</SubmitButton>
+        {login && flow.loginLockLeft > 0 ? (
+          <Note>
+            {t("Your account is temporarily locked. Try again in")} <strong>{formatMmSs(flow.loginLockLeft)}</strong>
+          </Note>
+        ) : (
+          <FormError message={flow.formError} />
+        )}
+        <SubmitButton busy={flow.busy} disabled={login && flow.loginLockLeft > 0}>
+          {login ? t("Log in") : t("Sign up")}
+        </SubmitButton>
       </Stack>
     </>
   );

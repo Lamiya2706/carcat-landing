@@ -3,7 +3,6 @@ import { TextField } from "../../components/TextField";
 import { useT } from "../../i18n/LocaleContext";
 import { COUNTRY_CODE, formatPhone } from "../../shared/phone";
 import { formatMmSs } from "../../shared/useCountdown";
-import { TEST_CODE, TEST_MODE } from "../authService";
 import { BackButton, FormError, Note, StepTitle, SubmitButton, TextButton } from "../parts";
 import type { AuthFlow } from "../useAuthFlow";
 import { SwitchLine } from "./SwitchLine";
@@ -43,17 +42,15 @@ export function VerifyStep({ flow }: { flow: AuthFlow }) {
         </Stack>
       ) : (
         <>
-          {flow.purpose === "signup" && (
-            <Note>
-              {flow.codeExpired ? (
-                t("This code has expired. Request a new one.")
-              ) : (
-                <>
-                  {t("The code is valid for")} <strong>{formatMmSs(flow.codeLeft)}</strong>
-                </>
-              )}
-            </Note>
-          )}
+          <Note>
+            {flow.codeExpired ? (
+              t("This code has expired. Request a new one.")
+            ) : (
+              <>
+                {t("The code is valid for")} <strong>{formatMmSs(flow.codeLeft)}</strong>
+              </>
+            )}
+          </Note>
           {flow.resendLeft > 0 ? (
             <Note>
               {t("Resend code in")} <strong>{formatMmSs(flow.resendLeft)}</strong>
@@ -67,11 +64,6 @@ export function VerifyStep({ flow }: { flow: AuthFlow }) {
             </Note>
           )}
         </>
-      )}
-      {TEST_MODE && !locked && flow.purpose !== "signup" && (
-        <Text mt="10px" textAlign="center" fontSize="12px" color="#b45309" bg="#fff7e6" borderRadius="8px" px="8px" py="6px">
-          {t("Test mode: no SMS is sent. Use code")} {TEST_CODE}
-        </Text>
       )}
       <FormError message={flow.formError} />
       <SubmitButton busy={flow.busy} disabled={locked || flow.codeExpired}>
