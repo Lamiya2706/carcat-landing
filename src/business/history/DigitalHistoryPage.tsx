@@ -1,11 +1,12 @@
-import { Flex, Spinner, Stack, Text, useBreakpointValue } from "@chakra-ui/react";
-import { useMemo, useState } from "react";
+import { Box, Flex, Spinner, Stack, Text, useBreakpointValue } from "@chakra-ui/react";
+import { useState } from "react";
 import { CarPickerPage } from "../cars/picker/CarPickerPage";
 import type { Vehicle } from "../cars/types";
 import { SecondaryButton } from "../components/SecondaryButton";
 import { toaster } from "../components/toaster";
 import { useT } from "../i18n/LocaleContext";
-import { splitIntoColumns } from "./columns";
+import { historyColumns } from "./columns";
+import { useFlipAnimation } from "../shared/useFlipAnimation";
 import { HistoryOverview } from "./HistoryOverview";
 import { NoServiceHistory } from "./NoServiceHistory";
 import { useServiceVisits } from "./queries";
@@ -17,22 +18,31 @@ import { historySummary } from "./totals";
 function CarHistory({ vehicle }: { vehicle: Vehicle }) {
   const t = useT();
   const visits = useServiceVisits(vehicle.id);
-  /** One visit open at a time; undefined until the person opens or closes one. */
-  const [openId, setOpenId] = useState<string | null | undefined>(undefined);
+  /** The visit shown on the left (undefined: the newest) and whether it is open. */
+  const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
+  const [expanded, setExpanded] = useState(true);
   const [sharing, setSharing] = useState(false);
   const items = visits.data ?? [];
   const summary = historySummary(items);
 
-  // the newest visit starts open; opening another one closes it
-  const newestId = items[0]?.id ?? null;
-  const initiallyOpen = useMemo(() => new Set(newestId ? [newestId] : []), [newestId]);
-  const currentId = openId === undefined ? newestId : openId;
-  const toggle = (id: string) => setOpenId(currentId === id ? null : id);
+  // the newest visit starts open; opening another one closes it and, on wide screens, swaps it to the left
+  const currentId = selectedId ?? items[0]?.id ?? null;
+  const toggle = (id: string) => {
+    if (id === currentId) setExpanded((open) => !open);
+    else {
+      setSelectedId(id);
+      setExpanded(true);
+    }
+  };
 
-  // two columns on wide screens, one below that
   const columnCount = useBreakpointValue({ base: 1, lg: 2 }) ?? 1;
-  const columns = useMemo(() => splitIntoColumns(items, columnCount, initiallyOpen), [items, columnCount, initiallyOpen]);
-  const card = (v: (typeof items)[number]) => <ServiceVisitCard key={v.id} visit={v} open={currentId === v.id} onToggle={() => toggle(v.id)} />;
+  const columns = historyColumns(items, currentId, columnCount);
+  const flip = useFlipAnimation();
+  const card = (v: (typeof items)[number]) => (
+    <Box key={v.id} ref={flip(v.id)}>
+      <ServiceVisitCard visit={v} open={expanded && currentId === v.id} onToggle={() => toggle(v.id)} />
+    </Box>
+  );
 
   return (
     <>

@@ -1,22 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { historyColumns } from "./columns";
 import { createMockHistoryService } from "./mockHistoryService";
-import { splitIntoColumns } from "./columns";
 
 const service = createMockHistoryService({ mileageOf: async () => 125_600, hasDemoHistory: () => true });
 
-describe("splitIntoColumns", () => {
-  it("puts the open card alone on the left and the closed ones on the right, like Figma", async () => {
+describe("historyColumns", () => {
+  it("puts the chosen visit alone on the left and the rest on the right, like Figma", async () => {
     const visits = await service.listVisits("veh-1");
-    const [left, right] = splitIntoColumns(visits, 2, new Set([visits[0].id]));
-    expect(left.map((v) => v.id)).toEqual([visits[0].id]);
-    expect(right).toHaveLength(5);
+    const [left, right] = historyColumns(visits, visits[3].id, 2);
+    expect(left).toEqual([visits[3]]);
+    expect(right).toEqual(visits.filter((_, i) => i !== 3));
   });
 
-  it("alternates when every card is closed, and keeps one column on small screens", async () => {
+  it("falls back to the newest visit, and keeps one column on small screens", async () => {
     const visits = await service.listVisits("veh-1");
-    const [left, right] = splitIntoColumns(visits, 2, new Set());
-    expect(left).toHaveLength(3);
-    expect(right).toHaveLength(3);
-    expect(splitIntoColumns(visits, 1, new Set())[0]).toEqual(visits);
+    expect(historyColumns(visits, null, 2)[0]).toEqual([visits[0]]);
+    expect(historyColumns(visits, visits[2].id, 1)).toEqual([visits]);
+    expect(historyColumns([], null, 2)).toEqual([[], []]);
   });
 });
