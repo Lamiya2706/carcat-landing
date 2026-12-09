@@ -22,10 +22,10 @@ export function Sidebar({ current, unreadChats = 0 }: Props) {
   const t = useT();
   const items: (NavItemProps & { key: string })[] = [
     { key: "cars", label: t("My Cars"), icon: CarIcon, href: businessPath("cars"), active: current === "cars" },
-    { key: "maintenance", label: t("Maintenance"), icon: WrenchIcon },
+    { key: "maintenance", label: t("Maintenance"), icon: WrenchIcon, href: businessPath("maintenance"), active: current === "maintenance" },
     { key: "services", label: t("Services"), icon: ServicesIcon },
     { key: "bookings", label: t("My bookings"), icon: CalendarIcon },
-    { key: "history", label: t("Digital History"), icon: HistoryIcon },
+    { key: "history", label: t("Digital History"), icon: HistoryIcon, href: businessPath("history"), active: current === "history" },
     { key: "chat", label: t("Chat"), icon: ChatIcon, badge: unreadChats },
     { key: "notifications", label: t("Notifications"), icon: BellIcon },
     { key: "settings", label: t("Settings"), icon: SettingsIcon },

@@ -109,6 +109,8 @@ for (const [route, title, description] of [
   ["business/cars/", "My Cars — CarCat Business", "Every vehicle your company manages, in one place."],
   ["business/cars/add/", "Add vehicle — CarCat Business", "Add a vehicle to your CarCat Business garage."],
   ["business/cars/details/", "Vehicle details — CarCat Business", "A vehicle's details and service schedule in CarCat Business."],
+  ["business/maintenance/", "Maintenance — CarCat Business", "Service schedules for every car in your CarCat Business garage."],
+  ["business/history/", "Digital history — CarCat Business", "Each car's service history, ready to share as a QR code."],
 ]) {
   write(route, page({ route, title, description, image: abs("og/home.jpg"), type: "website", html: render("/" + route), jsonld: [org] }));
 }

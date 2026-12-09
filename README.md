@@ -58,8 +58,11 @@ src/business/
     add/              Add vehicle form
     form/             vehicle fields and the Zod schema shared by Add vehicle and Update details
     queries.ts        React Query hooks over the car services (screens never call services directly)
-    details/          Vehicle details page, schedule table and its pop-ups (dialogs/)
+    details/          Vehicle details page, CarScheduleSection (also used by Maintenance), schedule pop-ups (dialogs/)
+    picker/           car carousel + car menu shared by Maintenance and Digital history
     schedule/         service schedule types, progress maths, mock
+  maintenance/        Maintenance page (pick a car, its Car schedule)
+  history/            Digital history: visits, totals, Share QR dialog, HistoryService + mock
   shared/             dates, query client, session storage, small hooks
   test/               test setup and renderBusiness() helper
   session/            signed-in session and account
@@ -82,9 +85,11 @@ The backend is a **test stand-in** for now. To connect the real CarCat Business 
 | `AuthService` | `src/business/auth/authService.ts` | log in, SMS code, set password |
 | `VehicleService` | `src/business/cars/vehicleService.ts` | My Cars list, search, paging; adding, editing, deleting a car; mileage |
 | `ScheduleService` | `src/business/cars/vehicleService.ts` | Car schedule: add / edit / delete / hide a service, drivetrain |
+| `HistoryService` | `src/business/history/historyService.ts` | Digital history: completed visits, share link for the QR code |
 | `CatalogService` | `src/business/cars/vehicleService.ts` | makes and models in Add vehicle |
 | `AccountService` | `src/business/session/accountService.ts` | name and photo in the header |
 
 Test mode: any 9-digit number and password log in, the SMS code is always `123456`, and
-`/business/cars/?demo=empty` shows the empty garage. Changes to cars and schedules are kept for the browser tab
+`/business/cars/?demo=empty` shows the empty garage. In Digital history every 4th demo car (e.g. `?id=veh-4`) has no
+visits, to show the empty state; the share link points to a placeholder address until the public history page exists. Changes to cars and schedules are kept for the browser tab
 (sessionStorage); the mock's service intervals in `schedule/mockScheduleService.ts` are placeholders for the API's.

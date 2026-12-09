@@ -1,0 +1,49 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it } from "vitest";
+import { renderBusiness } from "../test/render";
+import { MaintenancePage } from "./MaintenancePage";
+
+const open = (query = "") => history.replaceState(null, "", `/business/maintenance/${query}`);
+const card = (plate: string) => screen.getByRole("button", { name: `Toyota Camry, ${plate}` });
+
+describe("MaintenancePage", () => {
+  beforeEach(() => open());
+
+  it("starts on the first car and shows its schedule", async () => {
+    renderBusiness(<MaintenancePage />);
+    expect(await screen.findByRole("heading", { name: "Maintenance" })).toBeInTheDocument();
+    await waitFor(() => expect(card("10-ES-001")).toHaveAttribute("aria-pressed", "true"));
+    expect(card("17-AB-002")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("heading", { name: "Car schedule" })).toBeInTheDocument();
+    expect(await screen.findByText("Brake pads")).toBeInTheDocument();
+  });
+
+  it("switches car from the carousel and remembers it in the address", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<MaintenancePage />);
+    await waitFor(() => expect(card("17-AB-002")).toBeInTheDocument());
+    await user.click(card("17-AB-002"));
+    expect(card("17-AB-002")).toHaveAttribute("aria-pressed", "true");
+    expect(location.search).toBe("?id=veh-2");
+    expect(await screen.findByText("Brake pads")).toBeInTheDocument();
+  });
+
+  it("switches car from the menu", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<MaintenancePage />);
+    await user.click(await screen.findByRole("button", { name: /Choose a car/ }));
+    const item = await screen.findByRole("menuitemradio", { name: /24-RT-003/ });
+    await user.click(item);
+    await waitFor(() => expect(card("24-RT-003")).toHaveAttribute("aria-pressed", "true"));
+  });
+
+  it("opens on the car named in the address", async () => {
+    open("?id=veh-3");
+    renderBusiness(<MaintenancePage />);
+    await waitFor(() => expect(card("24-RT-003")).toHaveAttribute("aria-pressed", "true"));
+    const menu = screen.getByRole("button", { name: /Choose a car/ });
+    expect(within(menu).getByText(/Toyota Camry/)).toBeInTheDocument();
+    expect(menu).toHaveAccessibleName(/24-RT-003/);
+  });
+});

@@ -31,7 +31,7 @@ export function VehicleSummary({ vehicle: v, onChangeDriver }: Props) {
               <CarIcon size={48} />
             </Box>
           )}
-          {v.serviceBadgeUrl && <Image src={v.serviceBadgeUrl} alt={t("Service achievement badge")} position="absolute" top="0" left="6px" w="21px" h="32px" />}
+          {v.serviceBadges?.[0] && <Image src={v.serviceBadges[0].imageUrl} alt={`${t("Service achievement badge")}: ${v.serviceBadges[0].name}`} position="absolute" top="0" left="6px" w="21px" h="32px" />}
         </Flex>
 
         <Stack gap="8px" flex="1" minW={0} pt={{ md: "4px" }}>

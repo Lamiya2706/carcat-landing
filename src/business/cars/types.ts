@@ -11,6 +11,9 @@ export type MaintenanceStatus = {
 
 export type VinType = "standard" | "special";
 
+/** Achievement emblem a service center gave the car (Figma: Service Achievement Badge). */
+export type ServiceBadge = { name: string; imageUrl: string };
+
 /** Person who currently drives the car. */
 export type Driver = { name: string; avatarUrl?: string };
 
@@ -30,8 +33,8 @@ export type Vehicle = {
   /** Colour name, e.g. "Black". */
   color?: string;
   imageUrl?: string;
-  /** Service achievement emblem shown on the car photo (Figma: Service Achievement Badge). */
-  serviceBadgeUrl?: string;
+  /** Service achievement badges, newest first; the first one is shown on the car photo. */
+  serviceBadges?: ServiceBadge[];
   driver?: Driver;
   maintenance: MaintenanceStatus[];
 };
@@ -47,7 +50,7 @@ export type VehicleQuery = {
 export type VehiclePage = { items: Vehicle[]; total: number };
 
 /** What the Add vehicle and Update details forms send. */
-export type NewVehicle = Omit<Vehicle, "id" | "imageUrl" | "serviceBadgeUrl" | "driver" | "maintenance">;
+export type NewVehicle = Omit<Vehicle, "id" | "imageUrl" | "serviceBadges" | "driver" | "maintenance">;
 
 /** Result of adding or updating a car; `field` names the input a rejection is about. */
 export type SaveVehicleResult = { ok: true; vehicle: Vehicle } | { ok: false; error: string; field?: keyof NewVehicle };

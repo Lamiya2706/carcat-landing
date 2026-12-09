@@ -6,6 +6,8 @@ import { AuthPage } from "./auth/AuthPage";
 import { AddVehiclePage } from "./cars/add/AddVehiclePage";
 import { VehicleDetailsPage } from "./cars/details/VehicleDetailsPage";
 import { MyCarsPage } from "./cars/MyCarsPage";
+import { DigitalHistoryPage } from "./history/DigitalHistoryPage";
+import { MaintenancePage } from "./maintenance/MaintenancePage";
 import { Toaster } from "./components/toaster";
 import { LocaleProvider } from "./i18n/LocaleContext";
 import { businessPath, type BusinessView } from "./paths";
@@ -38,6 +40,8 @@ function RedirectIfSignedIn({ children }: { children: React.ReactNode }) {
 function SignedInPage({ view }: { view: BusinessView }) {
   if (view === "addCar") return <AddVehiclePage />;
   if (view === "carDetails") return <VehicleDetailsPage />;
+  if (view === "maintenance") return <MaintenancePage />;
+  if (view === "history") return <DigitalHistoryPage />;
   return <MyCarsPage />;
 }
 

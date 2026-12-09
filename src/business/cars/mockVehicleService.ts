@@ -1,11 +1,17 @@
 import avatar from "../../assets/business/avatar.webp";
 import camry from "../../assets/business/car-camry.webp";
-import badge from "../../assets/business/service-badge.webp";
+import castrolBadge from "../../assets/business/badge-castrol.webp";
+import hyperBadge from "../../assets/business/service-badge.webp";
 import { delay } from "../shared/delay";
 import { readStored, writeStored } from "../shared/sessionStore";
-import type { NewVehicle, SaveVehicleResult, Vehicle, VehicleQuery, VehicleService } from "./types";
+import type { NewVehicle, SaveVehicleResult, ServiceBadge, Vehicle, VehicleQuery, VehicleService } from "./types";
 
 const FLEET_SIZE = 24;
+
+const HYPER: ServiceBadge = { name: "Hyper", imageUrl: hyperBadge };
+const CASTROL: ServiceBadge = { name: "Castrol", imageUrl: castrolBadge };
+/** Some cars have one badge, some two, some three (shown as two and "+1"). */
+const badgesFor = (n: number): ServiceBadge[] => [[HYPER], [HYPER, CASTROL], [HYPER, CASTROL, { ...HYPER, name: "Hyper Premium" }]][(n + 1) % 3];
 const seededId = (n: number) => `veh-${n}`;
 const isSeeded = (id: string) => /^veh-\d+$/.test(id) && Number(id.slice(4)) <= FLEET_SIZE;
 
@@ -40,10 +46,10 @@ const buildFleet = (): Vehicle[] =>
  */
 function withAssets(v: Vehicle): Vehicle {
   if (!isSeeded(v.id)) return v;
-  return { ...v, imageUrl: camry, serviceBadgeUrl: badge, driver: { name: "Elçin Salmanov", avatarUrl: avatar } };
+  return { ...v, imageUrl: camry, serviceBadges: badgesFor(Number(v.id.slice(4))), driver: { name: "Elçin Salmanov", avatarUrl: avatar } };
 }
 
-const withoutAssets = ({ imageUrl: _i, serviceBadgeUrl: _b, driver: _d, ...rest }: Vehicle): Vehicle => rest;
+const withoutAssets = ({ imageUrl: _i, serviceBadges: _b, driver: _d, ...rest }: Vehicle): Vehicle => rest;
 
 const compact = (s: string) => s.toLowerCase().replace(/[\s-]/g, "");
 
