@@ -8,11 +8,10 @@ import { useCountdown } from "../shared/useCountdown";
 import type { AuthTokens } from "./authResponse";
 import { describeAuthError, type AuthProblem, type ErrorField } from "./authErrors";
 import { useForgotPassword, useLogin, useResendResetOtp, useResetPassword, useVerifyResetOtp } from "./login/queries";
-import { useRegister, useResendOtp, useSetPassword, useVerifyOtp } from "./registration/queries";
+import { useRegister, useResendOtp, useSetPassword, useTaxpayer, useVerifyOtp } from "./registration/queries";
 import {
   CODE_LENGTH,
   codeSchema,
-  companyNameSchema,
   loginPasswordSchema,
   newPasswordSchema,
   phoneSchema,
@@ -23,7 +22,7 @@ import {
 } from "./schemas";
 
 export type AuthTab = "login" | "signup";
-export type AuthStep = AuthTab | "forgot" | "verify" | "restricted" | "newPassword" | "createPassword" | "done";
+export type AuthStep = AuthTab | "signupPhone" | "forgot" | "verify" | "restricted" | "newPassword" | "createPassword" | "done";
 /** Which code flow the verify / password steps belong to. */
 export type AuthPurpose = "signup" | "reset";
 export type { ErrorField };
@@ -38,7 +37,7 @@ const secondsFromNow = (seconds: number) => Date.now() + seconds * 1000;
  * State and actions of the sign-in / sign-up / reset flow. The step components only render what this returns.
  *
  * login ──forgot──> forgot ──> verify ──> newPassword ──> done          (login API)
- * signup ─register─────────> verify ──> createPassword ──> done         (registration API)
+ * signup (TIN → company name) ──> signupPhone ─register─> verify ──> createPassword ──> done   (registration API)
  * login (correct password, locked account) shows a countdown until it can be tried again
  *                            verify ──(3 wrong codes)──> restricted ──(time up)──> verify
  */
@@ -48,8 +47,6 @@ export function useAuthFlow(initialTab: AuthTab) {
   const [purpose, setPurpose] = useState<AuthPurpose>("signup");
   const [phone, setPhone] = useState("");
   const [taxNumber, setTaxNumber] = useState("");
-  const [companyName, setCompanyName] = useState("");
-  const [companyNameEdited, setCompanyNameEdited] = useState(false);
   const [password, setPassword] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [code, setCode] = useState("");
@@ -71,6 +68,9 @@ export function useAuthFlow(initialTab: AuthTab) {
   const resendOtp = useResendOtp();
   const verifyOtp = useVerifyOtp();
   const createAccount = useSetPassword();
+  // the TIN is looked up as soon as it is complete; the company name comes from it
+  const taxpayer = useTaxpayer(taxNumber);
+  const companyName = taxpayer.data?.taxNumber === taxNumber ? taxpayer.data.name : "";
   const login = useLogin();
   const forgotPassword = useForgotPassword();
   const resendResetOtp = useResendResetOtp();
@@ -92,7 +92,7 @@ export function useAuthFlow(initialTab: AuthTab) {
   );
 
   // the tab title follows the flow the person is in
-  const inSignup = step === "signup" || (purpose === "signup" && ["verify", "restricted", "createPassword", "done"].includes(step));
+  const inSignup = step === "signup" || step === "signupPhone" || (purpose === "signup" && ["verify", "restricted", "createPassword", "done"].includes(step));
   useEffect(() => {
     document.title = `${inSignup ? t("Sign up") : t("Log in")} — CarCat Business`;
   }, [inSignup, t]);
@@ -143,7 +143,7 @@ export function useAuthFlow(initialTab: AuthTab) {
       return setError(t(p.message));
     }
     // the phone field is only on the first screen of each flow
-    if (p.field === "phone" && !["login", "signup", "forgot"].includes(step)) return setError(t(p.message));
+    if (p.field === "phone" && !["login", "signupPhone", "forgot"].includes(step)) return setError(t(p.message));
     setError(t(p.message), p.field);
   };
 
@@ -172,7 +172,7 @@ export function useAuthFlow(initialTab: AuthTab) {
 
   const startSignup = () =>
     run(async () => {
-      const r = await register.mutateAsync({ phoneNumber: fullPhone, taxNumber: taxNumber || undefined, name: companyName.trim() || undefined });
+      const r = await register.mutateAsync({ phoneNumber: fullPhone, taxNumber, name: companyName || undefined });
       codeSent("signup", r.resendAfterSeconds);
       go("verify");
     });
@@ -218,10 +218,14 @@ export function useAuthFlow(initialTab: AuthTab) {
           location.assign(businessPath("cars"));
         });
       case "signup":
-        if (!requirePhone()) return;
         if (!check(taxNumberSchema, taxNumber, "taxNumber")) return;
-        if (!check(companyNameSchema, companyName, "companyName")) return;
+        if (taxpayer.isFetching) return;
+        if (taxpayer.isError) return setError(t(describeAuthError(taxpayer.error).message), "taxNumber");
+        if (!companyName) return;
         if (!check(termsSchema, agreed)) return;
+        return go("signupPhone");
+      case "signupPhone":
+        if (!requirePhone()) return;
         return startSignup();
       case "forgot":
         if (!requirePhone()) return;
@@ -258,7 +262,8 @@ export function useAuthFlow(initialTab: AuthTab) {
 
   const back = () => {
     if (step === "forgot") go("login");
-    else if (step === "verify" || step === "restricted") go(purpose === "signup" ? "signup" : "forgot");
+    else if (step === "signupPhone") go("signup");
+    else if (step === "verify" || step === "restricted") go(purpose === "signup" ? "signupPhone" : "forgot");
     else if (step === "newPassword" || step === "createPassword") go("verify");
   };
 
@@ -298,15 +303,10 @@ export function useAuthFlow(initialTab: AuthTab) {
     },
     companyName,
     /** Typed by the person: stops the tax lookup from overwriting it. */
-    setCompanyName: (value: string) => {
-      setCompanyName(value);
-      setCompanyNameEdited(value !== "");
-      clearErrorFor("companyName");
-    },
-    /** Filled from the taxpayer lookup, unless the person typed their own name. */
-    suggestCompanyName: (name: string) => {
-      if (!companyNameEdited) setCompanyName(name);
-    },
+    /** The TIN lookup is running. */
+    lookingUpTaxpayer: taxpayer.isFetching,
+    /** Why the TIN lookup failed, as a source string for t(); "" when it didn't. */
+    taxpayerProblem: taxpayer.isError ? describeAuthError(taxpayer.error).message : "",
     password,
     setPassword: (value: string) => {
       setPassword(value);

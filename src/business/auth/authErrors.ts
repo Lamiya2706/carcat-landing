@@ -1,7 +1,7 @@
 import { ApiError, NetworkError } from "../api/http";
 
 /** The form field a message belongs to; "" for the whole form. */
-export type ErrorField = "" | "phone" | "taxNumber" | "companyName" | "code" | "password";
+export type ErrorField = "" | "phone" | "taxNumber" | "code" | "password";
 
 /** What the sign-in / sign-up / reset screens do with a failed call. Messages are English source strings for t(). */
 export type AuthProblem = {
@@ -33,8 +33,8 @@ const MESSAGES: Record<string, Known> = {
   OTP_RESEND_COOLDOWN: { message: "Please wait before requesting a new code.", field: "" },
   INVALID_TOKEN: TOKEN_GONE,
   AUTH_TOKEN_EXPIRED: TOKEN_GONE,
-  TAXPAYER_NOT_FOUND: { message: "No taxpayer was found for this TIN.", field: "" },
-  TAXPAYER_LOOKUP_FAILED: { message: "The tax service is not answering. Please try again later.", field: "" },
+  TAXPAYER_NOT_FOUND: { message: "No taxpayer was found for this TIN.", field: "taxNumber" },
+  TAXPAYER_LOOKUP_FAILED: { message: "The tax service is not answering. Please try again later.", field: "taxNumber" },
   VALIDATION_ERROR: { message: "Some details are not valid. Check them and try again.", field: "" },
 };
 

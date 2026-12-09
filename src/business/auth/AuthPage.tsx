@@ -5,6 +5,7 @@ import { LanguageSwitch } from "../components/LanguageSwitch";
 import { DoneStep } from "./steps/DoneStep";
 import { ForgotStep } from "./steps/ForgotStep";
 import { PasswordStep } from "./steps/PasswordStep";
+import { SignupPhoneStep } from "./steps/SignupPhoneStep";
 import { TabsStep } from "./steps/TabsStep";
 import { VerifyStep } from "./steps/VerifyStep";
 import { useAuthFlow, type AuthFlow, type AuthTab } from "./useAuthFlow";
@@ -14,6 +15,8 @@ function CurrentStep({ flow }: { flow: AuthFlow }) {
     case "login":
     case "signup":
       return <TabsStep flow={flow} tab={flow.step} />;
+    case "signupPhone":
+      return <SignupPhoneStep flow={flow} />;
     case "forgot":
       return <ForgotStep flow={flow} />;
     case "verify":

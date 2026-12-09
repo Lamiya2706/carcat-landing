@@ -15,7 +15,7 @@ export function TabsStep({ flow, tab }: { flow: AuthFlow; tab: AuthTab }) {
       <Box minH="118px" key={`title-${tab}`} animation="fade-in 0.35s">
         <StepTitle
           title={login ? t("Welcome back") : t("Create your business account")}
-          subtitle={login ? t("Log in to your business account with your mobile number and password") : t("Enter your mobile number to get started")}
+          subtitle={login ? t("Log in to your business account with your mobile number and password") : t("Enter your TIN to identify your business")}
         />
       </Box>
       <SegmentGroup.Root
@@ -53,8 +53,7 @@ export function TabsStep({ flow, tab }: { flow: AuthFlow; tab: AuthTab }) {
       </SegmentGroup.Root>
       <Stack gap="0" key={`body-${tab}`} animation="fade-in 0.35s">
         <Stack gap="14px">
-          <PhoneField autoFocus value={flow.phone} onChange={flow.setPhone} error={flow.fieldError("phone")} />
-          {!login && <CompanyFields flow={flow} />}
+          {login ? <PhoneField autoFocus value={flow.phone} onChange={flow.setPhone} error={flow.fieldError("phone")} /> : <CompanyFields flow={flow} />}
           {login && (
             <PasswordField
               label={t("Enter your password")}
@@ -94,8 +93,8 @@ export function TabsStep({ flow, tab }: { flow: AuthFlow; tab: AuthTab }) {
         ) : (
           <FormError message={flow.formError} />
         )}
-        <SubmitButton busy={flow.busy} disabled={login && flow.loginLockLeft > 0}>
-          {login ? t("Log in") : t("Sign up")}
+        <SubmitButton busy={flow.busy || (!login && flow.lookingUpTaxpayer)} disabled={login && flow.loginLockLeft > 0}>
+          {login ? t("Log in") : t("Continue")}
         </SubmitButton>
       </Stack>
     </>

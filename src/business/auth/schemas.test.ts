@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeSchema, companyNameSchema, taxNumberSchema, loginPasswordSchema, newPasswordSchema, phoneSchema, problem, termsSchema } from "./schemas";
+import { codeSchema, taxNumberSchema, loginPasswordSchema, newPasswordSchema, phoneSchema, problem, termsSchema } from "./schemas";
 
 describe("auth schemas", () => {
   it("checks the 9-digit phone number", () => {
@@ -17,11 +17,10 @@ describe("auth schemas", () => {
     expect(problem(termsSchema, true)).toBeNull();
   });
 
-  it("checks the optional TIN and company name", () => {
-    expect(problem(taxNumberSchema, "")).toBeNull();
+  it("checks the TIN", () => {
+    expect(problem(taxNumberSchema, "")).toBe("Enter your TIN.");
     expect(problem(taxNumberSchema, "4501786902")).toBeNull();
     expect(problem(taxNumberSchema, "450178690")).toBe("The TIN has 10 digits.");
     expect(problem(taxNumberSchema, "4501786903")).toBe("The TIN must end with 1 or 2.");
-    expect(problem(companyNameSchema, "x".repeat(201))).toBe("Use at most 200 characters.");
   });
 });
