@@ -1,0 +1,7 @@
+/**
+ * Where the CarCat Business API lives. Override per build with VITE_BUSINESS_API_URL
+ * (for example http://localhost:9090 when running the backend locally).
+ */
+export const DEFAULT_BUSINESS_API_URL = "https://digital-innovation.agency/auth/server";
+
+export const BUSINESS_API_URL = (import.meta.env.VITE_BUSINESS_API_URL || DEFAULT_BUSINESS_API_URL).replace(/\/+$/, "");

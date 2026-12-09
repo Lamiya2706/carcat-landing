@@ -41,25 +41,40 @@ export function VerifyStep({ flow }: { flow: AuthFlow }) {
             {formatMmSs(flow.restrictLeft)}
           </Text>
         </Stack>
-      ) : flow.resendLeft > 0 ? (
-        <Note>
-          {t("Resend code in")} <strong>{formatMmSs(flow.resendLeft)}</strong>
-        </Note>
       ) : (
-        <Note>
-          {t("Didn't receive the code?")}{" "}
-          <TextButton fontSize="13px" onClick={flow.resendCode} disabled={flow.busy}>
-            {t("Resend code")}
-          </TextButton>
-        </Note>
+        <>
+          {flow.purpose === "signup" && (
+            <Note>
+              {flow.codeExpired ? (
+                t("This code has expired. Request a new one.")
+              ) : (
+                <>
+                  {t("The code is valid for")} <strong>{formatMmSs(flow.codeLeft)}</strong>
+                </>
+              )}
+            </Note>
+          )}
+          {flow.resendLeft > 0 ? (
+            <Note>
+              {t("Resend code in")} <strong>{formatMmSs(flow.resendLeft)}</strong>
+            </Note>
+          ) : (
+            <Note>
+              {t("Didn't receive the code?")}{" "}
+              <TextButton fontSize="13px" onClick={flow.resendCode} disabled={flow.busy}>
+                {t("Resend code")}
+              </TextButton>
+            </Note>
+          )}
+        </>
       )}
-      {TEST_MODE && !locked && (
+      {TEST_MODE && !locked && flow.purpose !== "signup" && (
         <Text mt="10px" textAlign="center" fontSize="12px" color="#b45309" bg="#fff7e6" borderRadius="8px" px="8px" py="6px">
           {t("Test mode: no SMS is sent. Use code")} {TEST_CODE}
         </Text>
       )}
       <FormError message={flow.formError} />
-      <SubmitButton busy={flow.busy} disabled={locked}>
+      <SubmitButton busy={flow.busy} disabled={locked || flow.codeExpired}>
         {t("Continue")}
       </SubmitButton>
       <Box flex="1" minH="24px" />

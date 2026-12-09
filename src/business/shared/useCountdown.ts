@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 export function useCountdown(until: number) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
+    // start from the real time now, not from when the component first rendered
+    setNow(Date.now());
     if (until <= Date.now()) return;
     const id = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(id);

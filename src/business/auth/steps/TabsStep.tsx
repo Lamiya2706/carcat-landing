@@ -3,6 +3,7 @@ import { useT } from "../../i18n/LocaleContext";
 import { privacyPath, termsPath } from "../../paths";
 import { FormError, PasswordField, PhoneField, StepTitle, SubmitButton, TextButton } from "../parts";
 import type { AuthFlow, AuthTab } from "../useAuthFlow";
+import { CompanyFields } from "./CompanyFields";
 
 /** Log in / Sign up with the switch between them. */
 export function TabsStep({ flow, tab }: { flow: AuthFlow; tab: AuthTab }) {
@@ -52,6 +53,7 @@ export function TabsStep({ flow, tab }: { flow: AuthFlow; tab: AuthTab }) {
       <Stack gap="0" key={`body-${tab}`} animation="fade-in 0.35s">
         <Stack gap="14px">
           <PhoneField autoFocus value={flow.phone} onChange={flow.setPhone} error={flow.fieldError("phone")} />
+          {!login && <CompanyFields flow={flow} />}
           {login && (
             <PasswordField
               label={t("Enter your password")}
