@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { percentLeft, serviceProgress } from "./progress";
+import { hiddenLast, percentLeft, serviceProgress } from "./progress";
 import type { ScheduleItem } from "./types";
 
 const item = (last: ScheduleItem["last"], next: ScheduleItem["next"]): ScheduleItem => ({ part: "brakePads", last, next, hidden: false });
@@ -33,5 +33,17 @@ describe("serviceProgress", () => {
   it("counts not scheduled and never serviced items as due", () => {
     expect(serviceProgress(item(null, null), 1000, today).left).toBe(0);
     expect(serviceProgress(item(null, { km: 1000, date: today }), 1000, today).left).toBe(0);
+  });
+});
+
+describe("hiddenLast", () => {
+  it("moves hidden items to the end and keeps the rest in order", () => {
+    const rows = [
+      { part: "a", hidden: false },
+      { part: "b", hidden: true },
+      { part: "c", hidden: false },
+      { part: "d", hidden: true },
+    ];
+    expect(hiddenLast(rows).map((r) => r.part)).toEqual(["a", "c", "b", "d"]);
   });
 });

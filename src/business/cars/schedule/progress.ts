@@ -33,3 +33,6 @@ export function serviceProgress(item: ScheduleItem, mileageKm: number, today: Is
 
 /** Whole percent for the "Left: 75%" / "Used: 25%" labels; the two always add up to 100. */
 export const percentLeft = (left: number) => Math.round(left * 100);
+
+/** Table order: visible items as the backend sends them, then the hidden ones. */
+export const hiddenLast = <T extends { hidden: boolean }>(items: T[]) => [...items.filter((i) => !i.hidden), ...items.filter((i) => i.hidden)];
