@@ -17,25 +17,22 @@ import { historySummary } from "./totals";
 function CarHistory({ vehicle }: { vehicle: Vehicle }) {
   const t = useT();
   const visits = useServiceVisits(vehicle.id);
-  const [openIds, setOpenIds] = useState<Set<string> | null>(null);
+  /** One visit open at a time; undefined until the person opens or closes one. */
+  const [openId, setOpenId] = useState<string | null | undefined>(undefined);
   const [sharing, setSharing] = useState(false);
   const items = visits.data ?? [];
   const summary = historySummary(items);
 
-  // the newest visit starts open (Figma), the rest closed
-  const initiallyOpen = useMemo(() => new Set(items.slice(0, 1).map((v) => v.id)), [items]);
-  const open = openIds ?? initiallyOpen;
-  const toggle = (id: string) => {
-    const next = new Set(open);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setOpenIds(next);
-  };
+  // the newest visit starts open; opening another one closes it
+  const newestId = items[0]?.id ?? null;
+  const initiallyOpen = useMemo(() => new Set(newestId ? [newestId] : []), [newestId]);
+  const currentId = openId === undefined ? newestId : openId;
+  const toggle = (id: string) => setOpenId(currentId === id ? null : id);
 
   // two columns on wide screens, one below that
   const columnCount = useBreakpointValue({ base: 1, lg: 2 }) ?? 1;
   const columns = useMemo(() => splitIntoColumns(items, columnCount, initiallyOpen), [items, columnCount, initiallyOpen]);
-  const card = (v: (typeof items)[number]) => <ServiceVisitCard key={v.id} visit={v} open={open.has(v.id)} onToggle={() => toggle(v.id)} />;
+  const card = (v: (typeof items)[number]) => <ServiceVisitCard key={v.id} visit={v} open={currentId === v.id} onToggle={() => toggle(v.id)} />;
 
   return (
     <>

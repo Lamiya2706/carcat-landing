@@ -72,7 +72,7 @@ export function ServiceVisitCard({ visit: v, open, onToggle }: Props) {
 
   return (
     <Box as="article" aria-label={`${v.center.name}, ${formatDate(v.date, lang)}`} bg="surface.primary" borderRadius="card" p="24px">
-      <Collapsible.Root open={open} onOpenChange={onToggle}>
+      <Collapsible.Root open={open}>
         <Stack gap="16px">
           <Flex align="center" gap="12px">
             <Flex w="44px" h="44px" flexShrink={0} borderRadius="8px" bg="surface.secondary" align="center" justify="center" overflow="hidden">
@@ -86,29 +86,29 @@ export function ServiceVisitCard({ visit: v, open, onToggle }: Props) {
                 {formatManat(total)}
               </Text>
             </Box>
-            <Collapsible.Trigger asChild>
-              <chakra.button
-                type="button"
-                aria-label={open ? t("Hide details") : t("Show details")}
-                aria-controls={contentId}
-                w="40px"
-                h="40px"
-                flexShrink={0}
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                borderRadius="full"
-                bg="surface.secondary"
-                color="fg.primary"
-                cursor="pointer"
-                _hover={{ bg: "surface.fieldHover" }}
-                _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px" }}
-              >
-                <Box as="span" display="flex" transition="transform .25s" transform={open ? "rotate(180deg)" : undefined}>
-                  <ChevronDownIcon size={20} />
-                </Box>
-              </chakra.button>
-            </Collapsible.Trigger>
+            <chakra.button
+              type="button"
+              onClick={onToggle}
+              aria-expanded={open}
+              aria-label={open ? t("Hide details") : t("Show details")}
+              aria-controls={contentId}
+              w="40px"
+              h="40px"
+              flexShrink={0}
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+              borderRadius="full"
+              bg="surface.secondary"
+              color="fg.primary"
+              cursor="pointer"
+              _hover={{ bg: "surface.fieldHover" }}
+              _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px" }}
+            >
+              <Box as="span" display="flex" transition="transform .25s" transform={open ? "rotate(180deg)" : undefined}>
+                <ChevronDownIcon size={20} />
+              </Box>
+            </chakra.button>
           </Flex>
 
           <Grid as="dl" templateColumns="repeat(3, minmax(0, 1fr))" gap="12px">

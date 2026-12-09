@@ -20,14 +20,19 @@ describe("DigitalHistoryPage", () => {
     expect(within(visits[0]).getAllByText("524 ₼")).toHaveLength(2);
   });
 
-  it("opens and closes a visit", async () => {
+  it("keeps one visit open: opening an older one closes the newest", async () => {
     const user = userEvent.setup();
     renderBusiness(<DigitalHistoryPage />);
     const visits = await screen.findAllByRole("article");
-    const toggle = within(visits[1]).getByRole("button", { name: "Show details" });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await user.click(toggle);
-    expect(within(visits[1]).getByRole("button", { name: "Hide details" })).toHaveAttribute("aria-expanded", "true");
+    const article = (i: number) => screen.getByRole("article", { name: visits[i].getAttribute("aria-label")! });
+    const toggleOf = (i: number) => within(article(i)).getByRole("button", { name: /details/ });
+    expect(toggleOf(0)).toHaveAttribute("aria-expanded", "true");
+    expect(toggleOf(3)).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggleOf(3));
+    expect(toggleOf(3)).toHaveAttribute("aria-expanded", "true");
+    expect(toggleOf(0)).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggleOf(3));
+    expect(visits.every((_, i) => toggleOf(i).getAttribute("aria-expanded") === "false")).toBe(true);
   });
 
   it("shows the empty state for a car without services, with sharing turned off", async () => {
