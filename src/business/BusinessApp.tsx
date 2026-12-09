@@ -8,6 +8,7 @@ import { VehicleDetailsPage } from "./cars/details/VehicleDetailsPage";
 import { MyCarsPage } from "./cars/MyCarsPage";
 import { DigitalHistoryPage } from "./history/DigitalHistoryPage";
 import { MaintenancePage } from "./maintenance/MaintenancePage";
+import { SettingsPage } from "./settings/SettingsPage";
 import { Toaster } from "./components/toaster";
 import { LocaleProvider } from "./i18n/LocaleContext";
 import { businessPath, type BusinessView } from "./paths";
@@ -42,6 +43,7 @@ function SignedInPage({ view }: { view: BusinessView }) {
   if (view === "carDetails") return <VehicleDetailsPage />;
   if (view === "maintenance") return <MaintenancePage />;
   if (view === "history") return <DigitalHistoryPage />;
+  if (view === "settings") return <SettingsPage />;
   return <MyCarsPage />;
 }
 

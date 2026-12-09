@@ -1,4 +1,5 @@
 import { Dialog, Flex, Portal, Stack } from "@chakra-ui/react";
+import type { ReactNode } from "react";
 import { PrimaryButton } from "./PrimaryButton";
 import { SecondaryButton } from "./SecondaryButton";
 
@@ -14,10 +15,12 @@ type Props = {
   primary: Action & { busy?: boolean };
   /** Esc, the backdrop: usually the same as the safe choice. */
   onDismiss: () => void;
+  /** Optional icon above the title (Figma: Log out). */
+  icon?: ReactNode;
 };
 
 /** Centred yes/no pop-up (Figma: Delete schedule?, Discard changes?, Delete this car?). 400px wide. */
-export function ConfirmDialog({ open, title, description, secondary, primary, onDismiss }: Props) {
+export function ConfirmDialog({ open, title, description, secondary, primary, onDismiss, icon }: Props) {
   return (
     <Dialog.Root open={open} onOpenChange={(e) => !e.open && onDismiss()} placement="center" motionPreset="scale" role="alertdialog" lazyMount unmountOnExit>
       <Portal>
@@ -25,7 +28,12 @@ export function ConfirmDialog({ open, title, description, secondary, primary, on
         <Dialog.Positioner px="16px">
           <Dialog.Content w="full" maxW="400px" p="32px" bg="bg.page" borderRadius="card" boxShadow="none">
             <Stack gap="28px" textAlign="center">
-              <Stack gap="8px">
+              <Stack gap="8px" align="center">
+                {icon && (
+                  <Flex w="48px" h="48px" mb="8px" borderRadius="full" bg="surface.primary" align="center" justify="center" color="fg.primary">
+                    {icon}
+                  </Flex>
+                )}
                 <Dialog.Title textStyle="h3" color="fg.primary">
                   {title}
                 </Dialog.Title>

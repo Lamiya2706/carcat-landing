@@ -56,7 +56,7 @@ export function WorkspaceHeader({ trail, account, onOpenMenu }: Props) {
       <Flex align="center" gap="20px">
         <LanguageSwitch />
         {account && (
-          <Menu.Root positioning={{ placement: "bottom-end", gutter: 8 }} onSelect={(e) => e.value === "logout" && logOut()}>
+          <Menu.Root positioning={{ placement: "bottom-end", gutter: 8 }} onSelect={(e) => (e.value === "logout" ? logOut() : location.assign(businessPath("settings")))}>
             <Menu.Trigger asChild>
               <chakra.button type="button" display="flex" alignItems="center" gap="10px" textAlign="left" borderRadius="12px" cursor="pointer" _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "4px" }}>
                 <Avatar.Root size="sm" w="36px" h="36px" bg="surface.secondary">
@@ -76,6 +76,9 @@ export function WorkspaceHeader({ trail, account, onOpenMenu }: Props) {
             <Portal>
               <Menu.Positioner>
                 <Menu.Content minW="180px" p="8px" bg="surface.primary" borderRadius="16px" borderWidth="1px" borderColor="border.primary" boxShadow="0 16px 32px -12px rgba(18,18,18,.16)">
+                  <Menu.Item value="settings" h="44px" px="12px" borderRadius="10px" textStyle="prM.regular" color="fg.primary" cursor="pointer" _highlighted={{ bg: "surface.secondary" }}>
+                    {t("Settings")}
+                  </Menu.Item>
                   <Menu.Item value="logout" h="44px" px="12px" borderRadius="10px" textStyle="prM.regular" color="fg.error" cursor="pointer" _highlighted={{ bg: "surface.secondary" }}>
                     {t("Log out")}
                   </Menu.Item>

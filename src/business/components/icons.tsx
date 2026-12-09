@@ -256,3 +256,75 @@ export const ShareIcon = (p: IconProps) => (
     <path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1" />
   </Svg>
 );
+
+export const ProfileCircleIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="10" r="3" />
+    <path d="M6.2 18.4a6.5 6.5 0 0 1 11.6 0" />
+  </Svg>
+);
+
+export const GlobeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+  </Svg>
+);
+
+/** Speech bubble with dots and a small circle (Figma: App feedback). */
+export const FeedbackIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M14 3.5H8A5 5 0 0 0 3 8.5v6a5 5 0 0 0 5 5h.5l2.5 2 2.5-2h3a5 5 0 0 0 5-5V12" />
+    <circle cx="18.5" cy="5.5" r="2.5" />
+    <path d="M8 12h.01M12 12h.01M16 12h.01" />
+  </Svg>
+);
+
+/** Speech bubble with a question mark (Figma: Support). */
+export const SupportQuestionIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 3.5h8a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-3l-2.5 2-2.5-2H8a5 5 0 0 1-5-5v-6a5 5 0 0 1 5-5z" />
+    <path d="M10 9.5a2 2 0 1 1 3 1.7c-.6.4-1 .9-1 1.6v.2M12 15.5h.01" />
+  </Svg>
+);
+
+export const ShieldCheckIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3l7 2.8v5.4c0 4.4-2.9 8.1-7 9.8-4.1-1.7-7-5.4-7-9.8V5.8z" />
+    <path d="M9 12l2 2 4-4" />
+  </Svg>
+);
+
+/** Page with lines and a seal (Figma: Terms and conditions). */
+export const TermsIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M17 11V6a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h4" />
+    <path d="M8 8h5M8 12h3" />
+    <circle cx="17" cy="16" r="2.5" />
+    <path d="M15.8 18.3L15.5 21l1.5-.8 1.5.8-.3-2.7" />
+  </Svg>
+);
+
+export const LogoutIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M14 7V6a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-1" />
+    <path d="M10 12h11M18 9l3 3-3 3" />
+  </Svg>
+);
+
+/** Five-point star; pass fill="currentColor" for a chosen star. */
+export const StarIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.4} {...p}>
+    <path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
+  </Svg>
+);
+
+/** Picture with a plus (Figma: Upload media). */
+export const ImageAddIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M13 3.5H8.5a5 5 0 0 0-5 5v7a5 5 0 0 0 5 5h7a5 5 0 0 0 5-5V11" />
+    <circle cx="9" cy="9" r="1.7" />
+    <path d="M4 18l4.5-3.5 3 2 3.5-3.5 5 4.5M18 2.5v6M15 5.5h6" />
+  </Svg>
+);

@@ -1,5 +1,5 @@
 /** Pages of the CarCat Business panel and their URLs (relative to the site's base path). */
-export type BusinessView = "login" | "signup" | "cars" | "addCar" | "carDetails" | "maintenance" | "history";
+export type BusinessView = "login" | "signup" | "cars" | "addCar" | "carDetails" | "maintenance" | "history" | "settings";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -11,6 +11,7 @@ const SEGMENTS: Record<BusinessView, string> = {
   carDetails: "cars/details",
   maintenance: "maintenance",
   history: "history",
+  settings: "settings",
 };
 
 export const businessPath = (view: BusinessView) => `${BASE}business/${SEGMENTS[view]}/`;
@@ -38,5 +39,6 @@ export function businessViewFor(path: string): BusinessView | null {
   if (p === "/business/cars/details") return "carDetails";
   if (p === "/business/maintenance") return "maintenance";
   if (p === "/business/history") return "history";
+  if (p === "/business/settings") return "settings";
   return null;
 }

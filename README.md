@@ -62,6 +62,7 @@ src/business/
     picker/           car carousel + car menu shared by Maintenance and Digital history
     schedule/         service schedule types, progress maths, mock
   maintenance/        Maintenance page (pick a car, its Car schedule)
+  settings/           Settings: Profile, Language, App feedback, Support (uploads), Privacy/Terms, Log out; SettingsService + mock
   history/            Digital history: visits, totals, Share QR dialog, HistoryService + mock
   shared/             dates, query client, session storage, small hooks
   test/               test setup and renderBusiness() helper
@@ -86,6 +87,7 @@ The backend is a **test stand-in** for now. To connect the real CarCat Business 
 | `VehicleService` | `src/business/cars/vehicleService.ts` | My Cars list, search, paging; adding, editing, deleting a car; mileage |
 | `ScheduleService` | `src/business/cars/vehicleService.ts` | Car schedule: add / edit / delete / hide a service, drivetrain |
 | `HistoryService` | `src/business/history/historyService.ts` | Digital history: completed visits, share link for the QR code |
+| `SettingsService` | `src/business/settings/settingsService.ts` | company profile, account deletion, app feedback, support requests and file uploads |
 | `CatalogService` | `src/business/cars/vehicleService.ts` | makes and models in Add vehicle |
 | `AccountService` | `src/business/session/accountService.ts` | name and photo in the header |
 

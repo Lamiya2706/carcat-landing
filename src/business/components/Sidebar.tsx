@@ -28,7 +28,7 @@ export function Sidebar({ current, unreadChats = 0 }: Props) {
     { key: "history", label: t("Digital History"), icon: HistoryIcon, href: businessPath("history"), active: current === "history" },
     { key: "chat", label: t("Chat"), icon: ChatIcon, badge: unreadChats },
     { key: "notifications", label: t("Notifications"), icon: BellIcon },
-    { key: "settings", label: t("Settings"), icon: SettingsIcon },
+    { key: "settings", label: t("Settings"), icon: SettingsIcon, href: businessPath("settings"), active: current === "settings" },
   ];
   return (
     <Flex direction="column" justify="space-between" h="full" bg="surface.primary" pt="40px" px="16px" pb="24px">
