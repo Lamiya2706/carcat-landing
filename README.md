@@ -21,7 +21,7 @@ and carries a red **TEST** badge.
 
 ```bash
 git checkout -b staging        # or: git checkout staging && git merge main
-git push origin staging        # → https://lamiya2706.github.io/carcat-landing-staging/
+git push origin staging        # → https://staging.carcat.app/
 # happy with it? merge staging into main → carcat.app
 ```
 
@@ -33,7 +33,7 @@ One-time setup:
 3. In **carcat-landing-staging** → Settings → Deploy keys → add `staging_key.pub`, tick *Allow write access*.
 4. In **carcat-landing** → Settings → Secrets and variables → Actions → new secret `STAGING_DEPLOY_KEY` = contents of `staging_key`. Then delete both key files.
 5. Push to `staging` once; then in **carcat-landing-staging** → Settings → Pages → Source: *Deploy from a branch*, `gh-pages` / root.
-6. Optional domain: add a DNS `CNAME staging → lamiya2706.github.io` and set the repository variable `STAGING_DOMAIN=staging.carcat.app` in **carcat-landing**.
+6. Domain: DNS `CNAME staging → lamiya2706.github.io` (Namecheap). The workflow publishes a `CNAME` file for `staging.carcat.app`; tick *Enforce HTTPS* in **carcat-landing-staging** → Settings → Pages. A repository variable `STAGING_DOMAIN` overrides the domain.
 
 - Copy: English strings live inline in `src/App.tsx`; Azerbaijani translations are in `src/i18n.ts`.
 - Behaviour (hero steps, scroll reveal, partner map rotation, menu, theme, language): `src/useLanding.ts`.

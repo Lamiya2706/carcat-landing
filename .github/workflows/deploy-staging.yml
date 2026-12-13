@@ -15,6 +15,9 @@ on:
 permissions:
   contents: read
 
+env:
+  STAGING_DOMAIN: ${{ vars.STAGING_DOMAIN || 'staging.carcat.app' }}
+
 concurrency:
   group: staging
   cancel-in-progress: true
@@ -35,17 +38,13 @@ jobs:
           key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - if: steps.deps.outputs.cache-hit != 'true'
         run: npm ci --no-audit --no-fund
-      # Optional custom domain: set the repository variable STAGING_DOMAIN (e.g. staging.carcat.app).
+      # The test site is served at staging.carcat.app (DNS: CNAME staging → lamiya2706.github.io).
+      # The repository variable STAGING_DOMAIN can override the domain.
       - name: Configure staging build
         run: |
           echo "STAGING=1" >> "$GITHUB_ENV"
-          if [ -n "${{ vars.STAGING_DOMAIN }}" ]; then
-            echo "BASE_PATH=/" >> "$GITHUB_ENV"
-            echo "SITE_URL=https://${{ vars.STAGING_DOMAIN }}" >> "$GITHUB_ENV"
-          else
-            echo "BASE_PATH=/carcat-landing-staging/" >> "$GITHUB_ENV"
-            echo "SITE_URL=https://lamiya2706.github.io/carcat-landing-staging" >> "$GITHUB_ENV"
-          fi
+          echo "BASE_PATH=/" >> "$GITHUB_ENV"
+          echo "SITE_URL=https://${{ env.STAGING_DOMAIN }}" >> "$GITHUB_ENV"
       - name: Pull published content from Supabase (read-only)
         run: node scripts/fetch-content.mjs
       - run: npx tsc -b
@@ -59,6 +58,6 @@ jobs:
           external_repository: Lamiya2706/carcat-landing-staging
           publish_branch: gh-pages
           publish_dir: ./dist
-          cname: ${{ vars.STAGING_DOMAIN }}
+          cname: ${{ env.STAGING_DOMAIN }}
           force_orphan: true
           commit_message: "staging: ${{ github.sha }}"
