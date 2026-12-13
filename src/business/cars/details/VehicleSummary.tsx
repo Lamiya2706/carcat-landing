@@ -2,7 +2,7 @@ import { Box, Button, Flex, Grid, Image, Stack, Text } from "@chakra-ui/react";
 import { CarIcon } from "../../components/icons";
 import { useLocaleContext } from "../../i18n/LocaleContext";
 import { CopyVin } from "../CopyVin";
-import { formatLitres, formatMileage, fuelLabel } from "../format";
+import { formatLitres, formatMileage } from "../format";
 import { PlateChip } from "../PlateChip";
 import type { Vehicle } from "../types";
 
@@ -13,10 +13,10 @@ export function VehicleSummary({ vehicle: v, onChangeDriver }: Props) {
   const { t, lang } = useLocaleContext();
   const facts = [
     { label: "Current mileage", value: formatMileage(v.mileageKm, lang) },
-    { label: "Engine type", value: fuelLabel(v.fuel, t) },
-    { label: "Engine capacity", value: formatLitres(v.engineLitres) },
-    { label: "Year", value: String(v.year) },
-    { label: "Body type", value: t(v.bodyType) },
+    { label: "Engine type", value: v.engineType ? t(v.engineType) : "—" },
+    { label: "Engine capacity", value: formatLitres(v.engineCc) },
+    { label: "Year", value: v.year ? String(v.year) : "—" },
+    { label: "Body type", value: v.bodyType ? t(v.bodyType) : "—" },
     { label: "Color", value: v.color ? t(v.color) : "—" },
   ];
 

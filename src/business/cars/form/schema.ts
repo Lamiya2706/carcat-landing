@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { FuelType, NewVehicle, Vehicle } from "../types";
+import type { NewVehicle, Vehicle } from "../types";
 
 /**
  * Rules of the Add vehicle and Update details forms, as one Zod schema.
@@ -15,7 +15,6 @@ export const SPECIAL_VIN = /^[A-Z0-9]{2,8}-[0-9]{4,8}$/;
 export const PLATE = /^\d{2}-[A-Z]{2}-\d{3}$/;
 export const MAX_MILEAGE = 2_000_000;
 const ENGINE_CC = { min: 500, max: 10_000 };
-const FUELS = ["petrol", "diesel", "hybrid", "electric", "gas"] as const satisfies readonly FuelType[];
 
 export const normalizeVin = (input: string) => input.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 17);
 
@@ -26,8 +25,6 @@ export function normalizePlate(input: string) {
 }
 
 export const digitsOnly = (input: string, max: number) => input.replace(/\D/g, "").slice(0, max);
-
-export const needsEngineSize = (fuel: string) => fuel !== "electric";
 
 const required = z.string().trim().min(1, REQUIRED);
 /** Runs even when other fields are invalid, so every error shows after one submit. */
@@ -41,12 +38,17 @@ export const vehicleFormSchema = z
     make: required,
     model: required,
     plate: required.regex(PLATE, "Use the format 99-AA-999."),
-    fuel: z.union([z.enum(FUELS), z.literal("")]).refine((v) => v !== "", REQUIRED),
+    /** Engine type id from the catalogue. */
+    engineType: required,
     mileage: required.refine((v) => Number(v) <= MAX_MILEAGE, "That mileage looks too high."),
+    /** Optional (electric cars have none). */
     engineCc: z.string(),
     year: required,
+    /** Colour id from the catalogue. */
     color: required,
     bodyType: required,
+    /** What the VIN check filled in; sent back on add. */
+    vinProvidedFields: z.array(z.string()).optional(),
   })
   .refine((v) => !v.vin || v.vinType !== "standard" || STANDARD_VIN.test(v.vin), {
     path: ["vin"],
@@ -58,9 +60,8 @@ export const vehicleFormSchema = z
     message: "Use the format of the example, e.g. V46W-0102345.",
     ...always,
   })
-  .refine((v) => !needsEngineSize(v.fuel) || v.engineCc !== "", { path: ["engineCc"], message: REQUIRED, ...always })
   .refine(
-    (v) => !needsEngineSize(v.fuel) || v.engineCc === "" || (Number(v.engineCc) >= ENGINE_CC.min && Number(v.engineCc) <= ENGINE_CC.max),
+    (v) => v.engineCc === "" || (Number(v.engineCc) >= ENGINE_CC.min && Number(v.engineCc) <= ENGINE_CC.max),
     { path: ["engineCc"], message: "Enter the engine size in cm³, e.g. 1548.", ...always },
   )
   .transform(
@@ -70,18 +71,18 @@ export const vehicleFormSchema = z
       make: v.make,
       model: v.model,
       plate: v.plate,
-      fuel: v.fuel as FuelType,
+      engineTypeId: Number(v.engineType),
       mileageKm: Number(v.mileage),
-      // cm³ to litres, one decimal: 1548 -> 1.5
-      engineLitres: needsEngineSize(v.fuel) ? Math.round(Number(v.engineCc) / 100) / 10 : undefined,
+      engineCc: v.engineCc ? Number(v.engineCc) : undefined,
       year: Number(v.year),
-      color: v.color,
+      colorId: Number(v.color),
       bodyType: v.bodyType,
+      vinProvidedFields: v.vinProvidedFields,
     }),
   );
 
 export type VehicleFormValues = z.input<typeof vehicleFormSchema>;
-export type FieldName = Exclude<keyof VehicleFormValues, "vinType">;
+export type FieldName = Exclude<keyof VehicleFormValues, "vinType" | "vinProvidedFields">;
 
 export const EMPTY_VALUES: VehicleFormValues = {
   vinType: "standard",
@@ -89,12 +90,13 @@ export const EMPTY_VALUES: VehicleFormValues = {
   make: "",
   model: "",
   plate: "",
-  fuel: "",
+  engineType: "",
   mileage: "",
   engineCc: "",
   year: "",
   color: "",
   bodyType: "",
+  vinProvidedFields: [],
 };
 
 /** Form values for an existing car (Update details). */
@@ -104,11 +106,11 @@ export const valuesFromVehicle = (v: Vehicle): VehicleFormValues => ({
   make: v.make,
   model: v.model,
   plate: v.plate,
-  fuel: v.fuel,
+  engineType: v.engineTypeId ? String(v.engineTypeId) : "",
   mileage: String(v.mileageKm),
-  engineCc: v.engineLitres ? String(Math.round(v.engineLitres * 1000)) : "",
-  year: String(v.year),
-  color: v.color ?? "",
+  engineCc: v.engineCc ? String(v.engineCc) : "",
+  year: v.year ? String(v.year) : "",
+  color: v.colorId ? String(v.colorId) : "",
   bodyType: v.bodyType,
 });
 
@@ -117,11 +119,11 @@ const API_FIELDS: Partial<Record<keyof NewVehicle, FieldName>> = {
   make: "make",
   model: "model",
   plate: "plate",
-  fuel: "fuel",
+  engineTypeId: "engineType",
   mileageKm: "mileage",
-  engineLitres: "engineCc",
+  engineCc: "engineCc",
   year: "year",
-  color: "color",
+  colorId: "color",
   bodyType: "bodyType",
 };
 

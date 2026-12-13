@@ -93,17 +93,21 @@ default `https://digital-innovation.agency/auth/server`; e.g. `VITE_BUSINESS_API
 
 The API must allow the site's origin (CORS) for the browser to call it.
 
+**Cars** use the real business car API (`src/business/cars/api/`: `carApi.ts` endpoints, `mapping.ts` API ⇄ panel data,
+`apiServices.ts` the `VehicleService` and `CatalogService` built on them). Base URL: `VITE_BUSINESS_CAR_API_URL`, defaulting to
+`VITE_BUSINESS_API_URL`. Every call sends the access token and `Accept-Language`; car calls also send `phoneNumber`. A 401 signs
+the user out. The API has no single-car endpoint, so Vehicle details reads the car from the list; maintenance wear, photos and
+drivers are not in the API yet and show as empty.
+
 The rest of the panel is a **test stand-in** for now. To connect the real CarCat Business API, replace only these:
 
 | Interface | File | Used for |
 | --- | --- | --- |
-| `VehicleService` | `src/business/cars/vehicleService.ts` | My Cars list, search, paging; adding, editing, deleting a car; mileage |
 | `ScheduleService` | `src/business/cars/vehicleService.ts` | Car schedule: add / edit / delete / hide a service, drivetrain |
 | `HistoryService` | `src/business/history/historyService.ts` | Digital history: completed visits, share link for the QR code |
 | `SettingsService` | `src/business/settings/settingsService.ts` | company profile, account deletion, app feedback, support requests and file uploads |
-| `CatalogService` | `src/business/cars/vehicleService.ts` | makes and models in Add vehicle |
 | `AccountService` | `src/business/session/accountService.ts` | name and photo in the header |
 
-Test mode: `/business/cars/?demo=empty` shows the empty garage. In Digital history every 4th demo car (e.g. `?id=veh-4`) has no
+Tests use the in-memory mocks (`mockVehicleService.ts`, `mockCatalogService.ts`). In Digital history every 4th demo car (e.g. `?id=veh-4`) has no
 visits, to show the empty state; the share link points to a placeholder address until the public history page exists. Changes to cars and schedules are kept for the browser tab
 (sessionStorage); the mock's service intervals in `schedule/mockScheduleService.ts` are placeholders for the API's.

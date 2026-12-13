@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLocaleContext } from "../i18n/LocaleContext";
 import type { Drivetrain, NewSchedule, ScheduleChanges, SchedulePart, VehicleSchedule } from "./schedule/types";
 import type { NewVehicle, Vehicle, VehicleQuery } from "./types";
 import { catalogService, scheduleService, vehicleService } from "./vehicleService";
@@ -13,8 +14,11 @@ export const carKeys = {
   list: (query: VehicleQuery) => [...carKeys.lists(), query] as const,
   detail: (id: string) => [...carKeys.all, "detail", id] as const,
   schedule: (id: string) => [...carKeys.all, "schedule", id] as const,
+  vin: (vin: string) => [...carKeys.all, "vin", vin] as const,
   makes: () => ["catalog", "makes"] as const,
   models: (make: string) => ["catalog", "models", make] as const,
+  /** Names in these lists follow the language. */
+  catalog: (list: "engineTypes" | "colors" | "bodyTypes" | "years", lang: string) => ["catalog", list, lang] as const,
 };
 
 export const useVehicleList = (query: VehicleQuery) =>
@@ -30,6 +34,25 @@ export const useMakes = () => useQuery({ queryKey: carKeys.makes(), queryFn: () 
 
 export const useModels = (make: string) =>
   useQuery({ queryKey: carKeys.models(make), queryFn: () => catalogService.listModels(make), enabled: make !== "", staleTime: Infinity });
+
+/** Engine types, colours, body types and years for the vehicle forms, in the current language. */
+export function useVehicleCatalog() {
+  const { lang } = useLocaleContext();
+  const engineTypes = useQuery({ queryKey: carKeys.catalog("engineTypes", lang), queryFn: () => catalogService.listEngineTypes(), staleTime: Infinity });
+  const colors = useQuery({ queryKey: carKeys.catalog("colors", lang), queryFn: () => catalogService.listColors(), staleTime: Infinity });
+  const bodyTypes = useQuery({ queryKey: carKeys.catalog("bodyTypes", lang), queryFn: () => catalogService.listBodyTypes(), staleTime: Infinity });
+  const years = useQuery({ queryKey: carKeys.catalog("years", lang), queryFn: () => catalogService.listYears(), staleTime: Infinity });
+  return {
+    engineTypes: engineTypes.data ?? [],
+    colors: colors.data ?? [],
+    bodyTypes: bodyTypes.data ?? [],
+    years: years.data ?? [],
+  };
+}
+
+/** Looks a complete VIN up (decoder or existing car) while the Add vehicle form is filled in. */
+export const useVinCheck = (vin: string, enabled: boolean) =>
+  useQuery({ queryKey: carKeys.vin(vin), queryFn: () => vehicleService.checkVin(vin), enabled, staleTime: Infinity, retry: false });
 
 /** After a car changes: put it in its detail cache and refresh the lists. */
 function useCarSaved() {

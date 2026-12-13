@@ -1,13 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { useMakes, useModels } from "../queries";
+import { useMakes, useModels, useVehicleCatalog } from "../queries";
 import type { NewVehicle } from "../types";
 import { vehicleFormSchema, type VehicleFormValues } from "./schema";
 
 /**
  * react-hook-form state for the vehicle fields shared by Add vehicle and Update details, validated by
  * vehicleFormSchema (all errors at once on submit, then live as the person fixes them), plus the
- * make/model catalogue. `idPrefix` keeps field ids unique per form.
+ * catalogue lists. `idPrefix` keeps field ids unique per form.
  */
 export function useVehicleForm(defaultValues: VehicleFormValues, idPrefix: string) {
   const form = useForm<VehicleFormValues, unknown, NewVehicle>({
@@ -18,15 +18,16 @@ export function useVehicleForm(defaultValues: VehicleFormValues, idPrefix: strin
   });
   const make = useWatch({ control: form.control, name: "make" });
   const vinType = useWatch({ control: form.control, name: "vinType" });
-  const fuel = useWatch({ control: form.control, name: "fuel" });
   const makes = useMakes();
   const models = useModels(make);
+  const catalog = useVehicleCatalog();
 
   return {
     form,
     make,
     vinType,
-    fuel,
+    /** Engine types, colours, body types and years. */
+    catalog,
     /** Re-checks fields whose rules depend on another one, once the form has been submitted. */
     recheck: (name: keyof VehicleFormValues) => form.formState.isSubmitted && form.trigger(name),
     fieldId: (name: keyof VehicleFormValues) => `${idPrefix}-${name}`,

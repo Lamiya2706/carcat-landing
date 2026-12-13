@@ -9,7 +9,7 @@ describe("AddVehiclePage", () => {
     const user = userEvent.setup();
     renderBusiness(<AddVehiclePage />);
     await user.click(await screen.findByRole("button", { name: "Add vehicle" }));
-    expect(await screen.findAllByText("This field is required.")).toHaveLength(10);
+    expect(await screen.findAllByText("This field is required.")).toHaveLength(9);
     expect(screen.getByLabelText("VIN number")).toHaveFocus();
   });
 
@@ -23,5 +23,21 @@ describe("AddVehiclePage", () => {
     expect(screen.getByLabelText("Plate number")).toHaveValue("99-ES-002");
     await user.click(screen.getByRole("button", { name: "Add vehicle" }));
     expect(await screen.findByText(/A standard VIN has 17 letters/)).toBeInTheDocument();
+  });
+
+  it("fills the details the VIN check finds", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<AddVehiclePage />);
+    await user.type(await screen.findByLabelText("VIN number"), "JTDBR32E720123456");
+    expect(await screen.findByText(/We filled in what we found for this VIN/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Engine size (cm³)")).toHaveValue("2494");
+  });
+
+  it("stops a VIN that is already in a business garage", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<AddVehiclePage />);
+    // veh-1 of the test garage
+    await user.type(await screen.findByLabelText("VIN number"), "8GACJKLS2PF201401");
+    expect(await screen.findByText("A car with this VIN code already exists")).toBeInTheDocument();
   });
 });

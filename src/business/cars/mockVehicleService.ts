@@ -4,6 +4,7 @@ import castrolBadge from "../../assets/business/badge-castrol.webp";
 import hyperBadge from "../../assets/business/service-badge.webp";
 import { delay } from "../shared/delay";
 import { readStored, writeStored } from "../shared/sessionStore";
+import { MOCK_COLORS, MOCK_ENGINE_TYPES } from "./mockCatalogService";
 import type { NewVehicle, SaveVehicleResult, ServiceBadge, Vehicle, VehicleQuery, VehicleService } from "./types";
 
 const FLEET_SIZE = 24;
@@ -26,12 +27,14 @@ const buildFleet = (): Vehicle[] =>
       year: 2018 + (i % 6),
       bodyType: "Sedan",
       plate: `${String(10 + ((i * 7) % 89)).padStart(2, "0")}-${["ES", "AB", "RT", "KM"][i % 4]}-${String(n).padStart(3, "0")}`,
-      fuel: i % 5 === 4 ? "hybrid" : "petrol",
-      engineLitres: 2.5,
+      engineType: i % 5 === 4 ? "Hybrid" : "Petrol",
+      engineTypeId: i % 5 === 4 ? 3 : 1,
+      engineCc: 2494,
       vin: `8GACJKLS2PF2014${String(n).padStart(2, "0")}`,
       vinType: "standard",
       mileageKm: 125_600 - i * 3_150,
       color: "White",
+      colorId: 2,
       maintenance: [
         { part: "brakePads", wear: 0.15 + ((i * 13) % 30) / 100 },
         { part: "battery", wear: 0.1 + ((i * 29) % 25) / 100 },
@@ -51,6 +54,15 @@ function withAssets(v: Vehicle): Vehicle {
 
 const withoutAssets = ({ imageUrl: _i, serviceBadges: _b, driver: _d, ...rest }: Vehicle): Vehicle => rest;
 
+/** The stored car for a form input: names for the ids. */
+const fromInput = ({ engineTypeId, colorId, ...rest }: NewVehicle) => ({
+  ...rest,
+  engineTypeId,
+  engineType: MOCK_ENGINE_TYPES.find((e) => e.id === engineTypeId)?.name ?? "",
+  colorId,
+  color: MOCK_COLORS.find((c) => c.id === colorId)?.name,
+});
+
 const compact = (s: string) => s.toLowerCase().replace(/[\s-]/g, "");
 
 const matches = (vehicle: Vehicle, search: string) => {
@@ -58,7 +70,7 @@ const matches = (vehicle: Vehicle, search: string) => {
   return !q || compact(`${vehicle.make}${vehicle.model}${vehicle.plate}`).includes(q);
 };
 
-/** TEST stand-in until the CarCat Business API is connected. `empty: true` starts with no cars. */
+/** Test stand-in for the car API (unit tests and local runs). `empty: true` starts with no cars. */
 export function createMockVehicleService({ empty = false } = {}): VehicleService {
   const storeKey = empty ? "ccb-garage-empty" : "ccb-garage";
   let garage: Vehicle[] = (readStored<Vehicle[]>(storeKey) ?? (empty ? [] : buildFleet())).map(withAssets);
@@ -92,6 +104,16 @@ export function createMockVehicleService({ empty = false } = {}): VehicleService
       return { items: found.slice(start, start + pageSize), total: found.length };
     },
 
+    async checkVin(vin) {
+      await delay(300);
+      if (garage.some((v) => compact(v.vin) === compact(vin))) return { ok: false, error: "A car with this VIN code already exists" };
+      // a pretend decoder: Toyota VINs (JT…) decode to a Camry
+      if (vin.startsWith("JT")) {
+        return { ok: true, details: { make: "Toyota", model: "Camry", year: 2020, bodyType: "Sedan", engineType: "Petrol", engineCc: 2494, vinProvidedFields: ["brand", "model", "modelYear", "bodyType", "engineType", "engineVolume"] } };
+      }
+      return { ok: true, details: { vinProvidedFields: [] } };
+    },
+
     async getVehicle(id) {
       await delay(250);
       return find(id);
@@ -102,7 +124,7 @@ export function createMockVehicleService({ empty = false } = {}): VehicleService
       const rejected = conflict(input);
       if (rejected) return rejected;
       const vehicle: Vehicle = {
-        ...input,
+        ...fromInput(input),
         id: `veh-${Date.now()}`,
         maintenance: [
           { part: "brakePads", wear: 0 },
@@ -121,7 +143,7 @@ export function createMockVehicleService({ empty = false } = {}): VehicleService
       if (!current) return { ok: false, error: "This car is no longer in your garage." };
       const rejected = conflict(changes, id);
       if (rejected) return rejected;
-      return { ok: true, vehicle: replace({ ...current, ...changes }) };
+      return { ok: true, vehicle: replace({ ...current, ...fromInput(changes) }) };
     },
 
     async updateMileage(id, mileageKm) {

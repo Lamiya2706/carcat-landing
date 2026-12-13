@@ -21,7 +21,7 @@ describe("format", () => {
 
   it("writes mileage and engine size", () => {
     expect(formatMileage(125600, "en")).toBe("125,600 km");
-    expect(formatLitres(2.5)).toBe("2.5 L");
+    expect(formatLitres(2494)).toBe("2.5 L");
     expect(formatLitres(undefined)).toBe("—");
   });
 });

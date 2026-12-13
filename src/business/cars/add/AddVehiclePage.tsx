@@ -48,7 +48,10 @@ export function AddVehiclePage() {
             form.vehicle.recheck("vin");
           }}
         />
-        <VehicleDetailsFields vehicle={form.vehicle} />
+        <VehicleDetailsFields
+          vehicle={form.vehicle}
+          note={form.checkingVin ? t("Looking up the VIN…") : form.filledFromVin ? t("We filled in what we found for this VIN. Check the details before adding the car.") : undefined}
+        />
 
         <Flex direction="column" align="flex-end" gap="12px">
           {form.formError && (

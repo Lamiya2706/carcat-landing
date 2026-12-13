@@ -7,12 +7,13 @@ const valid: VehicleFormValues = {
   make: "Toyota",
   model: "Camry",
   plate: "99-ES-002",
-  fuel: "petrol",
+  engineType: "1",
   mileage: "125600",
   engineCc: "2494",
   year: "2020",
-  color: "White",
+  color: "2",
   bodyType: "Sedan",
+  vinProvidedFields: [],
 };
 
 const errorsOf = (values: VehicleFormValues) => {
@@ -29,18 +30,19 @@ describe("vehicleFormSchema", () => {
       make: "Toyota",
       model: "Camry",
       plate: "99-ES-002",
-      fuel: "petrol",
+      engineTypeId: 1,
       mileageKm: 125600,
-      engineLitres: 2.5,
+      engineCc: 2494,
       year: 2020,
-      color: "White",
+      colorId: 2,
       bodyType: "Sedan",
+      vinProvidedFields: [],
     });
   });
 
   it("reports every missing field at once", () => {
     const errors = errorsOf(EMPTY_VALUES);
-    for (const field of ["vin", "make", "model", "plate", "fuel", "mileage", "engineCc", "year", "color", "bodyType"]) {
+    for (const field of ["vin", "make", "model", "plate", "engineType", "mileage", "year", "color", "bodyType"]) {
       expect(errors[field], field).toBe("This field is required.");
     }
   });
@@ -66,11 +68,10 @@ describe("vehicleFormSchema", () => {
     expect(errorsOf({ ...valid, plate: "99ES002" }).plate).toBe("Use the format 99-AA-999.");
   });
 
-  it("needs an engine size between 500 and 10,000 cm³ unless the car is electric", () => {
-    expect(errorsOf({ ...valid, engineCc: "" }).engineCc).toBe("This field is required.");
+  it("takes an optional engine size between 500 and 10,000 cm³", () => {
+    expect(errorsOf({ ...valid, engineCc: "" }).engineCc).toBeUndefined();
+    expect(vehicleFormSchema.parse({ ...valid, engineCc: "" }).engineCc).toBeUndefined();
     expect(errorsOf({ ...valid, engineCc: "120" }).engineCc).toMatch(/cm³/);
-    const electric = vehicleFormSchema.parse({ ...valid, fuel: "electric", engineCc: "" });
-    expect(electric.engineLitres).toBeUndefined();
   });
 
   it("rejects an impossible mileage", () => {
@@ -91,14 +92,17 @@ describe("normalizers", () => {
 });
 
 describe("form <-> API", () => {
-  it("fills the form from a car, engine size in cm³", () => {
-    const values = valuesFromVehicle({ id: "1", ...vehicleFormSchema.parse(valid), maintenance: [] });
-    expect(values).toEqual({ ...valid, engineCc: "2500" });
+  it("fills the form from a car, with catalogue ids", () => {
+    const { vinProvidedFields: _f, ...car } = vehicleFormSchema.parse(valid);
+    const values = valuesFromVehicle({ id: "1", ...car, engineType: "Petrol", color: "White", maintenance: [] });
+    const { vinProvidedFields: _v, ...expected } = valid;
+    expect(values).toEqual(expected);
   });
 
   it("maps server field names to form fields", () => {
     expect(formFieldFor("mileageKm")).toBe("mileage");
-    expect(formFieldFor("engineLitres")).toBe("engineCc");
+    expect(formFieldFor("engineTypeId")).toBe("engineType");
+    expect(formFieldFor("colorId")).toBe("color");
     expect(formFieldFor(undefined)).toBeUndefined();
   });
 });

@@ -50,7 +50,7 @@ export function UpdateDetailsDialog({ vehicle: car, onClose, onSave }: Props) {
         <VehicleField vehicle={vehicle} name="plate" inDialog />
         <Grid templateColumns={{ base: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }} gap="16px">
           <VehicleField vehicle={vehicle} name="engineCc" inDialog />
-          <VehicleField vehicle={vehicle} name="fuel" inDialog />
+          <VehicleField vehicle={vehicle} name="engineType" inDialog />
           <VehicleField vehicle={vehicle} name="bodyType" inDialog />
           <VehicleField vehicle={vehicle} name="year" inDialog />
           <VehicleField vehicle={vehicle} name="color" inDialog />

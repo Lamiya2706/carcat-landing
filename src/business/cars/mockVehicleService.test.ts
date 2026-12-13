@@ -8,11 +8,11 @@ const car: NewVehicle = {
   make: "BMW",
   model: "M4",
   plate: "90-AB-123",
-  fuel: "petrol",
+  engineTypeId: 1,
   mileageKm: 12_000,
-  engineLitres: 3,
+  engineCc: 2998,
   year: 2024,
-  color: "Black",
+  colorId: 1,
   bodyType: "Coupe",
 };
 
@@ -41,9 +41,10 @@ describe("mock VehicleService", () => {
   it("updates a car, allowing its own VIN and plate", async () => {
     const service = createMockVehicleService();
     const before = (await service.getVehicle("veh-1"))!;
-    const result = await service.updateVehicle("veh-1", { ...before, color: "Black" });
-    expect(result).toMatchObject({ ok: true, vehicle: { color: "Black", vin: before.vin } });
-    expect(await service.updateVehicle("veh-2", { ...before })).toMatchObject({ ok: false, field: "vin" });
+    const changes = { ...car, vin: before.vin, plate: before.plate, colorId: 1 };
+    const result = await service.updateVehicle("veh-1", changes);
+    expect(result).toMatchObject({ ok: true, vehicle: { color: "Black", colorId: 1, engineType: "Petrol", vin: before.vin } });
+    expect(await service.updateVehicle("veh-2", changes)).toMatchObject({ ok: false, field: "vin" });
   });
 
   it("keeps changes for the tab and deletes cars", async () => {

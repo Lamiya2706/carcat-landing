@@ -19,7 +19,24 @@ const MODELS: Record<string, string[]> = {
   Volkswagen: ["Golf", "Jetta", "Passat", "Tiguan"],
 };
 
-/** TEST stand-in for the car catalogue until the CarCat Business API is connected. */
+export const MOCK_ENGINE_TYPES = ["Petrol", "Diesel", "Hybrid", "Electric", "Gas"].map((name, i) => ({ id: i + 1, name }));
+
+export const MOCK_COLORS = [
+  ["Black", "#121212"],
+  ["White", "#F5F5F5"],
+  ["Blue", "#1E6FE8"],
+  ["Green", "#2DC23B"],
+  ["Red", "#E5383B"],
+  ["Yellow", "#F5CE2B"],
+  ["Beige", "#E8DFC9"],
+  ["Grey", "#8A8A8A"],
+  ["Silver", "#C9CDD2"],
+  ["Brown", "#7A4B2A"],
+].map(([name, hex], i) => ({ id: i + 1, name, hex }));
+
+const BODY_TYPES = ["Sedan", "SUV", "Hatchback", "Coupe", "Wagon", "Minivan", "Pickup", "Convertible"];
+
+/** Test stand-in for the car catalogue (unit tests and local runs without the API). */
 export const mockCatalogService: CatalogService = {
   async listMakes() {
     await delay(150);
@@ -28,5 +45,18 @@ export const mockCatalogService: CatalogService = {
   async listModels(make) {
     await delay(150);
     return MODELS[make] ?? [];
+  },
+  async listEngineTypes() {
+    return MOCK_ENGINE_TYPES;
+  },
+  async listColors() {
+    return MOCK_COLORS;
+  },
+  async listBodyTypes() {
+    return BODY_TYPES;
+  },
+  async listYears() {
+    const next = new Date().getFullYear() + 1;
+    return Array.from({ length: next - 1980 + 1 }, (_, i) => next - i);
   },
 };

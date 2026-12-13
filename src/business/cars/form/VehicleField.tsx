@@ -2,11 +2,9 @@ import { useController } from "react-hook-form";
 import { SelectField } from "../../components/SelectField";
 import { TextField } from "../../components/TextField";
 import { useT } from "../../i18n/LocaleContext";
-import { bodyOptions, colorOptions, fuelOptions, modelYears, toOptions } from "../options";
-import { digitsOnly, needsEngineSize, normalizePlate, normalizeVin, type FieldName } from "./schema";
+import { colorOptions, itemOptions, toOptions } from "../options";
+import { digitsOnly, normalizePlate, normalizeVin, type FieldName } from "./schema";
 import type { VehicleForm } from "./useVehicleForm";
-
-const YEARS = toOptions(modelYears());
 
 type Props = {
   vehicle: VehicleForm;
@@ -24,6 +22,7 @@ export function VehicleField({ vehicle, name, inDialog }: Props) {
   const error = fieldState.error?.message ? t(fieldState.error.message) : undefined;
   const common = { id, ref: field.ref, value: field.value, error };
   const select = { ...common, portalled: !inDialog, onChange: field.onChange };
+  const { catalog } = vehicle;
 
   switch (name) {
     case "vin": {
@@ -69,18 +68,8 @@ export function VehicleField({ vehicle, name, inDialog }: Props) {
       return (
         <TextField {...common} variant="white" label={t("Plate number")} placeholder="99-AA-999" autoComplete="off" onBlur={field.onBlur} onChange={(v) => field.onChange(normalizePlate(v))} />
       );
-    case "fuel":
-      return (
-        <SelectField
-          {...select}
-          label={t("Engine type")}
-          options={fuelOptions(t)}
-          onChange={(v) => {
-            field.onChange(v);
-            vehicle.recheck("engineCc");
-          }}
-        />
-      );
+    case "engineType":
+      return <SelectField {...select} label={t("Engine type")} options={itemOptions(catalog.engineTypes)} />;
     case "mileage":
       return (
         <TextField {...common} variant="white" label={t("Mileage (km)")} inputMode="numeric" suffix="km" onBlur={field.onBlur} onChange={(v) => field.onChange(digitsOnly(v, 7))} />
@@ -94,16 +83,15 @@ export function VehicleField({ vehicle, name, inDialog }: Props) {
           inputMode="numeric"
           suffix="cm³"
           placeholder="1548"
-          disabled={!needsEngineSize(vehicle.fuel)}
           onBlur={field.onBlur}
           onChange={(v) => field.onChange(digitsOnly(v, 5))}
         />
       );
     case "year":
-      return <SelectField {...select} label={t("Year")} options={YEARS} />;
+      return <SelectField {...select} label={t("Year")} options={toOptions(catalog.years)} />;
     case "color":
-      return <SelectField {...select} label={t("Color")} options={colorOptions(t)} />;
+      return <SelectField {...select} label={t("Color")} options={colorOptions(catalog.colors)} />;
     case "bodyType":
-      return <SelectField {...select} label={t("Body type")} options={bodyOptions(t)} />;
+      return <SelectField {...select} label={t("Body type")} options={toOptions(catalog.bodyTypes)} />;
   }
 }

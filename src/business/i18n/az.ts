@@ -435,4 +435,6 @@ export const AZ: Record<string, string> = {
   "We'll send you a verification code to confirm your number": "Nömrənizi təsdiqləmək üçün sizə təsdiq kodu göndərəcəyik",
   "Enter your TIN to identify your business": "Biznesinizi müəyyən etmək üçün VÖEN-i daxil edin",
   "Enter your TIN.": "VÖEN-i daxil edin.",
+  "Looking up the VIN…": "VIN kod yoxlanılır…",
+  "We filled in what we found for this VIN. Check the details before adding the car.": "Bu VIN kod üzrə tapılan məlumatları doldurduq. Avtomobili əlavə etməzdən əvvəl məlumatları yoxlayın.",
 };
