@@ -23,7 +23,7 @@ export function freshSession(api: LoginApi = loginApi, now = Date.now()): Promis
   inFlight ??= api
     .refresh(refreshToken)
     .then((tokens) => {
-      const next = sessionFromTokens({ ...tokens, refreshToken: tokens.refreshToken ?? refreshToken }, session.phone);
+      const next = sessionFromTokens({ ...tokens, refreshToken: tokens.refreshToken ?? refreshToken }, session.phone, now, session);
       saveSession(next);
       return next;
     })

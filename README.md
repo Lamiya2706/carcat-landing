@@ -95,7 +95,7 @@ The API must allow the site's origin (CORS) for the browser to call it.
 
 **Cars** use the real business car API (`src/business/cars/api/`: `carApi.ts` endpoints, `mapping.ts` API ⇄ panel data,
 `apiServices.ts` the `VehicleService` and `CatalogService` built on them). Base URL: `VITE_BUSINESS_CAR_API_URL`, defaulting to
-`VITE_BUSINESS_API_URL`. Every call sends the access token and `Accept-Language`; car calls also send `phoneNumber`. A 401 signs
+`VITE_BUSINESS_API_URL`. Every call sends the access token, `Accept-Language` and `X-Business-User-Id` (from the auth answer or the token claim); car calls also send `phoneNumber`. A 401 signs
 the user out. The API has no single-car endpoint, so Vehicle details reads the car from the list; maintenance wear, photos and
 drivers are not in the API yet and show as empty.
 

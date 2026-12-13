@@ -9,6 +9,12 @@ const MIN = 60_000;
 const apiWith = (refresh: LoginApi["refresh"]) => ({ refresh: vi.fn(refresh) }) as unknown as LoginApi & { refresh: ReturnType<typeof vi.fn> };
 
 describe("sessionFromTokens", () => {
+  it("keeps the business user id from the answer, or from the previous session", () => {
+    expect(sessionFromTokens({ accessToken: "a", userId: 9 }, "+994700000000", 0).userId).toBe(9);
+    const previous = { token: "old", phone: "+994700000000", userId: 9 };
+    expect(sessionFromTokens({ accessToken: "a" }, "+994700000000", 0, previous).userId).toBe(9);
+  });
+
   it("keeps both tokens and their lifetimes", () => {
     const s = sessionFromTokens({ accessToken: "a", refreshToken: "r", phoneNumber: "+994501112233" }, "+994700000000", 0);
     expect(s).toMatchObject({ token: "a", refreshToken: "r", phone: "+994501112233", accessExpiresAt: ACCESS_TOKEN_MINUTES * MIN });

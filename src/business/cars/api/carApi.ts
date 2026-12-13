@@ -2,8 +2,8 @@ import { z } from "zod";
 import type { ApiLang, HttpClient } from "../../api/http";
 
 /**
- * Business car API endpoints (VIN only). Every call carries the business access token; car calls also
- * carry the account's phone number. Answers are parsed with the schemas below; fields it leaves empty are null.
+ * Business car API endpoints (VIN only). Every call carries the business access token and the business user id
+ * (X-Business-User-Id); car calls also carry the account's phone number. Answers are parsed with the schemas below; fields it leaves empty are null.
  */
 const BASE = "/api/v1/business/car";
 
@@ -70,10 +70,12 @@ export type ApiCarInput = {
 };
 
 /** Who is calling: the access token and the phone stored for the business account. */
-export type CarApiAuth = { token: string; phone: string; lang: ApiLang };
+export type CarApiAuth = { token: string; phone: string; userId?: number; lang: ApiLang };
 
 export function createCarApi(http: HttpClient) {
-  const carHeaders = ({ phone }: CarApiAuth) => ({ phoneNumber: phone });
+  const userHeaders = ({ userId }: CarApiAuth): Record<string, string> =>
+    userId === undefined ? {} : { "X-Business-User-Id": String(userId) };
+  const carHeaders = (a: CarApiAuth) => ({ ...userHeaders(a), phoneNumber: a.phone });
   return {
     checkVin: (vin: string, a: CarApiAuth) =>
       http(`${BASE}/check/vin`, { query: { vin }, token: a.token, lang: a.lang, headers: carHeaders(a), schema: vinCheckSchema }),
@@ -87,14 +89,14 @@ export function createCarApi(http: HttpClient) {
     remove: (carId: number, a: CarApiAuth) =>
       http(`${BASE}/${carId}`, { method: "DELETE", token: a.token, lang: a.lang, headers: carHeaders(a), schema: removedSchema }),
 
-    // catalogues: no phoneNumber header
-    colors: (a: CarApiAuth) => http(`${BASE}/colors`, { token: a.token, lang: a.lang, schema: z.array(colorSchema) }),
-    brands: (a: CarApiAuth) => http(`${BASE}/brands`, { token: a.token, lang: a.lang, schema: z.array(brandSchema) }),
-    models: (brandId: number, a: CarApiAuth) => http(`${BASE}/brands/${brandId}/models`, { token: a.token, lang: a.lang, schema: z.array(modelSchema) }),
-    bodyTypes: (a: CarApiAuth) => http(`${BASE}/body-types`, { token: a.token, lang: a.lang, schema: z.array(bodyTypeSchema) }),
-    transmissions: (a: CarApiAuth) => http(`${BASE}/transmissions`, { token: a.token, lang: a.lang, schema: z.array(transmissionSchema) }),
-    engineTypes: (a: CarApiAuth) => http(`${BASE}/engine-types`, { token: a.token, lang: a.lang, schema: z.array(engineTypeSchema) }),
-    years: (a: CarApiAuth) => http(`${BASE}/years`, { token: a.token, lang: a.lang, schema: z.array(yearSchema) }),
+    // catalogues: business user id, no phoneNumber
+    colors: (a: CarApiAuth) => http(`${BASE}/colors`, { token: a.token, lang: a.lang, headers: userHeaders(a), schema: z.array(colorSchema) }),
+    brands: (a: CarApiAuth) => http(`${BASE}/brands`, { token: a.token, lang: a.lang, headers: userHeaders(a), schema: z.array(brandSchema) }),
+    models: (brandId: number, a: CarApiAuth) => http(`${BASE}/brands/${brandId}/models`, { token: a.token, lang: a.lang, headers: userHeaders(a), schema: z.array(modelSchema) }),
+    bodyTypes: (a: CarApiAuth) => http(`${BASE}/body-types`, { token: a.token, lang: a.lang, headers: userHeaders(a), schema: z.array(bodyTypeSchema) }),
+    transmissions: (a: CarApiAuth) => http(`${BASE}/transmissions`, { token: a.token, lang: a.lang, headers: userHeaders(a), schema: z.array(transmissionSchema) }),
+    engineTypes: (a: CarApiAuth) => http(`${BASE}/engine-types`, { token: a.token, lang: a.lang, headers: userHeaders(a), schema: z.array(engineTypeSchema) }),
+    years: (a: CarApiAuth) => http(`${BASE}/years`, { token: a.token, lang: a.lang, headers: userHeaders(a), schema: z.array(yearSchema) }),
   };
 }
 

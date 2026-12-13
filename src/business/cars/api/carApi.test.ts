@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createHttpClient } from "../../api/http";
 import { createCarApi } from "./carApi";
 
-const auth = { token: "tok", phone: "+994501234567", lang: "en" as const };
+const auth = { token: "tok", phone: "+994501234567", userId: 42, lang: "en" as const };
 
 function setup(status: number, body: unknown) {
   const fetchMock = vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
@@ -23,12 +23,14 @@ describe("car API", () => {
     expect(url).toBe("https://api.test/api/v1/business/car/list");
     expect(headers.Authorization).toBe("Bearer tok");
     expect(headers.phoneNumber).toBe("+994501234567");
+    expect(headers["X-Business-User-Id"]).toBe("42");
   });
 
   it("leaves the phone number off catalogue calls", async () => {
     const { api, call } = setup(200, [{ colorId: 1, color: "Black", hex: "#000" }]);
     await api.colors(auth);
     expect(call().headers.phoneNumber).toBeUndefined();
+    expect(call().headers["X-Business-User-Id"]).toBe("42");
   });
 
   it("checks a VIN with a query parameter", async () => {

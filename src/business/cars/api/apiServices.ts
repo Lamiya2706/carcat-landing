@@ -3,6 +3,7 @@ import { ApiError, type ApiLang } from "../../api/http";
 import { businessPath } from "../../paths";
 import { getAccessToken } from "../../session/refresh";
 import { clearSession, readSession } from "../../session/session";
+import { tokenBusinessUserId } from "../../session/tokenExpiry";
 import type { CatalogService, VehicleQuery, VehicleService } from "../types";
 import { createCarApi, type CarApi, type CarApiAuth } from "./carApi";
 import { carToVehicle, saveFailure, vehicleToApi, vinDetailsFromApi } from "./mapping";
@@ -20,9 +21,10 @@ function signedOut(): never {
 /** Token, phone and language for a car API call; refreshes the token first when it is about to run out. */
 async function currentAuth(): Promise<CarApiAuth> {
   const token = await getAccessToken();
-  const phone = readSession()?.phone;
+  const session = readSession();
+  const phone = session?.phone;
   if (!token || !phone) signedOut();
-  return { token, phone, lang: currentLang() };
+  return { token, phone, userId: session?.userId ?? tokenBusinessUserId(token), lang: currentLang() };
 }
 
 /** Runs a call with the caller's auth and sends them to log in when the token is refused. */

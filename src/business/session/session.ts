@@ -9,6 +9,8 @@ export type Session = {
   /** Exchanged for a new access token when it runs out. Absent right after sign up. */
   refreshToken?: string;
   phone: string;
+  /** Business user id from the API's auth answer; sent as X-Business-User-Id. */
+  userId?: number;
   /** Epoch ms when the access token runs out. */
   accessExpiresAt?: number;
   /** Epoch ms after which the person has to log in again. */
