@@ -1,0 +1,8 @@
+# Cloudflare Pages headers (ignored by GitHub Pages).
+# App links: Apple and Google read these two files as JSON; the Apple one has no extension.
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600

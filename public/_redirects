@@ -1,0 +1,4 @@
+# Cloudflare Pages rules (ignored by GitHub Pages).
+# Every carcat.app/app/... link answers 200 with the store page, keeping its path for the mobile app.
+/app        /app/  200
+/app/*      /app/  200
