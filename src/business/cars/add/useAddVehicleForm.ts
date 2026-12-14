@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useWatch } from "react-hook-form";
-import { findByName } from "../options";
+import { findByName, matchLabel } from "../options";
 import { EMPTY_VALUES, formFieldFor, SPECIAL_VIN, STANDARD_VIN, type VehicleFormValues } from "../form/schema";
 import { useVehicleForm, type VehicleForm } from "../form/useVehicleForm";
 import { useAddVehicle, useVinCheck } from "../queries";
@@ -15,7 +15,7 @@ function fillFromVin(vehicle: VehicleForm, details: VinDetails) {
   fill("make", details.make);
   fill("model", details.model);
   fill("year", details.year ? String(details.year) : undefined);
-  fill("bodyType", catalog.bodyTypes.find((b) => b.toLowerCase() === details.bodyType?.toLowerCase()) ?? details.bodyType);
+  fill("bodyType", matchLabel(catalog.bodyTypes, details.bodyType));
   fill("engineType", findByName(catalog.engineTypes, details.engineType)?.id.toString());
   fill("engineCc", details.engineCc ? String(details.engineCc) : undefined);
   form.setValue("vinProvidedFields", details.vinProvidedFields);
