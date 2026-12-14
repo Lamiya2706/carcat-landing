@@ -111,3 +111,22 @@ The rest of the panel is a **test stand-in** for now. To connect the real CarCat
 Tests use the in-memory mocks (`mockVehicleService.ts`, `mockCatalogService.ts`). In Digital history every 4th demo car (e.g. `?id=veh-4`) has no
 visits, to show the empty state; the share link points to a placeholder address until the public history page exists. Changes to cars and schedules are kept for the browser tab
 (sessionStorage); the mock's service intervals in `schedule/mockScheduleService.ts` are placeholders for the API's.
+
+## Cloudflare Pages (carcat.app host, for app links)
+
+carcat.app moves from GitHub Pages to Cloudflare Pages so the mobile app links work (`carcat.app/app/...`):
+GitHub Pages can't serve `/.well-known/apple-app-site-association` as JSON or answer deep `/app/...` paths with 200.
+
+- `public/.well-known/apple-app-site-association`, `public/.well-known/assetlinks.json`: the app link files (from the mobile team).
+- `public/app/index.html`: shown when the app isn't installed (store buttons, no redirect).
+- `public/_headers`: JSON content type for the two files. `public/_redirects`: every `/app/...` path serves the store page with 200.
+  GitHub Pages ignores both files.
+- Both workflows still build in GitHub Actions (tests, Supabase content) and then upload `dist` with `wrangler pages deploy`
+  once the repository secrets `CLOUDFLARE_API_TOKEN` (permission: Account › Cloudflare Pages › Edit) and
+  `CLOUDFLARE_ACCOUNT_ID` exist. Project name: variable `CF_PAGES_PROJECT`, default `carcat`; it is created on the first run.
+  `main` → production (`carcat.pages.dev`), `staging` → preview (`staging.carcat.pages.dev`).
+- carcat.app switches over only when its custom domain is added to the Pages project (the zone has to be on Cloudflare).
+  Until then GitHub Pages keeps serving it.
+
+Check after the switch (the mobile team's list): the two `.well-known` URLs answer 200, `application/json`, no `Location`,
+body starting with `{` / `[`; `https://carcat.app/app/home` answers 200 `text/html` with no `Location`.
