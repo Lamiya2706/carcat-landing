@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["4H854TM9MM.com.nematmirzayev.carcat"],
+        "components": [
+          { "/": "/app" },
+          { "/": "/app/" },
+          { "/": "/app/*" },
+          { "/": "/app/*/*" },
+          { "/": "/app/*/*/*" },
+          { "/": "/app/*/*/*/*" }
+        ]
+      }
+    ]
+  }
+}
