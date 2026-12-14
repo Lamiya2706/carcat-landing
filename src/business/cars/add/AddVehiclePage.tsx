@@ -50,7 +50,16 @@ export function AddVehiclePage() {
         />
         <VehicleDetailsFields
           vehicle={form.vehicle}
-          note={form.checkingVin ? t("Looking up the VIN…") : form.filledFromVin ? t("We filled in what we found for this VIN. Check the details before adding the car.") : undefined}
+          locked={!form.vinComplete}
+          note={
+            !form.vinComplete
+              ? t("Enter the full VIN first, then fill in the other details.")
+              : form.checkingVin
+                ? t("Looking up the VIN…")
+                : form.filledFromVin
+                  ? t("We filled in what we found for this VIN. Check the details before adding the car.")
+                  : undefined
+          }
         />
 
         <Flex direction="column" align="flex-end" gap="12px">

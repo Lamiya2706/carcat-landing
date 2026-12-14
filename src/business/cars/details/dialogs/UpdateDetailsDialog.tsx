@@ -44,7 +44,8 @@ export function UpdateDetailsDialog({ vehicle: car, onClose, onSave }: Props) {
       dirty={form.formState.isDirty}
     >
       <Stack gap="16px">
-        <VehicleField vehicle={vehicle} name="vin" inDialog />
+        {/* the VIN identifies the car, so it cannot be changed here */}
+        <VehicleField vehicle={vehicle} name="vin" inDialog disabled />
         <VehicleField vehicle={vehicle} name="make" inDialog />
         <VehicleField vehicle={vehicle} name="model" inDialog />
         <VehicleField vehicle={vehicle} name="plate" inDialog />

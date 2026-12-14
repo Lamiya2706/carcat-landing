@@ -21,6 +21,15 @@ describe("VehicleDetailsPage", () => {
     expect(within(row("Battery")).getByRole("button", { name: "Show details" })).toBeInTheDocument();
   });
 
+  it("shows the VIN as read-only in Update details", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<VehicleDetailsPage />);
+    await user.click(await screen.findByRole("button", { name: "Update details" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText("VIN number")).toBeDisabled();
+    expect(within(dialog).getByLabelText("Plate number")).toBeEnabled();
+  });
+
   it("shows a hidden item and hides it again", async () => {
     const user = userEvent.setup();
     renderBusiness(<VehicleDetailsPage />);

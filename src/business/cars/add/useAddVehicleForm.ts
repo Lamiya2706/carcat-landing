@@ -75,6 +75,8 @@ export function useAddVehicleForm() {
     submit,
     added,
     reset,
+    /** A complete VIN has been entered; until then the other fields stay disabled. */
+    vinComplete,
     /** The VIN is being looked up. */
     checkingVin: vinComplete && vinCheck.isFetching,
     /** The VIN check filled in some fields. */

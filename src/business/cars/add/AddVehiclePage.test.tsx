@@ -13,16 +13,29 @@ describe("AddVehiclePage", () => {
     expect(screen.getByLabelText("VIN number")).toHaveFocus();
   });
 
-  it("formats the VIN and plate while typing and checks the VIN type", async () => {
+  it("formats the VIN and checks the VIN type", async () => {
     const user = userEvent.setup();
     renderBusiness(<AddVehiclePage />);
     const vin = await screen.findByLabelText("VIN number");
     await user.type(vin, "1hgcm8263");
-    await user.type(screen.getByLabelText("Plate number"), "99es002");
     expect(vin).toHaveValue("1HGCM8263");
-    expect(screen.getByLabelText("Plate number")).toHaveValue("99-ES-002");
     await user.click(screen.getByRole("button", { name: "Add vehicle" }));
     expect(await screen.findByText(/A standard VIN has 17 letters/)).toBeInTheDocument();
+  });
+
+  it("keeps the other fields disabled until the VIN is complete", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<AddVehiclePage />);
+    const vin = await screen.findByLabelText("VIN number");
+    expect(screen.getByLabelText("Plate number")).toBeDisabled();
+    expect(screen.getByText(/Enter the full VIN first/)).toBeInTheDocument();
+    await user.type(vin, "1hgcm8263");
+    expect(screen.getByLabelText("Plate number")).toBeDisabled();
+    await user.type(vin, "3a004352");
+    const plate = screen.getByLabelText("Plate number");
+    expect(plate).toBeEnabled();
+    await user.type(plate, "99es002");
+    expect(plate).toHaveValue("99-ES-002");
   });
 
   it("fills the details the VIN check finds", async () => {

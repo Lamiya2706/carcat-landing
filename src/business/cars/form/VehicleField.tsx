@@ -11,16 +11,18 @@ type Props = {
   name: FieldName;
   /** Inside a dialog, lists open in place instead of in a portal, so the dialog keeps focus. */
   inDialog?: boolean;
+  /** Shown but not editable (e.g. the VIN of a car that already exists). */
+  disabled?: boolean;
 };
 
 /** One vehicle field (input or list) bound to the form, with its label, formatting and error, for any layout. */
-export function VehicleField({ vehicle, name, inDialog }: Props) {
+export function VehicleField({ vehicle, name, inDialog, disabled }: Props) {
   const t = useT();
   const { form } = vehicle;
   const { field, fieldState } = useController({ control: form.control, name });
   const id = vehicle.fieldId(name);
   const error = fieldState.error?.message ? t(fieldState.error.message) : undefined;
-  const common = { id, ref: field.ref, value: field.value, error };
+  const common = { id, ref: field.ref, value: field.value, error, disabled };
   const select = { ...common, portalled: !inDialog, onChange: field.onChange };
   const { catalog } = vehicle;
 
@@ -60,7 +62,7 @@ export function VehicleField({ vehicle, name, inDialog }: Props) {
           label={t("Model")}
           searchable
           options={toOptions(vehicle.models)}
-          disabled={!vehicle.make}
+          disabled={disabled || !vehicle.make}
           emptyText={vehicle.modelsLoading ? t("Loading…") : t("Choose the make first")}
         />
       );

@@ -437,4 +437,5 @@ export const AZ: Record<string, string> = {
   "Enter your TIN.": "VÖEN-i daxil edin.",
   "Looking up the VIN…": "VIN kod yoxlanılır…",
   "We filled in what we found for this VIN. Check the details before adding the car.": "Bu VIN kod üzrə tapılan məlumatları doldurduq. Avtomobili əlavə etməzdən əvvəl məlumatları yoxlayın.",
+  "Enter the full VIN first, then fill in the other details.": "Əvvəlcə VIN kodu tam daxil edin, sonra digər məlumatları doldurun.",
 };
