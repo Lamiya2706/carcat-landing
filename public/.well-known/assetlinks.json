@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nematmirzayev.carcat",
+      "sha256_cert_fingerprints": [
+        "A0:1C:F5:13:4B:EA:86:7B:9A:4D:4F:0F:45:BE:99:54:B0:15:F2:88:C2:F2:BD:26:B6:34:06:9D:04:9B:90:6B",
+        "F1:A1:F8:7F:84:D9:69:19:4B:1A:C8:F2:D2:41:E7:72:F8:5F:C0:4F:13:16:4B:14:9B:11:45:62:00:6F:E9:AE"
+      ]
+    }
+  }
+]
