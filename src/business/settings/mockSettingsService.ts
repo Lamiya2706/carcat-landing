@@ -1,4 +1,3 @@
-import avatar from "../../assets/business/avatar.webp";
 import { delay } from "../shared/delay";
 import { readStored, writeStored } from "../shared/sessionStore";
 import type { Profile, SettingsService } from "./types";
@@ -16,9 +15,7 @@ const DEMO_PROFILE: Profile = {
 /** TEST stand-in until the CarCat Business API is connected. Profile changes are kept for the browser tab. */
 export function createMockSettingsService(): SettingsService {
   let profile: Profile = { ...DEMO_PROFILE, ...readStored<Partial<Profile>>(STORE_KEY) };
-  // a chosen photo lives only for this page view: object URLs do not survive a reload
-  let photoUrl: string | undefined;
-  const current = (): Profile => ({ ...profile, avatarUrl: photoUrl ?? avatar });
+  const current = (): Profile => ({ ...profile });
 
   return {
     async getProfile() {
@@ -26,12 +23,11 @@ export function createMockSettingsService(): SettingsService {
       return current();
     },
 
-    async updateProfile({ avatar: photo, ...changes }) {
+    async updateProfile(changes) {
       await delay(500);
       if (changes.email.toLowerCase() === "taken@example.com") {
         return { ok: false, error: "This email is already used by another account.", field: "email" };
       }
-      if (photo) photoUrl = URL.createObjectURL(photo);
       profile = { ...profile, ...changes };
       writeStored(STORE_KEY, { companyName: profile.companyName, tin: profile.tin, email: profile.email });
       return { ok: true, profile: current() };

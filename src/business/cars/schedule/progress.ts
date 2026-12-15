@@ -18,10 +18,12 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 /**
  * How much of the service interval is left: whichever runs out first, distance or time.
  * Items that are not scheduled or were never serviced count as due (0% left).
+ * When the backend sends its own share used, that one is shown.
  */
-export function serviceProgress(item: ScheduleItem, mileageKm: number, today: IsoDate = todayIso()): ServiceProgress {
+export function serviceProgress(item: Pick<ScheduleItem, "last" | "next" | "used">, mileageKm: number, today: IsoDate = todayIso()): ServiceProgress {
   let used = 1;
-  if (item.last && item.next) {
+  if (item.next && item.used !== null) used = clamp01(item.used);
+  else if (item.last && item.next) {
     const byKm = (mileageKm - item.last.km) / Math.max(1, item.next.km - item.last.km);
     const byTime = daysBetween(item.last.date, today) / Math.max(1, daysBetween(item.last.date, item.next.date));
     used = clamp01(Math.max(byKm, byTime));

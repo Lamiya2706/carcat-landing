@@ -9,8 +9,10 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { SecondaryButton } from "../components/SecondaryButton";
 import { toaster } from "../components/toaster";
 import { useT } from "../i18n/LocaleContext";
+import { apiErrorMessage } from "../api/errorMessage";
 import { Panel } from "./Panel";
-import { useDeleteAccount, useProfile, useUpdateProfile } from "./queries";
+import { useObjectUrl } from "../shared/useObjectUrl";
+import { useDeleteAccount, useDeleteProfilePhoto, useProfile, useProfilePhoto, useUpdateProfile, useUploadProfilePhoto } from "./queries";
 import { profileSchema, TIN_LENGTH, type ProfileValues } from "./schemas";
 import type { Profile } from "./types";
 
@@ -31,6 +33,10 @@ function ProfileForm({ profile, onDeleted }: { profile: Profile; onDeleted: () =
   const t = useT();
   const update = useUpdateProfile();
   const remove = useDeleteAccount();
+  const savedPhoto = useProfilePhoto();
+  const savedPhotoUrl = useObjectUrl(savedPhoto.data);
+  const uploadPhoto = useUploadProfilePhoto();
+  const removePhoto = useDeleteProfilePhoto();
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -58,17 +64,22 @@ function ProfileForm({ profile, onDeleted }: { profile: Profile; onDeleted: () =
   const submit = form.handleSubmit(async (values) => {
     const parsed = profileSchema.parse(values);
     try {
-      const result = await update.mutateAsync({ ...parsed, avatar: photo?.file });
-      if (!result.ok) {
-        if (result.field) form.setError(result.field, { message: result.error }, { shouldFocus: true });
-        else toaster.create({ title: t(result.error), type: "error" });
-        return;
+      if (photo) {
+        await uploadPhoto.mutateAsync(photo.file);
+        setPhoto(null);
       }
-      form.reset({ companyName: result.profile.companyName, tin: result.profile.tin, email: result.profile.email });
-      setPhoto(null);
+      if (isDirty) {
+        const result = await update.mutateAsync(parsed);
+        if (!result.ok) {
+          if (result.field) form.setError(result.field, { message: result.error }, { shouldFocus: true });
+          else toaster.create({ title: t(result.error), type: "error" });
+          return;
+        }
+        form.reset({ companyName: result.profile.companyName, tin: result.profile.tin, email: result.profile.email });
+      }
       toaster.create({ title: t("Your profile was saved."), type: "success" });
-    } catch {
-      toaster.create({ title: t("Something went wrong. Please try again."), type: "error" });
+    } catch (error) {
+      toaster.create({ title: t(apiErrorMessage(error)), type: "error" });
     }
   });
 
@@ -79,7 +90,13 @@ function ProfileForm({ profile, onDeleted }: { profile: Profile; onDeleted: () =
     });
 
   const message = (key: keyof ProfileValues) => (errors[key]?.message ? t(errors[key]!.message!) : undefined);
-  const avatarUrl = photo?.url ?? profile.avatarUrl;
+  const avatarUrl = photo?.url ?? savedPhotoUrl;
+
+  const deletePhoto = () =>
+    removePhoto.mutate(undefined, {
+      onSuccess: () => toaster.create({ title: t("The photo was removed."), type: "success" }),
+      onError: (error) => toaster.create({ title: t(apiErrorMessage(error)), type: "error" }),
+    });
 
   return (
     <Panel>
@@ -114,6 +131,26 @@ function ProfileForm({ profile, onDeleted }: { profile: Profile; onDeleted: () =
             <input ref={fileInput} type="file" accept="image/*" hidden data-testid="photo-input" onChange={(e) => pickPhoto(e.target.files?.[0])} />
           </Box>
         </Flex>
+        {(photo || savedPhoto.data) && (
+          <Flex justify="center" mt="-12px">
+            <Button
+              variant="ghost"
+              size="xs"
+              borderRadius="full"
+              color="fg.secondary"
+              textStyle="caption.regular"
+              disabled={removePhoto.isPending || isSubmitting}
+              onClick={() => {
+                if (photo) {
+                  setPhoto(null);
+                  if (fileInput.current) fileInput.current.value = "";
+                } else deletePhoto();
+              }}
+            >
+              {photo ? t("Undo photo change") : t("Remove photo")}
+            </Button>
+          </Flex>
+        )}
 
         <Grid templateColumns={{ base: "1fr", md: "repeat(2, minmax(0, 1fr))" }} columnGap="16px" rowGap="16px">
           <LabeledInput label={t("Company name")} placeholder={t("Enter company name")} autoComplete="organization" error={message("companyName")} {...form.register("companyName")} />

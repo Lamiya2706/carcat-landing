@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocaleContext } from "../i18n/LocaleContext";
-import type { Drivetrain, NewSchedule, ScheduleChanges, SchedulePart, VehicleSchedule } from "./schedule/types";
+import type { NewSchedule, ScheduleChanges, VehicleSchedule } from "./schedule/types";
 import type { NewVehicle, Vehicle, VehicleQuery } from "./types";
 import { catalogService, scheduleService, vehicleService } from "./vehicleService";
 
@@ -14,6 +14,7 @@ export const carKeys = {
   list: (query: VehicleQuery) => [...carKeys.lists(), query] as const,
   detail: (id: string) => [...carKeys.all, "detail", id] as const,
   schedule: (id: string) => [...carKeys.all, "schedule", id] as const,
+  photo: (id: string) => [...carKeys.all, "photo", id] as const,
   vin: (vin: string) => [...carKeys.all, "vin", vin] as const,
   makes: () => ["catalog", "makes"] as const,
   models: (make: string) => ["catalog", "models", make] as const,
@@ -91,6 +92,7 @@ export function useDeleteVehicle(id: string) {
     onSuccess: () => {
       client.removeQueries({ queryKey: carKeys.detail(id) });
       client.removeQueries({ queryKey: carKeys.schedule(id) });
+      client.removeQueries({ queryKey: carKeys.photo(id) });
       return client.invalidateQueries({ queryKey: carKeys.lists() });
     },
   });
@@ -103,9 +105,22 @@ function useScheduleMutation<T>(id: string, request: (input: T) => Promise<Vehic
 }
 
 export const useScheduleActions = (id: string) => ({
-  add: useScheduleMutation(id, ({ part, input }: { part: SchedulePart; input: NewSchedule }) => scheduleService.addSchedule(id, part, input)),
-  edit: useScheduleMutation(id, ({ part, changes }: { part: SchedulePart; changes: ScheduleChanges }) => scheduleService.editSchedule(id, part, changes)),
-  remove: useScheduleMutation(id, (part: SchedulePart) => scheduleService.deleteSchedule(id, part)),
-  setHidden: useScheduleMutation(id, ({ part, hidden }: { part: SchedulePart; hidden: boolean }) => scheduleService.setHidden(id, part, hidden)),
-  setDrivetrain: useScheduleMutation(id, (drivetrain: Drivetrain) => scheduleService.setDrivetrain(id, drivetrain)),
+  add: useScheduleMutation(id, ({ itemId, input }: { itemId: string; input: NewSchedule }) => scheduleService.addSchedule(id, itemId, input)),
+  edit: useScheduleMutation(id, ({ itemId, changes }: { itemId: string; changes: ScheduleChanges }) => scheduleService.editSchedule(id, itemId, changes)),
+  setHidden: useScheduleMutation(id, ({ itemId, hidden }: { itemId: string; hidden: boolean }) => scheduleService.setHidden(id, itemId, hidden)),
+  recalculate: useScheduleMutation(id, () => scheduleService.recalculate(id)),
 });
+
+/**
+ * The car's photo, or null. While `poll` is on (a new photo was just asked for) it is fetched again every
+ * 10 seconds, so the new one shows up when it is ready.
+ */
+export const useCarPhoto = (id: string, poll = false) =>
+  useQuery({
+    queryKey: carKeys.photo(id),
+    queryFn: () => vehicleService.getPhoto(id),
+    staleTime: 5 * 60_000,
+    refetchInterval: poll ? 10_000 : false,
+  });
+
+export const useGenerateCarPhoto = (id: string) => useMutation({ mutationFn: () => vehicleService.generatePhoto(id) });

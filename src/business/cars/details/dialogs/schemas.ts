@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { todayIso } from "../../../shared/dates";
 import { MAX_MILEAGE, REQUIRED } from "../../form/schema";
-import type { TransmissionType } from "../../schedule/types";
 
 /**
  * Zod rules of the schedule and mileage pop-ups. They depend on the car (its mileage), so each is a
@@ -19,23 +18,20 @@ function checkLast(v: { lastDate: string; lastKm: string }, mileageKm: number, c
   else if (Number(v.lastKm) > mileageKm) issue(ctx, "lastKm", "This is more than the car's current mileage.");
 }
 
-export const addScheduleSchema = (mileageKm: number, needsTransmission: boolean) =>
+export const addScheduleSchema = (mileageKm: number) =>
   z
-    .object({ transmission: z.string(), lastDate: z.string(), lastKm: z.string(), never: z.boolean() })
+    .object({ lastDate: z.string(), lastKm: z.string(), never: z.boolean() })
     .superRefine((v, ctx) => {
-      if (needsTransmission && !v.transmission) issue(ctx, "transmission", REQUIRED);
       if (!v.never) checkLast(v, mileageKm, ctx);
     })
-    .transform((v) => ({
-      last: v.never ? null : { date: v.lastDate, km: Number(v.lastKm) },
-      transmissionType: needsTransmission ? (v.transmission as TransmissionType) : undefined,
-    }));
+    .transform((v) => ({ last: v.never ? null : { date: v.lastDate, km: Number(v.lastKm) } }));
 
-export const editScheduleSchema = (mileageKm: number) =>
+/** `lastLocked`: a partner entered the last service, so it is shown but not checked (it can't be changed). */
+export const editScheduleSchema = (mileageKm: number, lastLocked = false) =>
   z
     .object({ lastDate: z.string(), lastKm: z.string(), nextDate: z.string(), nextKm: z.string() })
     .superRefine((v, ctx) => {
-      checkLast(v, mileageKm, ctx);
+      if (!lastLocked) checkLast(v, mileageKm, ctx);
       if (!v.nextDate) issue(ctx, "nextDate", REQUIRED);
       else if (v.lastDate && v.nextDate <= v.lastDate) issue(ctx, "nextDate", AFTER_LAST);
       if (!v.nextKm) issue(ctx, "nextKm", REQUIRED);

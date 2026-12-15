@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { profilePhotoService } from "./profilePhotoService";
 import { settingsService } from "./settingsService";
 import type { Feedback, ProfileChanges, SupportRequest } from "./types";
 
-export const settingsKeys = { profile: ["settings", "profile"] as const };
+export const settingsKeys = { profile: ["settings", "profile"] as const, photo: ["settings", "photo"] as const };
 
 export const useProfile = () => useQuery({ queryKey: settingsKeys.profile, queryFn: () => settingsService.getProfile() });
 
@@ -22,3 +23,16 @@ export const useSendSupportRequest = () => useMutation({ mutationFn: (request: S
 
 export const useUploadAttachment = () =>
   useMutation({ mutationFn: ({ file, onProgress }: { file: File; onProgress: (fraction: number) => void }) => settingsService.uploadAttachment(file, onProgress) });
+
+/** The company's profile photo as a Blob, or null. Also shown in the header. */
+export const useProfilePhoto = () => useQuery({ queryKey: settingsKeys.photo, queryFn: () => profilePhotoService.get(), staleTime: 5 * 60_000 });
+
+export function useUploadProfilePhoto() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: (file: File) => profilePhotoService.upload(file), onSuccess: (_, file) => client.setQueryData(settingsKeys.photo, file) });
+}
+
+export function useDeleteProfilePhoto() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: () => profilePhotoService.remove(), onSuccess: () => client.setQueryData(settingsKeys.photo, null) });
+}

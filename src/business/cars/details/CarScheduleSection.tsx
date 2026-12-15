@@ -1,27 +1,20 @@
 import { Box, Flex, Heading, Spinner, Stack, Text } from "@chakra-ui/react";
 import { useState } from "react";
-import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { apiErrorMessage } from "../../api/errorMessage";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { SecondaryButton } from "../../components/SecondaryButton";
 import { toaster } from "../../components/toaster";
 import { useT } from "../../i18n/LocaleContext";
 import { useSchedule, useScheduleActions, useUpdateMileage } from "../queries";
-import type { SchedulePart } from "../schedule/types";
 import type { Vehicle } from "../types";
 import { AddScheduleDialog } from "./dialogs/AddScheduleDialog";
-import { DrivetrainDialog } from "./dialogs/DrivetrainDialog";
 import { EditMileageDialog } from "./dialogs/EditMileageDialog";
 import { EditScheduleDialog } from "./dialogs/EditScheduleDialog";
 import type { RowAction } from "./ScheduleRowActions";
 import { ScheduleTable } from "./ScheduleTable";
 
 /** Which schedule pop-up is open. */
-type OpenDialog =
-  | { kind: "mileage" }
-  | { kind: "drivetrain" }
-  | { kind: "addSchedule"; part: SchedulePart }
-  | { kind: "editSchedule"; part: SchedulePart }
-  | { kind: "deleteSchedule"; part: SchedulePart };
+type OpenDialog = { kind: "mileage" } | { kind: "addSchedule"; itemId: string } | { kind: "editSchedule"; itemId: string };
 
 type Props = {
   vehicle: Vehicle;
@@ -31,7 +24,7 @@ type Props = {
 };
 
 /**
- * "Car schedule": Update mileage, Set drivetrain, the schedule table and the pop-ups that change it.
+ * "Car schedule": Update mileage, Recalculate, the schedule table and the pop-ups that change it.
  * Shared by Vehicle details and Maintenance, so both stay in step.
  */
 export function CarScheduleSection({ vehicle, title, titleId = "schedule-title" }: Props) {
@@ -43,17 +36,24 @@ export function CarScheduleSection({ vehicle, title, titleId = "schedule-title" 
   const close = () => setDialog(null);
 
   const comingSoon = (name: string) => toaster.create({ title: name, description: t("This screen is coming next."), type: "info" });
-  const failed = () => toaster.create({ title: t("Something went wrong. Please try again."), type: "error" });
+  const failed = (error: unknown) => toaster.create({ title: t(apiErrorMessage(error)), type: "error" });
 
-  const onRowAction = (part: SchedulePart, action: RowAction) => {
-    if (action === "add") setDialog({ kind: "addSchedule", part });
-    else if (action === "edit") setDialog({ kind: "editSchedule", part });
-    else if (action === "delete") setDialog({ kind: "deleteSchedule", part });
-    else actions.setHidden.mutate({ part, hidden: action === "hide" }, { onError: failed });
+  const onRowAction = (itemId: string, action: RowAction) => {
+    if (action === "add") setDialog({ kind: "addSchedule", itemId });
+    else if (action === "edit") setDialog({ kind: "editSchedule", itemId });
+    else actions.setHidden.mutate({ itemId, hidden: action === "hide" }, { onError: failed });
   };
 
-  const deleteSchedule = (part: SchedulePart) => actions.remove.mutate(part, { onSuccess: close, onError: failed });
+  const recalculate = () =>
+    actions.recalculate.mutate(undefined, {
+      onSuccess: () => toaster.create({ title: t("The schedule was recalculated."), type: "success" }),
+      onError: failed,
+    });
+
   const data = schedule.data;
+  const item = (id: string) => data?.items.find((i) => i.id === id);
+  const addItem = dialog?.kind === "addSchedule" ? item(dialog.itemId) : undefined;
+  const editItem = dialog?.kind === "editSchedule" ? item(dialog.itemId) : undefined;
 
   return (
     <Stack as="section" aria-labelledby={titleId} gap="24px">
@@ -68,8 +68,8 @@ export function CarScheduleSection({ vehicle, title, titleId = "schedule-title" 
         </Stack>
         <Flex gap="8px">
           <SecondaryButton onClick={() => setDialog({ kind: "mileage" })}>{t("Update mileage")}</SecondaryButton>
-          <PrimaryButton px="20px" disabled={!data} onClick={() => setDialog({ kind: "drivetrain" })}>
-            {t("Set drivetrain")}
+          <PrimaryButton px="20px" disabled={!data || actions.recalculate.isPending} aria-busy={actions.recalculate.isPending || undefined} onClick={recalculate}>
+            {actions.recalculate.isPending ? t("Please wait…") : t("Recalculate")}
           </PrimaryButton>
         </Flex>
       </Flex>
@@ -88,30 +88,28 @@ export function CarScheduleSection({ vehicle, title, titleId = "schedule-title" 
             <SecondaryButton onClick={() => schedule.refetch()}>{t("Try again")}</SecondaryButton>
           </Stack>
         )}
-        {data && <ScheduleTable items={data.items} mileageKm={vehicle.mileageKm} onBook={() => comingSoon(t("Book service"))} onAction={onRowAction} />}
+        {data && data.items.length === 0 && (
+          <Stack align="center" gap="12px" py="48px" textAlign="center">
+            <Text textStyle="prM.regular" color="fg.secondary">
+              {t("This car has no service schedule yet.")}
+            </Text>
+            <PrimaryButton px="20px" disabled={actions.recalculate.isPending} onClick={recalculate}>
+              {t("Calculate schedule")}
+            </PrimaryButton>
+          </Stack>
+        )}
+        {data && data.items.length > 0 && (
+          <ScheduleTable items={data.items} mileageKm={vehicle.mileageKm} onBook={() => comingSoon(t("Book service"))} onAction={onRowAction} />
+        )}
       </Box>
 
       {dialog?.kind === "mileage" && <EditMileageDialog currentKm={vehicle.mileageKm} onClose={close} onSave={updateMileage.mutateAsync} />}
-      {data && dialog?.kind === "drivetrain" && <DrivetrainDialog value={data.drivetrain} onClose={close} onSave={actions.setDrivetrain.mutateAsync} />}
-      {dialog?.kind === "addSchedule" && (
-        <AddScheduleDialog part={dialog.part} mileageKm={vehicle.mileageKm} onClose={close} onSave={(input) => actions.add.mutateAsync({ part: dialog.part, input })} />
+      {addItem && (
+        <AddScheduleDialog item={addItem} mileageKm={vehicle.mileageKm} onClose={close} onSave={(input) => actions.add.mutateAsync({ itemId: addItem.id, input })} />
       )}
-      {data && dialog?.kind === "editSchedule" && (
-        <EditScheduleDialog
-          item={data.items.find((i) => i.part === dialog.part)!}
-          mileageKm={vehicle.mileageKm}
-          onClose={close}
-          onSave={(changes) => actions.edit.mutateAsync({ part: dialog.part, changes })}
-        />
+      {editItem && (
+        <EditScheduleDialog item={editItem} mileageKm={vehicle.mileageKm} onClose={close} onSave={(changes) => actions.edit.mutateAsync({ itemId: editItem.id, changes })} />
       )}
-      <ConfirmDialog
-        open={dialog?.kind === "deleteSchedule"}
-        title={t("Delete schedule?")}
-        description={t("Are you sure you want to delete this schedule?")}
-        secondary={{ label: t("Cancel"), onClick: close }}
-        primary={{ label: t("Yes, delete"), busy: actions.remove.isPending, onClick: () => dialog?.kind === "deleteSchedule" && deleteSchedule(dialog.part) }}
-        onDismiss={close}
-      />
     </Stack>
   );
 }

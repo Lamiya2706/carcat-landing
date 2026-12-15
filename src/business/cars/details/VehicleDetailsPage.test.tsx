@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { toaster } from "../../components/toaster";
 import { renderBusiness } from "../../test/render";
 import { VehicleDetailsPage } from "./VehicleDetailsPage";
 
@@ -40,15 +41,23 @@ describe("VehicleDetailsPage", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Show details" })).toBeInTheDocument());
   });
 
-  it("deletes a schedule after confirming", async () => {
+  it("adds a schedule to an item that has none", async () => {
     const user = userEvent.setup();
-    open("veh-5");
     renderBusiness(<VehicleDetailsPage />);
-    await user.click(await screen.findByRole("button", { name: "More actions: Engine oil" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Delete schedule" }));
-    expect(await screen.findByText("Delete schedule?")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Yes, delete" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Add schedule: Engine oil" })).toBeInTheDocument());
+    await user.click(await screen.findByRole("button", { name: "Add schedule: Fuel filter" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByText("Never serviced"));
+    await user.click(within(dialog).getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "More actions: Fuel filter" })).toBeInTheDocument());
+  });
+
+  it("recalculates the schedule", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<VehicleDetailsPage />);
+    const toast = vi.spyOn(toaster, "create");
+    await user.click(await screen.findByRole("button", { name: "Recalculate" }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "The schedule was recalculated.", type: "success" })));
+    expect(await screen.findByText("Brake pads")).toBeInTheDocument();
   });
 
   it("says so when the car does not exist", async () => {

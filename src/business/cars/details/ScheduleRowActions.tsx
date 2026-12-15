@@ -1,16 +1,16 @@
 import { IconButton, Menu, Portal } from "@chakra-ui/react";
 import type { ReactNode } from "react";
-import { EyeOffIcon, MoreVerticalIcon, PencilIcon, PlusIcon, TrashIcon } from "../../components/icons";
+import { EyeOffIcon, MoreVerticalIcon, PencilIcon, PlusIcon } from "../../components/icons";
 import { useT } from "../../i18n/LocaleContext";
 
-export type RowAction = "add" | "edit" | "hide" | "show" | "delete";
+export type RowAction = "add" | "edit" | "hide" | "show";
 
-type Props = { partLabel: string; scheduled: boolean; onAction: (action: RowAction) => void };
+type Props = { partLabel: string; scheduled: boolean; editable: boolean; onAction: (action: RowAction) => void };
 
-/** "+" for an item with no schedule; otherwise the ⋮ menu with Edit details, Hide and Delete schedule. */
-export function ScheduleRowActions({ partLabel, scheduled, onAction }: Props) {
+/** "+" for an item with no schedule; otherwise the ⋮ menu with Edit details (when the backend allows it) and Hide. */
+export function ScheduleRowActions({ partLabel, scheduled, editable, onAction }: Props) {
   const t = useT();
-  if (!scheduled) {
+  if (!scheduled && editable) {
     return (
       <IconButton aria-label={`${t("Add schedule")}: ${partLabel}`} variant="ghost" size="sm" borderRadius="full" color="fg.primary" onClick={() => onAction("add")}>
         <PlusIcon size={24} />
@@ -27,9 +27,8 @@ export function ScheduleRowActions({ partLabel, scheduled, onAction }: Props) {
       <Portal>
         <Menu.Positioner>
           <Menu.Content minW="200px" p="8px" bg="surface.primary" borderRadius="16px" borderWidth="1px" borderColor="border.primary" boxShadow="0 16px 32px -12px rgba(18,18,18,.16)">
-            <Item value="edit" icon={<PencilIcon size={22} />} label={t("Edit details")} />
+            {editable && <Item value="edit" icon={<PencilIcon size={22} />} label={t("Edit details")} />}
             <Item value="hide" icon={<EyeOffIcon size={22} />} label={t("Hide")} />
-            <Item value="delete" icon={<TrashIcon size={22} />} label={t("Delete schedule")} danger />
           </Menu.Content>
         </Menu.Positioner>
       </Portal>
@@ -37,9 +36,9 @@ export function ScheduleRowActions({ partLabel, scheduled, onAction }: Props) {
   );
 }
 
-function Item({ value, icon, label, danger }: { value: RowAction; icon: ReactNode; label: string; danger?: boolean }) {
+function Item({ value, icon, label }: { value: RowAction; icon: ReactNode; label: string }) {
   return (
-    <Menu.Item value={value} h="44px" px="12px" gap="10px" borderRadius="10px" textStyle="prM.regular" color={danger ? "fg.error" : "fg.primary"} cursor="pointer" _highlighted={{ bg: "surface.secondary" }}>
+    <Menu.Item value={value} h="44px" px="12px" gap="10px" borderRadius="10px" textStyle="prM.regular" color="fg.primary" cursor="pointer" _highlighted={{ bg: "surface.secondary" }}>
       {icon}
       {label}
     </Menu.Item>

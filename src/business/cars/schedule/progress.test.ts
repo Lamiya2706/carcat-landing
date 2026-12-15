@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hiddenLast, percentLeft, serviceProgress } from "./progress";
 import type { ScheduleItem } from "./types";
 
-const item = (last: ScheduleItem["last"], next: ScheduleItem["next"]): ScheduleItem => ({ part: "brakePads", last, next, hidden: false });
+const item = (last: ScheduleItem["last"], next: ScheduleItem["next"], used: number | null = null) => ({ last, next, used });
 const today = "2026-12-08";
 
 describe("serviceProgress", () => {
@@ -28,6 +28,12 @@ describe("serviceProgress", () => {
   it("never goes past 0% or 100%", () => {
     expect(serviceProgress(item({ km: 0, date: today }, { km: 100, date: "2030-01-01" }), 500, today).left).toBe(0);
     expect(serviceProgress(item({ km: 100, date: today }, { km: 200, date: "2030-01-01" }), 50, today).left).toBe(1);
+  });
+
+  it("shows the backend's share used when it sends one", () => {
+    const p = serviceProgress(item({ km: 40_000, date: "2026-06-01" }, { km: 50_000, date: "2027-06-01" }, 0.4), 44_000, today);
+    expect(percentLeft(p.left)).toBe(60);
+    expect(serviceProgress(item(null, null, 0.4), 0, today).left).toBe(0);
   });
 
   it("counts not scheduled and never serviced items as due", () => {

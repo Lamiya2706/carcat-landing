@@ -6,12 +6,11 @@ export type Profile = {
   /** Sign-in number; it cannot be changed here. */
   phone: string;
   email: string;
-  avatarUrl?: string;
   /** Identity verified: the badge shows on the photo and the Verify banner goes away. */
   verified: boolean;
 };
 
-export type ProfileChanges = Pick<Profile, "companyName" | "tin" | "email"> & { avatar?: File };
+export type ProfileChanges = Pick<Profile, "companyName" | "tin" | "email">;
 
 export type SaveProfileResult = { ok: true; profile: Profile } | { ok: false; error: string; field?: "companyName" | "tin" | "email" };
 

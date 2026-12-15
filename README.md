@@ -96,19 +96,28 @@ The API must allow the site's origin (CORS) for the browser to call it.
 **Cars** use the real business car API (`src/business/cars/api/`: `carApi.ts` endpoints, `mapping.ts` API ⇄ panel data,
 `apiServices.ts` the `VehicleService` and `CatalogService` built on them). Base URL: `VITE_BUSINESS_CAR_API_URL`, default
 `https://digital-innovation.agency/carland/server-carland` (the Carland service, not the auth one). Every call sends the access token, `Accept-Language` and `X-Business-User-Id` (from the auth answer or the token claim); car calls also send `phoneNumber`. A 401 signs
-the user out. The API has no single-car endpoint, so Vehicle details reads the car from the list; maintenance wear, photos and
-drivers are not in the API yet and show as empty.
+the user out. The API has no single-car endpoint, so Vehicle details reads the car from the list; drivers are not in the API yet.
+
+**Maintenance and photos** use the business maintenance and photo API on the same base (`cars/api/maintenanceApi.ts`). These calls
+send the token, `phoneNumber` and `Accept-Language`, but not `X-Business-User-Id` (the backend reads it from the token).
+- Car schedule (`cars/api/apiScheduleService.ts`): read and Recalculate in English, so the dates ("01 Jun, 2026") can be parsed
+  (`maintenanceMapping.ts`); names come in az/en/ru. Edits send the panel's language, so refusals (e.g. a service centre's locked
+  last service, 409) read right. Add schedule works the next service out from the line's interval. Hide is kept in this browser
+  (localStorage `ccb-hidden-schedule`); the API has no delete or drivetrain, so those actions are gone.
+- Car photo (`CarPhoto.tsx`): the AI photo is fetched with the token as a file; "Make an AI photo" queues one and the card looks
+  for it every 10 s for 3 minutes.
+- Profile photo (`settings/profilePhotoService.ts`): Settings › Profile uploads it on Save (multipart `file`) and can remove it;
+  the header shows it too.
 
 The rest of the panel is a **test stand-in** for now. To connect the real CarCat Business API, replace only these:
 
 | Interface | File | Used for |
 | --- | --- | --- |
-| `ScheduleService` | `src/business/cars/vehicleService.ts` | Car schedule: add / edit / delete / hide a service, drivetrain |
 | `HistoryService` | `src/business/history/historyService.ts` | Digital history: completed visits, share link for the QR code |
-| `SettingsService` | `src/business/settings/settingsService.ts` | company profile, account deletion, app feedback, support requests and file uploads |
-| `AccountService` | `src/business/session/accountService.ts` | name and photo in the header |
+| `SettingsService` | `src/business/settings/settingsService.ts` | company profile text, account deletion, app feedback, support requests and file uploads |
+| `AccountService` | `src/business/session/accountService.ts` | name in the header |
 
-Tests use the in-memory mocks (`mockVehicleService.ts`, `mockCatalogService.ts`). In Digital history every 4th demo car (e.g. `?id=veh-4`) has no
+Tests use the in-memory mocks (`mockVehicleService.ts`, `mockCatalogService.ts`, `schedule/mockScheduleService.ts`, the mock profile photo). In Digital history every 4th demo car (e.g. `?id=veh-4`) has no
 visits, to show the empty state; the share link points to a placeholder address until the public history page exists. Changes to cars and schedules are kept for the browser tab
 (sessionStorage); the mock's service intervals in `schedule/mockScheduleService.ts` are placeholders for the API's.
 

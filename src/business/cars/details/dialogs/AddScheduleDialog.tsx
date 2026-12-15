@@ -4,25 +4,23 @@ import { useMemo } from "react";
 import { useController, useForm, type Control } from "react-hook-form";
 import { DateField } from "../../../components/DateField";
 import { FormDialog } from "../../../components/FormDialog";
-import { GaugeIcon, GearboxIcon } from "../../../components/icons";
-import { SelectField } from "../../../components/SelectField";
+import { GaugeIcon } from "../../../components/icons";
 import { TextField } from "../../../components/TextField";
-import { useT } from "../../../i18n/LocaleContext";
+import { useLocaleContext, useT } from "../../../i18n/LocaleContext";
 import { digitsOnly } from "../../form/schema";
-import { PARTS, TRANSMISSION_TYPES } from "../../schedule/catalog";
-import type { NewSchedule, SchedulePart } from "../../schedule/types";
+import { itemName, type NewSchedule, type ScheduleItem } from "../../schedule/types";
+import { apiErrorMessage } from "../../../api/errorMessage";
 import { addScheduleSchema, SERVICE_YEARS } from "./schemas";
 
-type Props = { part: SchedulePart; mileageKm: number; onClose: () => void; onSave: (input: NewSchedule) => Promise<unknown> };
+type Props = { item: ScheduleItem; mileageKm: number; onClose: () => void; onSave: (input: NewSchedule) => Promise<unknown> };
 
-type Values = { transmission: string; lastDate: string; lastKm: string; never: boolean };
-const EMPTY: Values = { transmission: "", lastDate: "", lastKm: "", never: false };
+type Values = { lastDate: string; lastKm: string; never: boolean };
+const EMPTY: Values = { lastDate: "", lastKm: "", never: false };
 
-/** "Add schedule": when the item was last serviced, or "Never serviced". Transmission oil also asks for the gearbox. */
-export function AddScheduleDialog({ part, mileageKm, onClose, onSave }: Props) {
-  const t = useT();
-  const needsTransmission = part === "transmissionOil";
-  const schema = useMemo(() => addScheduleSchema(mileageKm, needsTransmission), [mileageKm, needsTransmission]);
+/** "Add schedule": when the item was last serviced, or "Never serviced". The next service follows from its interval. */
+export function AddScheduleDialog({ item, mileageKm, onClose, onSave }: Props) {
+  const { t, lang } = useLocaleContext();
+  const schema = useMemo(() => addScheduleSchema(mileageKm), [mileageKm]);
   const form = useForm<Values, unknown, NewSchedule>({ resolver: zodResolver(schema), defaultValues: EMPTY, reValidateMode: "onChange" });
   const never = form.watch("never");
 
@@ -30,8 +28,8 @@ export function AddScheduleDialog({ part, mileageKm, onClose, onSave }: Props) {
     try {
       await onSave(input);
       onClose();
-    } catch {
-      form.setError("root", { message: "Something went wrong. Please try again." });
+    } catch (error) {
+      form.setError("root", { message: apiErrorMessage(error) });
     }
   });
 
@@ -39,7 +37,7 @@ export function AddScheduleDialog({ part, mileageKm, onClose, onSave }: Props) {
     <FormDialog
       open
       title={t("Add schedule")}
-      description={t(PARTS[part].label)}
+      description={itemName(item, lang)}
       onClose={onClose}
       onSubmit={submit}
       submitLabel={t("Add")}
@@ -48,28 +46,10 @@ export function AddScheduleDialog({ part, mileageKm, onClose, onSave }: Props) {
       dirty={form.formState.isDirty}
     >
       <Stack gap="16px">
-        {needsTransmission && <TransmissionField control={form.control} />}
         <LastServiceFields control={form.control} disabled={never} />
         <NeverServiced control={form.control} />
       </Stack>
     </FormDialog>
-  );
-}
-
-function TransmissionField({ control }: { control: Control<Values, unknown, NewSchedule> }) {
-  const t = useT();
-  const { field, fieldState } = useController({ control, name: "transmission" });
-  return (
-    <SelectField
-      ref={field.ref}
-      label={t("Transmission type")}
-      icon={<GearboxIcon size={24} />}
-      portalled={false}
-      options={TRANSMISSION_TYPES.map((o) => ({ value: o.value, label: t(o.label) }))}
-      value={field.value}
-      onChange={field.onChange}
-      error={fieldState.error?.message && t(fieldState.error.message)}
-    />
   );
 }
 

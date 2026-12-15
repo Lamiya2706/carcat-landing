@@ -1,4 +1,3 @@
-import avatar from "../../assets/business/avatar.webp";
 import { delay } from "../shared/delay";
 
 /** The person signed in to the business panel, shown in the header. */
@@ -12,7 +11,7 @@ export interface AccountService {
 export const mockAccountService: AccountService = {
   async getAccount() {
     await delay(150);
-    return { name: "Elçin Salmanov", avatarUrl: avatar, unreadChats: 1 };
+    return { name: "Elçin Salmanov", unreadChats: 1 };
   },
 };
 

@@ -3,6 +3,7 @@ import { forwardRef } from "react";
 import { CarIcon, DateIcon, GaugeIcon } from "../../components/icons";
 import { useLocaleContext } from "../../i18n/LocaleContext";
 import { formatMileage } from "../format";
+import { CarPhoto } from "../CarPhoto";
 import { PlateChip } from "../PlateChip";
 import type { Vehicle } from "../types";
 import { ServiceBadgeStack } from "./ServiceBadgeStack";
@@ -57,13 +58,7 @@ export const VehicleCard = forwardRef<HTMLButtonElement, Props>(function Vehicle
     >
       <Flex justify="space-between" align="flex-start" w="full">
         <Flex w="150px" h="64px" align="center" justify="center">
-          {v.imageUrl ? (
-            <Image src={v.imageUrl} alt="" maxW="124px" h="60px" objectFit="contain" />
-          ) : (
-            <Box color="fg.placeholder">
-              <CarIcon size={40} />
-            </Box>
-          )}
+          <CarPhoto vehicle={v} iconSize={40} alt="" maxW="124px" h="60px" />
         </Flex>
         <ServiceBadgeStack badges={v.serviceBadges ?? []} />
       </Flex>

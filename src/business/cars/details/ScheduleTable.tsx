@@ -1,25 +1,21 @@
 import { Box, Flex, Image, Stack, Table, Text } from "@chakra-ui/react";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { useLocaleContext } from "../../i18n/LocaleContext";
-import type { Translate } from "../../i18n/useLocale";
-import { formatDate, formatDuration, formatMileage } from "../format";
-import { PARTS } from "../schedule/catalog";
+import { WrenchIcon } from "../../components/icons";
+import { formatDate, formatDuration, formatMileage, formatMonths } from "../format";
+import { servicePicture } from "../schedule/catalog";
 import { hiddenLast, serviceProgress } from "../schedule/progress";
 import { useFlipAnimation } from "../../shared/useFlipAnimation";
 import { Fragment } from "react";
-import type {
-  ScheduleItem,
-  SchedulePart,
-  ServicePoint,
-} from "../schedule/types";
+import { itemName, type ScheduleItem, type ServicePoint } from "../schedule/types";
 import { ScheduleRowActions, type RowAction } from "./ScheduleRowActions";
 import { ServiceProgressBar } from "./ServiceProgressBar";
 
 type Props = {
   items: ScheduleItem[];
   mileageKm: number;
-  onBook: (part: SchedulePart) => void;
-  onAction: (part: SchedulePart, action: RowAction) => void;
+  onBook: (itemId: string) => void;
+  onAction: (itemId: string, action: RowAction) => void;
 };
 
 /** Column widths from the Figma table (1,104px wide). */
@@ -94,10 +90,11 @@ export function ScheduleTable({
         </Table.Header>
         <Table.Body>
           {items.map((item, i) => {
-            const name = <PartName part={item.part} t={t} />;
+            const label = itemName(item, lang);
+            const name = <PartName item={item} label={label} />;
             if (item.hidden) {
               return (
-                <Fragment key={item.part}>
+                <Fragment key={item.id}>
                   {i > 0 && (
                     <Table.Row bg="transparent" aria-hidden="true">
                       <Table.Cell
@@ -108,7 +105,7 @@ export function ScheduleTable({
                       />
                     </Table.Row>
                   )}
-                  <Table.Row ref={flip(item.part)} bg="transparent">
+                  <Table.Row ref={flip(item.id)} bg="transparent">
                     <Table.Cell
                       colSpan={5}
                       {...cell}
@@ -128,7 +125,7 @@ export function ScheduleTable({
                       borderBottomWidth={0}
                     >
                       <PrimaryButton
-                        onClick={() => onAction(item.part, "show")}
+                        onClick={() => onAction(item.id, "show")}
                       >
                         {t("Show details")}
                       </PrimaryButton>
@@ -141,12 +138,14 @@ export function ScheduleTable({
             const lastRow = i === items.length - 1 || items[i + 1]?.hidden;
             const border = lastRow ? { borderBottomWidth: 0 } : {};
             return (
-              <Table.Row key={item.part} ref={flip(item.part)} bg="transparent">
+              <Table.Row key={item.id} ref={flip(item.id)} bg="transparent">
                 <Table.Cell {...cell} {...border} pl="18px">
                   {name}
                 </Table.Cell>
                 <Table.Cell {...cell} {...border}>
-                  {item.last && item.next
+                  {item.interval
+                    ? two(formatMileage(item.interval.km, lang), formatMonths(item.interval.months, t))
+                    : item.last && item.next
                     ? two(
                         formatMileage(item.next.km - item.last.km, lang),
                         formatDuration(item.last.date, item.next.date, t),
@@ -171,13 +170,14 @@ export function ScheduleTable({
                 </Table.Cell>
                 <Table.Cell {...cell} {...border}>
                   <Flex align="center" gap="16px">
-                    <PrimaryButton onClick={() => onBook(item.part)}>
+                    <PrimaryButton onClick={() => onBook(item.id)}>
                       {t("Book service")}
                     </PrimaryButton>
                     <ScheduleRowActions
-                      partLabel={t(PARTS[item.part].label)}
+                      partLabel={label}
                       scheduled={scheduled}
-                      onAction={(action) => onAction(item.part, action)}
+                      editable={item.editable}
+                      onAction={(action) => onAction(item.id, action)}
                     />
                   </Flex>
                 </Table.Cell>
@@ -190,20 +190,15 @@ export function ScheduleTable({
   );
 }
 
-function PartName({ part, t }: { part: SchedulePart; t: Translate }) {
+function PartName({ item, label }: { item: ScheduleItem; label: string }) {
+  const picture = servicePicture(item.name.en, item.name.az);
   return (
     <Flex align="center" gap="12px">
-      <Flex w="28px" h="28px" align="center" justify="center" flexShrink={0}>
-        <Image
-          src={PARTS[part].image}
-          alt=""
-          maxW="28px"
-          maxH="28px"
-          mixBlendMode="multiply"
-        />
+      <Flex w="28px" h="28px" align="center" justify="center" flexShrink={0} color="fg.secondary">
+        {picture ? <Image src={picture} alt="" maxW="28px" maxH="28px" mixBlendMode="multiply" /> : <WrenchIcon size={22} />}
       </Flex>
       <Text textStyle="prM.regular" color="fg.primary">
-        {t(PARTS[part].label)}
+        {label}
       </Text>
     </Flex>
   );

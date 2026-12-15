@@ -1,42 +1,37 @@
+import type { ApiLang } from "../../api/http";
 import type { IsoDate } from "../../shared/dates";
-
-/** Service items of a car's schedule, in display order. The oils for the axles appear with the drivetrain. */
-export type SchedulePart =
-  | "brakePads"
-  | "cabinFilter"
-  | "engineOil"
-  | "fuelFilter"
-  | "battery"
-  | "transmissionOil"
-  | "differentialOil"
-  | "transferCaseOil";
-
-export type Drivetrain = "fwd" | "rwd" | "awd";
-
-export type TransmissionType = "at4" | "at6to8" | "cvtDct" | "manual";
 
 /** A service on a day at a mileage. */
 export type ServicePoint = { date: IsoDate; km: number };
 
 /**
- * One row of "Car schedule".
+ * One row of "Car schedule", as the backend's maintenance schedule lists it.
  * - not scheduled: `next` is null
  * - never serviced: `next` is set, `last` is null (the service is due now)
  */
 export type ScheduleItem = {
-  part: SchedulePart;
+  /** The backend's id of the line (percentageId). */
+  id: string;
+  /** The service's name in each language the backend sends. */
+  name: Record<ApiLang, string>;
   last: ServicePoint | null;
   next: ServicePoint | null;
-  /** Hidden rows stay in the table, collapsed, with a "Show details" button. */
+  /** How often the service is due, when the backend says. */
+  interval: { km: number; months: number } | null;
+  /** Share of the interval used up (0–1) as the backend works it out; null to work it out here. */
+  used: number | null;
+  /** The backend allows editing this line. */
+  editable: boolean;
+  /** The last service was entered by a partner (service centre): its date and mileage can't be changed. */
+  lastFromPartner: boolean;
+  /** Hidden rows stay in the table, collapsed, with a "Show details" button. Kept in this browser. */
   hidden: boolean;
-  /** Only for transmission oil: the interval depends on the gearbox. */
-  transmissionType?: TransmissionType;
 };
 
-export type VehicleSchedule = { drivetrain: Drivetrain; items: ScheduleItem[] };
+export type VehicleSchedule = { items: ScheduleItem[] };
 
-/** "Add schedule": the last service, or null for "Never serviced". The backend works out the next one. */
-export type NewSchedule = { last: ServicePoint | null; transmissionType?: TransmissionType };
+/** "Add schedule": the last service, or null for "Never serviced". The next one follows from the interval. */
+export type NewSchedule = { last: ServicePoint | null };
 
 /** "Edit schedule": both services, as the person set them. */
 export type ScheduleChanges = { last: ServicePoint; next: ServicePoint };
@@ -44,11 +39,12 @@ export type ScheduleChanges = { last: ServicePoint; next: ServicePoint };
 /** Everything the Car schedule needs from the backend. Swap the implementation in ../vehicleService.ts. */
 export interface ScheduleService {
   getSchedule(vehicleId: string): Promise<VehicleSchedule>;
-  addSchedule(vehicleId: string, part: SchedulePart, input: NewSchedule): Promise<VehicleSchedule>;
-  editSchedule(vehicleId: string, part: SchedulePart, changes: ScheduleChanges): Promise<VehicleSchedule>;
-  /** Clears the item back to "not scheduled". */
-  deleteSchedule(vehicleId: string, part: SchedulePart): Promise<VehicleSchedule>;
-  setHidden(vehicleId: string, part: SchedulePart, hidden: boolean): Promise<VehicleSchedule>;
-  /** Adds or removes the differential and transfer case oil services. */
-  setDrivetrain(vehicleId: string, drivetrain: Drivetrain): Promise<VehicleSchedule>;
+  /** Works the schedule out again from the car's details and mileage, and saves it. */
+  recalculate(vehicleId: string): Promise<VehicleSchedule>;
+  addSchedule(vehicleId: string, itemId: string, input: NewSchedule): Promise<VehicleSchedule>;
+  editSchedule(vehicleId: string, itemId: string, changes: ScheduleChanges): Promise<VehicleSchedule>;
+  setHidden(vehicleId: string, itemId: string, hidden: boolean): Promise<VehicleSchedule>;
 }
+
+/** The service's name in the panel's language. */
+export const itemName = (item: Pick<ScheduleItem, "name">, lang: string) => item.name[lang as ApiLang] || item.name.en || item.name.az;

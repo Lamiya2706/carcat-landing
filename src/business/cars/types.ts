@@ -104,7 +104,14 @@ export interface VehicleService {
   updateMileage(id: string, mileageKm: number): Promise<Vehicle>;
   /** Removes the car from this company's garage. */
   deleteVehicle(id: string): Promise<void>;
+  /** The car's photo (AI made), or null when it has none yet. */
+  getPhoto(id: string): Promise<Blob | null>;
+  /** Asks for a new AI photo of the car; it is ready a little later. */
+  generatePhoto(id: string): Promise<PhotoRequest>;
 }
+
+/** Answer to "generate a photo": the backend's message, and how long until another one can be asked for. */
+export type PhotoRequest = { message: string; remainingSeconds?: number };
 
 /** An entry of a catalogue list: id to send, name to show (in the current language). */
 export type CatalogItem = { id: number; name: string };

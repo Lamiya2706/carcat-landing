@@ -1,6 +1,8 @@
 import { Box, Drawer, Flex, Portal } from "@chakra-ui/react";
 import { useState, type ReactNode } from "react";
 import { useAccount } from "../session/useAccount";
+import { useProfilePhoto } from "../settings/queries";
+import { useObjectUrl } from "../shared/useObjectUrl";
 import type { BusinessView } from "../paths";
 import { Sidebar } from "./Sidebar";
 import { WorkspaceHeader } from "./WorkspaceHeader";
@@ -12,6 +14,8 @@ type Props = { current: BusinessView; trail: string[]; children: ReactNode };
 /** Signed-in layout: sidebar (a drawer on small screens), workspace header and the page body. */
 export function AppShell({ current, trail, children }: Props) {
   const account = useAccount();
+  // the company's photo from the backend; without one the header shows initials
+  const photoUrl = useObjectUrl(useProfilePhoto().data);
   const [menuOpen, setMenuOpen] = useState(false);
   const sidebar = <Sidebar current={current} unreadChats={account?.unreadChats} />;
 
@@ -39,7 +43,7 @@ export function AppShell({ current, trail, children }: Props) {
         </Portal>
       </Drawer.Root>
       <Flex direction="column" flex="1" minW={0}>
-        <WorkspaceHeader trail={trail} account={account} onOpenMenu={() => setMenuOpen(true)} />
+        <WorkspaceHeader trail={trail} account={account && { ...account, avatarUrl: photoUrl }} onOpenMenu={() => setMenuOpen(true)} />
         <Box as="main" flex="1" display="flex" flexDirection="column" px={{ base: "16px", md: "40px" }} pt="28px" pb="40px">
           {children}
         </Box>

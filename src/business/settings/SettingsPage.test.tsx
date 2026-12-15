@@ -31,6 +31,20 @@ describe("SettingsPage", () => {
     expect(screen.queryByText("The TIN has 10 digits.")).not.toBeInTheDocument();
   });
 
+  it("uploads a profile photo on save and removes it", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<SettingsPage />);
+    const photo = new File(["img"], "logo.png", { type: "image/png" });
+    await user.upload(await screen.findByTestId("photo-input"), photo);
+    expect(screen.getByRole("button", { name: "Undo photo change" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    const remove = await screen.findByRole("button", { name: "Remove photo" });
+    expect(screen.getByRole("img", { name: "Company photo" })).toBeInTheDocument();
+    await user.click(remove);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Remove photo" })).not.toBeInTheDocument());
+    expect(screen.queryByRole("img", { name: "Company photo" })).not.toBeInTheDocument();
+  });
+
   it("switches sections and keeps the section in the address", async () => {
     const user = userEvent.setup();
     renderBusiness(<SettingsPage />);

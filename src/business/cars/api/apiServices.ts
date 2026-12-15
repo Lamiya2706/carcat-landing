@@ -1,52 +1,17 @@
-import { businessCarHttp } from "../../api/client";
-import { ApiError, type ApiLang } from "../../api/http";
-import { businessPath } from "../../paths";
-import { getAccessToken } from "../../session/refresh";
-import { clearSession, readSession } from "../../session/session";
-import { tokenBusinessUserId } from "../../session/tokenExpiry";
+import { authorized, emptyOn404 } from "../../api/authorized";
+import { businessCarFiles, businessCarHttp } from "../../api/client";
+import { ApiError } from "../../api/http";
 import type { CatalogService, VehicleQuery, VehicleService } from "../types";
-import { createCarApi, type CarApi, type CarApiAuth } from "./carApi";
+import { createCarApi, type CarApi } from "./carApi";
+import { createMaintenanceApi, type MaintenanceApi } from "./maintenanceApi";
 import { carToVehicle, saveFailure, vehicleToApi, vinDetailsFromApi } from "./mapping";
-
-/** The panel's language, as useLocale sets it on <html lang>. */
-const currentLang = (): ApiLang => (typeof document !== "undefined" && document.documentElement.lang === "en" ? "en" : "az");
-
-/** The session is gone or the API refused the token: log in again. */
-function signedOut(): never {
-  clearSession();
-  location.replace(businessPath("login"));
-  throw new Error("Signed out");
-}
-
-/** Token, phone and language for a car API call; refreshes the token first when it is about to run out. */
-async function currentAuth(): Promise<CarApiAuth> {
-  const token = await getAccessToken();
-  const session = readSession();
-  const phone = session?.phone;
-  if (!token || !phone) signedOut();
-  return { token, phone, userId: session?.userId ?? tokenBusinessUserId(token), lang: currentLang() };
-}
-
-/** Runs a call with the caller's auth and sends them to log in when the token is refused. */
-async function authorized<T>(call: (auth: CarApiAuth) => Promise<T>): Promise<T> {
-  try {
-    return await call(await currentAuth());
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 401) signedOut();
-    throw error;
-  }
-}
-
-const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404;
-/** Lists answer 404 when they are empty. */
-const emptyOn404 = <T>(error: unknown, empty: T): T => {
-  if (isNotFound(error)) return empty;
-  throw error;
-};
 
 const compact = (s: string) => s.toLowerCase().replace(/[\s-]/g, "");
 
-export function createApiVehicleService(api: CarApi = createCarApi(businessCarHttp)): VehicleService {
+export function createApiVehicleService(
+  api: CarApi = createCarApi(businessCarHttp),
+  photos: MaintenanceApi = createMaintenanceApi(businessCarHttp, businessCarFiles),
+): VehicleService {
   const listAll = () =>
     authorized(async (auth) => (await api.list(auth).catch((e) => emptyOn404(e, []))).map(carToVehicle));
   const find = async (id: string) => (await listAll()).find((v) => v.id === id) ?? null;
@@ -99,6 +64,14 @@ export function createApiVehicleService(api: CarApi = createCarApi(businessCarHt
 
     async deleteVehicle(id) {
       await authorized((auth) => api.remove(Number(id), auth));
+    },
+
+    // a car without a photo answers 404
+    getPhoto: (id) => authorized((auth) => photos.carPhoto(Number(id), auth).catch((e) => emptyOn404<Blob | null>(e, null))),
+
+    async generatePhoto(id) {
+      const queued = await authorized((auth) => photos.generateCarPhoto(Number(id), auth));
+      return { message: queued.message ?? "Your photo is being prepared", remainingSeconds: queued.remainingSeconds ?? undefined };
     },
   };
 }

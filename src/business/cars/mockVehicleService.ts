@@ -158,5 +158,16 @@ export function createMockVehicleService({ empty = false } = {}): VehicleService
       garage = garage.filter((v) => v.id !== id);
       persist();
     },
+
+    // demo cars show their bundled pictures (imageUrl); the stand-in has no AI photos
+    async getPhoto() {
+      await delay(100);
+      return null;
+    },
+
+    async generatePhoto() {
+      await delay(300);
+      return { message: "Your photo is being prepared", remainingSeconds: 300 };
+    },
   };
 }

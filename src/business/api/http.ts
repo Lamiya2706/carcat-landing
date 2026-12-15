@@ -53,33 +53,58 @@ export type RequestOptions<T> = {
 
 export type HttpClient = <T>(path: string, options: RequestOptions<T>) => Promise<T>;
 
-/** A small JSON client for one API base URL. `fetchImpl` is swappable for tests. */
-export function createHttpClient(baseUrl: string, fetchImpl: typeof fetch = (...args) => fetch(...args)): HttpClient {
-  return async (path, { method = "GET", query, body, lang, token, headers: extra, schema }) => {
+/** Options of a request whose answer is a file (an image), not JSON. */
+export type BlobRequestOptions = Omit<RequestOptions<unknown>, "schema">;
+
+/** Fetches a file (e.g. a photo) and answers with its bytes. Errors are the API's JSON error bodies. */
+export type BlobClient = (path: string, options?: BlobRequestOptions) => Promise<Blob>;
+
+type Send = (path: string, options: BlobRequestOptions, accept: string) => Promise<Response>;
+
+/** Builds and sends one request; throws ApiError for error answers and NetworkError when there is no answer. */
+function createSender(baseUrl: string, fetchImpl: typeof fetch): Send {
+  return async (path, { method = "GET", query, body, lang, token, headers: extra }, accept) => {
     const url = new URL(baseUrl + path);
     for (const [key, value] of Object.entries(query ?? {})) if (value !== undefined) url.searchParams.set(key, value);
 
-    const headers: Record<string, string> = { Accept: "application/json", ...extra };
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    const headers: Record<string, string> = { Accept: accept, ...extra };
+    // a FormData body sets its own multipart Content-Type (with the boundary)
+    const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+    if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
     if (lang) headers["Accept-Language"] = lang;
     if (token) headers.Authorization = `Bearer ${token}`;
 
     let response: Response;
     try {
-      response = await fetchImpl(url.toString(), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      response = await fetchImpl(url.toString(), { method, headers, body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body) });
     } catch (cause) {
       throw new NetworkError(cause);
     }
-
-    const data: unknown = await response.json().catch(() => undefined);
     if (!response.ok) {
+      const data: unknown = await response.json().catch(() => undefined);
       const parsed = errorBodySchema.safeParse(data);
       if (!parsed.success) throw new ApiError("UNEXPECTED_RESPONSE", response.status, `HTTP ${response.status}`);
       const { error, message, remainingSeconds, retryAfter } = parsed.data;
       throw new ApiError(error, response.status, message ?? error, remainingSeconds ?? retryAfter ?? undefined);
     }
+    return response;
+  };
+}
+
+/** A small JSON client for one API base URL. `fetchImpl` is swappable for tests. */
+export function createHttpClient(baseUrl: string, fetchImpl: typeof fetch = (...args) => fetch(...args)): HttpClient {
+  const send = createSender(baseUrl, fetchImpl);
+  return async (path, { schema, ...options }) => {
+    const response = await send(path, options, "application/json");
+    const data: unknown = await response.json().catch(() => undefined);
     const parsed = schema.safeParse(data);
     if (!parsed.success) throw new ApiError("UNEXPECTED_RESPONSE", response.status, "The server answered in an unexpected format.");
     return parsed.data;
   };
+}
+
+/** Like createHttpClient, for answers that are files. */
+export function createBlobClient(baseUrl: string, fetchImpl: typeof fetch = (...args) => fetch(...args)): BlobClient {
+  const send = createSender(baseUrl, fetchImpl);
+  return async (path, options = {}) => (await send(path, options, "image/*, application/json")).blob();
 }

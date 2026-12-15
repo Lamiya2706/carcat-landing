@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { ApiLang, HttpClient } from "../../api/http";
+import type { ApiAuth } from "../../api/authorized";
+import type { HttpClient } from "../../api/http";
 
 /**
  * Business car API endpoints (VIN only). Every call carries the business access token and the business user id
@@ -70,7 +71,7 @@ export type ApiCarInput = {
 };
 
 /** Who is calling: the access token and the phone stored for the business account. */
-export type CarApiAuth = { token: string; phone: string; userId?: number; lang: ApiLang };
+export type CarApiAuth = ApiAuth;
 
 export function createCarApi(http: HttpClient) {
   const userHeaders = ({ userId }: CarApiAuth): Record<string, string> =>

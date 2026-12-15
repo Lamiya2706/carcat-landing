@@ -21,6 +21,12 @@ vi.mock("../cars/vehicleService", async () => {
   };
 });
 
+// the profile photo lives on the backend in the app; tests keep it in memory
+vi.mock("../settings/profilePhotoService", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../settings/profilePhotoService")>();
+  return { ...actual, profilePhotoService: actual.createMockProfilePhotoService() };
+});
+
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();

@@ -1,61 +1,46 @@
 import { addDays, addMonths, todayIso } from "../../shared/dates";
 import { delay } from "../../shared/delay";
 import { readStored, writeStored } from "../../shared/sessionStore";
-import type { Drivetrain, ScheduleItem, SchedulePart, ScheduleService, TransmissionType, VehicleSchedule } from "./types";
+import type { ScheduleItem, ScheduleService, VehicleSchedule } from "./types";
 
-/**
- * Service intervals the mock uses for "Add schedule". The real ones come from the backend
- * (they depend on the make, model and engine); these are only plausible defaults.
- */
-const INTERVALS: Record<SchedulePart, { km: number; months: number }> = {
-  brakePads: { km: 17_000, months: 13 },
-  cabinFilter: { km: 15_000, months: 12 },
-  engineOil: { km: 10_000, months: 6 },
-  fuelFilter: { km: 30_000, months: 24 },
-  battery: { km: 60_000, months: 48 },
-  transmissionOil: { km: 60_000, months: 48 },
-  differentialOil: { km: 50_000, months: 36 },
-  transferCaseOil: { km: 50_000, months: 36 },
-};
+/** The services of the stand-in schedule, with plausible intervals. The real ones come from the backend. */
+const SERVICES = [
+  { id: "brakePads", en: "Brake pads", az: "Əyləc bəndləri", km: 17_000, months: 13 },
+  { id: "cabinFilter", en: "Cabin filter", az: "Salon filtri", km: 15_000, months: 12 },
+  { id: "engineOil", en: "Engine oil", az: "Mühərrik yağı", km: 10_000, months: 6 },
+  { id: "fuelFilter", en: "Fuel filter", az: "Yanacaq filtri", km: 30_000, months: 24 },
+  { id: "battery", en: "Battery", az: "Akkumulyator", km: 60_000, months: 48 },
+  { id: "transmissionOil", en: "Transmission oil", az: "Transmissiya yağı", km: 60_000, months: 48 },
+] as const;
 
-const TRANSMISSION_INTERVALS: Record<TransmissionType, { km: number; months: number }> = {
-  at4: { km: 40_000, months: 24 },
-  at6to8: { km: 60_000, months: 48 },
-  cvtDct: { km: 45_000, months: 36 },
-  manual: { km: 80_000, months: 48 },
-};
+type Service = (typeof SERVICES)[number];
 
-const BASE_PARTS: SchedulePart[] = ["brakePads", "cabinFilter", "engineOil", "fuelFilter", "battery", "transmissionOil"];
-const AXLE_PARTS: Record<Drivetrain, SchedulePart[]> = {
-  fwd: [],
-  rwd: ["differentialOil"],
-  awd: ["differentialOil", "transferCaseOil"],
-};
-
-const unscheduled = (part: SchedulePart): ScheduleItem => ({ part, last: null, next: null, hidden: false });
+const unscheduled = (s: Service): ScheduleItem => ({
+  id: s.id,
+  name: { en: s.en, az: s.az, ru: s.en },
+  last: null,
+  next: null,
+  interval: { km: s.km, months: s.months },
+  used: null,
+  editable: true,
+  lastFromPartner: false,
+  hidden: false,
+});
 
 /** A schedule like the Figma one (three services in different states, battery hidden), relative to today. */
 function demoSchedule(mileageKm: number): VehicleSchedule {
   const today = todayIso();
-  const done = (part: SchedulePart, kmAgo: number, daysAgo: number, hidden = false): ScheduleItem => {
+  const done = (s: Service, kmAgo: number, daysAgo: number, hidden = false): ScheduleItem => {
     const last = { km: Math.max(0, mileageKm - kmAgo), date: addDays(today, -daysAgo) };
-    const { km, months } = INTERVALS[part];
-    return { part, last, next: { km: last.km + km, date: addMonths(last.date, months) }, hidden };
+    return { ...unscheduled(s), last, next: { km: last.km + s.km, date: addMonths(last.date, s.months) }, hidden };
   };
+  const [brakes, cabin, oil, fuel, battery, gearbox] = SERVICES;
   return {
-    drivetrain: "fwd",
-    items: [
-      done("brakePads", 4_250, 70),
-      done("cabinFilter", 5_600, 208),
-      done("engineOil", 9_600, 120),
-      unscheduled("fuelFilter"),
-      done("battery", 20_000, 400, true),
-      unscheduled("transmissionOil"),
-    ],
+    items: [done(brakes, 4_250, 70), done(cabin, 5_600, 208), done(oil, 9_600, 120), unscheduled(fuel), done(battery, 20_000, 400, true), unscheduled(gearbox)],
   };
 }
 
-const emptySchedule = (): VehicleSchedule => ({ drivetrain: "fwd", items: BASE_PARTS.map(unscheduled) });
+const emptySchedule = (): VehicleSchedule => ({ items: SERVICES.map(unscheduled) });
 
 type Deps = {
   /** Current mileage of a car, for "Never serviced" (due now, at today's mileage). */
@@ -66,7 +51,7 @@ type Deps = {
 
 const STORE_KEY = "ccb-schedules";
 
-/** TEST stand-in for the schedule API; keeps schedules in sessionStorage. */
+/** TEST stand-in for the maintenance API; keeps schedules in sessionStorage. */
 export function createMockScheduleService({ mileageOf, hasDemoSchedule }: Deps): ScheduleService {
   const store: Record<string, VehicleSchedule> = readStored(STORE_KEY) ?? {};
 
@@ -83,9 +68,9 @@ export function createMockScheduleService({ mileageOf, hasDemoSchedule }: Deps):
     return schedule;
   }
 
-  async function updateItem(vehicleId: string, part: SchedulePart, change: (item: ScheduleItem) => ScheduleItem) {
+  async function updateItem(vehicleId: string, itemId: string, change: (item: ScheduleItem) => ScheduleItem) {
     const schedule = await load(vehicleId);
-    return save(vehicleId, { ...schedule, items: schedule.items.map((item) => (item.part === part ? change(item) : item)) });
+    return save(vehicleId, { items: schedule.items.map((item) => (item.id === itemId ? change(item) : item)) });
   }
 
   return {
@@ -94,36 +79,29 @@ export function createMockScheduleService({ mileageOf, hasDemoSchedule }: Deps):
       return load(vehicleId);
     },
 
-    async addSchedule(vehicleId, part, { last, transmissionType }) {
+    async recalculate(vehicleId) {
       await delay(400);
-      const interval = part === "transmissionOil" && transmissionType ? TRANSMISSION_INTERVALS[transmissionType] : INTERVALS[part];
-      const next = last
-        ? { km: last.km + interval.km, date: addMonths(last.date, interval.months) }
-        : { km: await mileageOf(vehicleId), date: todayIso() };
-      return updateItem(vehicleId, part, (item) => ({ ...item, last, next, transmissionType }));
+      return load(vehicleId);
     },
 
-    async editSchedule(vehicleId, part, { last, next }) {
+    async addSchedule(vehicleId, itemId, { last }) {
       await delay(400);
-      return updateItem(vehicleId, part, (item) => ({ ...item, last, next }));
+      const mileage = await mileageOf(vehicleId);
+      return updateItem(vehicleId, itemId, (item) => {
+        const interval = item.interval ?? { km: 10_000, months: 12 };
+        const next = last ? { km: last.km + interval.km, date: addMonths(last.date, interval.months) } : { km: mileage, date: todayIso() };
+        return { ...item, last, next };
+      });
     },
 
-    async deleteSchedule(vehicleId, part) {
-      await delay(300);
-      return updateItem(vehicleId, part, (item) => ({ ...unscheduled(part), hidden: item.hidden }));
+    async editSchedule(vehicleId, itemId, { last, next }) {
+      await delay(400);
+      return updateItem(vehicleId, itemId, (item) => ({ ...item, last: item.lastFromPartner ? item.last : last, next }));
     },
 
-    async setHidden(vehicleId, part, hidden) {
+    async setHidden(vehicleId, itemId, hidden) {
       await delay(200);
-      return updateItem(vehicleId, part, (item) => ({ ...item, hidden }));
-    },
-
-    async setDrivetrain(vehicleId, drivetrain) {
-      await delay(400);
-      const schedule = await load(vehicleId);
-      const wanted = [...BASE_PARTS, ...AXLE_PARTS[drivetrain]];
-      const items = wanted.map((part) => schedule.items.find((i) => i.part === part) ?? unscheduled(part));
-      return save(vehicleId, { drivetrain, items });
+      return updateItem(vehicleId, itemId, (item) => ({ ...item, hidden }));
     },
   };
 }

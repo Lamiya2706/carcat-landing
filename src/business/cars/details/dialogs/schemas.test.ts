@@ -7,21 +7,17 @@ const messages = (r: { success: boolean; error?: { issues: { path: PropertyKey[]
 
 describe("pop-up schemas", () => {
   it("Add schedule needs the last service unless never serviced", () => {
-    const schema = addScheduleSchema(125_600, false);
-    expect(messages(schema.safeParse({ transmission: "", lastDate: "", lastKm: "", never: false }))).toEqual({
+    const schema = addScheduleSchema(125_600);
+    expect(messages(schema.safeParse({ lastDate: "", lastKm: "", never: false }))).toEqual({
       lastDate: "This field is required.",
       lastKm: "This field is required.",
     });
-    expect(schema.parse({ transmission: "", lastDate: "", lastKm: "", never: true })).toEqual({ last: null, transmissionType: undefined });
-    expect(schema.parse({ transmission: "", lastDate: "2026-01-02", lastKm: "100000", never: false })).toEqual({
-      last: { date: "2026-01-02", km: 100_000 },
-      transmissionType: undefined,
-    });
+    expect(schema.parse({ lastDate: "", lastKm: "", never: true })).toEqual({ last: null });
+    expect(schema.parse({ lastDate: "2026-01-02", lastKm: "100000", never: false })).toEqual({ last: { date: "2026-01-02", km: 100_000 } });
   });
 
-  it("Add schedule rejects a future date, a mileage above the car's, and a missing gearbox", () => {
-    const errors = messages(addScheduleSchema(125_600, true).safeParse({ transmission: "", lastDate: addDays(todayIso(), 1), lastKm: "200000", never: false }));
-    expect(errors.transmission).toBe("This field is required.");
+  it("Add schedule rejects a future date and a mileage above the car's", () => {
+    const errors = messages(addScheduleSchema(125_600).safeParse({ lastDate: addDays(todayIso(), 1), lastKm: "200000", never: false }));
     expect(errors.lastDate).toMatch(/future/);
     expect(errors.lastKm).toMatch(/current mileage/);
   });

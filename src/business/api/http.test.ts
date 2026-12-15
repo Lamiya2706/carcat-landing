@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { ApiError, createHttpClient, NetworkError } from "./http";
+import { ApiError, createBlobClient, createHttpClient, NetworkError } from "./http";
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const schema = z.object({ ok: z.boolean() });
@@ -35,5 +35,26 @@ describe("createHttpClient", () => {
       throw new TypeError("Failed to fetch");
     });
     await expect(offline("/x", { schema })).rejects.toBeInstanceOf(NetworkError);
+  });
+});
+
+describe("createBlobClient", () => {
+  it("answers with the file and sends a form without a JSON content type", async () => {
+    const fetchImpl = vi.fn(async () => new Response("img", { status: 200, headers: { "Content-Type": "image/webp" } }));
+    const files = createBlobClient("https://api.test", fetchImpl);
+    const blob = await files("/photo", { token: "tok", headers: { phoneNumber: "+994501112233" } });
+    expect(await blob.text()).toBe("img");
+    const http = createHttpClient("https://api.test", fetchImpl.mockImplementation(async () => json(200, { ok: true })));
+    const form = new FormData();
+    form.append("file", new Blob(["x"]));
+    await http("/upload", { method: "POST", body: form, schema });
+    const [, init] = fetchImpl.mock.calls[1] as unknown as [string, RequestInit];
+    expect(init.body).toBe(form);
+    expect(init.headers).not.toHaveProperty("Content-Type");
+  });
+
+  it("reads the error body of a missing file", async () => {
+    const files = createBlobClient("https://api.test", async () => json(404, { error: "Resource not found error", message: "Car photo not found", status: 404 }));
+    await expect(files("/photo")).rejects.toMatchObject({ status: 404, message: "Car photo not found" });
   });
 });
