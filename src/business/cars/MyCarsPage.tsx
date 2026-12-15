@@ -70,7 +70,7 @@ export function MyCarsPage() {
           />
           <Box bg="surface.primary" borderRadius="card" p="16px">
             {cars.vehicles.length > 0 ? (
-              <VehicleTable vehicles={cars.vehicles} busy={cars.pending} detailsHref={(v) => vehicleDetailsPath(v.id)} onMove={cars.moveVehicle} />
+              <VehicleTable vehicles={cars.vehicles} busy={cars.pending} detailsHref={(v) => vehicleDetailsPath(v.id)} onMove={cars.sort ? undefined : cars.moveVehicle} sort={cars.sort} onSort={cars.cycleSort} />
             ) : (
               <Text textStyle="prM.regular" color="fg.secondary" textAlign="center" py="48px">
                 {cars.pending ? t("Searching…") : t("No cars match your search.")}

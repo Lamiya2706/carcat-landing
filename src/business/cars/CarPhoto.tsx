@@ -37,7 +37,7 @@ export function CarPhoto({ vehicle, iconSize, loaderSize = iconSize * 1.4, ...im
 
   if (shown) {
     return (
-      <Image src={shown} objectFit="contain" {...image} onLoad={loaded} onError={() => setBroken(shown)} css={{ animation: "ccbPhotoIn .3s ease-out", "@keyframes ccbPhotoIn": { from: { opacity: 0 }, to: { opacity: 1 } } }} />
+      <Image src={shown} objectFit="contain" {...image} onLoad={loaded} onError={() => setBroken(shown)} animation="fade-in .3s ease-out" />
     );
   }
   // while the photo is being made, or one came back that doesn't open: keep the animation and keep looking

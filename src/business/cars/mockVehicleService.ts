@@ -6,7 +6,7 @@ import { delay } from "../shared/delay";
 import { readStored, writeStored } from "../shared/sessionStore";
 import { MOCK_COLORS, MOCK_ENGINE_TYPES } from "./mockCatalogService";
 import { moveCar, sortBySavedOrder } from "./order/carOrder";
-import type { NewVehicle, SaveVehicleResult, ServiceBadge, Vehicle, VehicleQuery, VehicleService } from "./types";
+import { sortByMileage, type NewVehicle, type SaveVehicleResult, type ServiceBadge, type Vehicle, type VehicleQuery, type VehicleService } from "./types";
 
 const FLEET_SIZE = 24;
 
@@ -93,9 +93,9 @@ export function createMockVehicleService({ empty = false } = {}): VehicleService
   }
 
   return {
-    async listVehicles({ search, page, pageSize }: VehicleQuery) {
+    async listVehicles({ search, page, pageSize, sort }: VehicleQuery) {
       await delay(250);
-      const found = sortBySavedOrder(garage).filter((v) => matches(v, search));
+      const found = sortByMileage(sortBySavedOrder(garage), sort).filter((v) => matches(v, search));
       const start = (page - 1) * pageSize;
       return { items: found.slice(start, start + pageSize), total: found.length };
     },

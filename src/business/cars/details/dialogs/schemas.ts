@@ -42,13 +42,12 @@ export const editScheduleSchema = (mileageKm: number, lastLocked = false) =>
       next: { date: v.nextDate || null, km: Number(v.nextKm) },
     }));
 
-/** The odometer only goes up. */
-export const mileageSchema = (currentKm: number) =>
+/** Any mileage up to the maximum; it may also go down, to correct a wrong entry (Lamiya, 2026-12-15). */
+export const mileageSchema = () =>
   z
     .object({ km: z.string() })
     .superRefine((v, ctx) => {
       if (!v.km) issue(ctx, "km", REQUIRED);
-      else if (Number(v.km) < currentKm) issue(ctx, "km", "The mileage can't go down.");
       else if (Number(v.km) > MAX_MILEAGE) issue(ctx, "km", "That mileage looks too high.");
     })
     .transform((v) => Number(v.km));

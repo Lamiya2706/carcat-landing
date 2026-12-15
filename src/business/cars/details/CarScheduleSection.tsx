@@ -1,6 +1,8 @@
 import { Box, Flex, Heading, Spinner, Stack, Text } from "@chakra-ui/react";
 import { useState } from "react";
 import { apiErrorMessage } from "../../api/errorMessage";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { RefreshIcon } from "../../components/icons";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { SecondaryButton } from "../../components/SecondaryButton";
 import { toaster } from "../../components/toaster";
@@ -14,7 +16,7 @@ import type { RowAction } from "./ScheduleRowActions";
 import { ScheduleTable } from "./ScheduleTable";
 
 /** Which schedule pop-up is open. */
-type OpenDialog = { kind: "mileage" } | { kind: "addSchedule"; itemId: string } | { kind: "editSchedule"; itemId: string };
+type OpenDialog = { kind: "mileage" } | { kind: "recalculate" } | { kind: "addSchedule"; itemId: string } | { kind: "editSchedule"; itemId: string };
 
 type Props = {
   vehicle: Vehicle;
@@ -68,7 +70,7 @@ export function CarScheduleSection({ vehicle, title, titleId = "schedule-title" 
         </Stack>
         <Flex gap="8px">
           <SecondaryButton onClick={() => setDialog({ kind: "mileage" })}>{t("Update mileage")}</SecondaryButton>
-          <PrimaryButton px="20px" disabled={!data || actions.recalculate.isPending} aria-busy={actions.recalculate.isPending || undefined} onClick={recalculate}>
+          <PrimaryButton px="20px" disabled={!data || actions.recalculate.isPending} aria-busy={actions.recalculate.isPending || undefined} onClick={() => setDialog({ kind: "recalculate" })}>
             {actions.recalculate.isPending ? t("Please wait…") : t("Recalculate")}
           </PrimaryButton>
         </Flex>
@@ -103,6 +105,21 @@ export function CarScheduleSection({ vehicle, title, titleId = "schedule-title" 
         )}
       </Box>
 
+      <ConfirmDialog
+        open={dialog?.kind === "recalculate"}
+        icon={<RefreshIcon size={24} />}
+        title={t("Recalculate the schedule?")}
+        description={t("Next services are worked out again from the current mileage. Dates and distances you set may change.")}
+        secondary={{ label: t("Cancel"), onClick: close }}
+        primary={{
+          label: t("Recalculate"),
+          onClick: () => {
+            close();
+            recalculate();
+          },
+        }}
+        onDismiss={close}
+      />
       {dialog?.kind === "mileage" && <EditMileageDialog currentKm={vehicle.mileageKm} onClose={close} onSave={updateMileage.mutateAsync} />}
       {addItem && (
         <AddScheduleDialog item={addItem} mileageKm={vehicle.mileageKm} onClose={close} onSave={(input) => actions.add.mutateAsync({ itemId: addItem.id, input })} />

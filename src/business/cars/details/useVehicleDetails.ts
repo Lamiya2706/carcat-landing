@@ -1,4 +1,4 @@
-import { useDeleteVehicle, useUpdateVehicle, useVehicle } from "../queries";
+import { useDeleteVehicle, useUpdateMileage, useUpdateVehicle, useVehicle } from "../queries";
 
 type Status = "loading" | "ready" | "notFound" | "error";
 
@@ -17,6 +17,7 @@ export function useVehicleDetails(id: string | null) {
     vehicle: vehicle.data ?? null,
     reload: () => vehicle.refetch(),
     updateVehicle: useUpdateVehicle(key),
+    updateMileage: useUpdateMileage(key),
     deleteVehicle: useDeleteVehicle(key),
   };
 }

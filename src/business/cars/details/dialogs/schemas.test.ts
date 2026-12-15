@@ -28,9 +28,9 @@ describe("pop-up schemas", () => {
     expect(errors.nextKm).toMatch(/after the last/);
   });
 
-  it("Edit mileage only goes up", () => {
-    const schema = mileageSchema(125_600);
-    expect(messages(schema.safeParse({ km: "100" })).km).toBe("The mileage can't go down.");
+  it("Edit mileage may go up or down", () => {
+    const schema = mileageSchema();
+    expect(schema.parse({ km: "100" })).toBe(100);
     expect(messages(schema.safeParse({ km: "" })).km).toBe("This field is required.");
     expect(schema.parse({ km: "131250" })).toBe(131_250);
   });

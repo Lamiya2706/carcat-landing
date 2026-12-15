@@ -3,14 +3,14 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronRightIcon, DragIcon } from "../components/icons";
+import { ChevronDownIcon, ChevronRightIcon, DragIcon } from "../components/icons";
 import { useLocaleContext } from "../i18n/LocaleContext";
 import { CarPhoto } from "./CarPhoto";
 import { CopyVin } from "./CopyVin";
 import { formatEngine, formatMileage, formatYearBody } from "./format";
 import { MaintenanceStatus } from "./MaintenanceStatus";
 import { PlateChip } from "./PlateChip";
-import type { Vehicle } from "./types";
+import type { MileageSort, Vehicle } from "./types";
 
 type Props = {
   vehicles: Vehicle[];
@@ -18,6 +18,9 @@ type Props = {
   busy?: boolean;
   /** Drag-to-reorder by the handle (mouse, touch or keyboard: space, arrows, space). Left out, rows can't be dragged. */
   onMove?: (id: string, toId: string) => void;
+  /** Mileage sort shown in its header; a click on the header calls `onSort`. */
+  sort?: MileageSort;
+  onSort?: () => void;
 };
 
 /** Column widths from the Figma table row (1,104px wide, 16px gaps). */
@@ -34,7 +37,7 @@ const COLUMNS = [
 const cellPadding = { px: "8px", _first: { pl: "8px" }, _last: { pr: "16px" } };
 
 /** The fleet table of the My Cars page (Figma: Fleet table / Business / Table row). */
-export function VehicleTable({ vehicles, detailsHref, busy, onMove }: Props) {
+export function VehicleTable({ vehicles, detailsHref, busy, onMove, sort, onSort }: Props) {
   const { t } = useLocaleContext();
   // a short move first, so a click on the handle isn't a drag
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
@@ -49,6 +52,7 @@ export function VehicleTable({ vehicles, detailsHref, busy, onMove }: Props) {
             {COLUMNS.map((col) => (
               <Table.ColumnHeader
                 key={col.key}
+                aria-sort={col.key === "mileage" && sort ? (sort === "mileageAsc" ? "ascending" : "descending") : undefined}
                 w={col.w}
                 h="44px"
                 py={0}
@@ -61,7 +65,13 @@ export function VehicleTable({ vehicles, detailsHref, busy, onMove }: Props) {
                 _last={{ borderEndRadius: "8px", pr: "16px" }}
                 px="8px"
               >
-                {col.label ? t(col.label) : <VisuallyHidden>{t("Order")}</VisuallyHidden>}
+                {col.key === "mileage" && onSort ? (
+                  <SortHeader label={t(col.label)} sort={sort} onSort={onSort} />
+                ) : col.label ? (
+                  t(col.label)
+                ) : (
+                  <VisuallyHidden>{t("Order")}</VisuallyHidden>
+                )}
               </Table.ColumnHeader>
             ))}
           </Table.Row>
@@ -173,5 +183,30 @@ function VehicleRow({ vehicle: v, href, sortable }: { vehicle: Vehicle; href: st
       </Button>
     </Table.Cell>
   </Table.Row>
+  );
+}
+
+/** "Mileage ⌄": highest first, then lowest first, then the own order again. */
+function SortHeader({ label, sort, onSort }: { label: string; sort?: MileageSort; onSort: () => void }) {
+  const { t } = useLocaleContext();
+  const state = sort === "mileageDesc" ? t("highest first") : sort === "mileageAsc" ? t("lowest first") : t("not sorted");
+  return (
+    <chakra.button
+      type="button"
+      onClick={onSort}
+      aria-label={`${label}: ${state}`}
+      display="inline-flex"
+      alignItems="center"
+      gap="4px"
+      color={sort ? "fg.primary" : "inherit"}
+      cursor="pointer"
+      _hover={{ color: "fg.primary" }}
+      _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", borderRadius: "4px" }}
+    >
+      {label}
+      <Box as="span" display="flex" opacity={sort ? 1 : 0.5} transition="transform .2s" transform={sort === "mileageAsc" ? "rotate(180deg)" : undefined}>
+        <ChevronDownIcon size={16} />
+      </Box>
+    </chakra.button>
   );
 }

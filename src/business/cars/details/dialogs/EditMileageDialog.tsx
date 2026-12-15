@@ -16,7 +16,7 @@ type Props = { currentKm: number; onClose: () => void; onSave: (km: number) => P
 /** "Edit mileage": a speedometer that follows the number typed, and Save mileage. */
 export function EditMileageDialog({ currentKm, onClose, onSave }: Props) {
   const { t, lang } = useLocaleContext();
-  const schema = useMemo(() => mileageSchema(currentKm), [currentKm]);
+  const schema = useMemo(() => mileageSchema(), []);
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { km: "" }, reValidateMode: "onChange" });
   const { field, fieldState } = useController({ control: form.control, name: "km" });
   const shown = field.value ? Number(field.value) : currentKm;
@@ -66,7 +66,7 @@ export function EditMileageDialog({ currentKm, onClose, onSave }: Props) {
           value={field.value}
           onBlur={field.onBlur}
           onChange={(v) => field.onChange(digitsOnly(v, 7))}
-          error={error && (error === "The mileage can't go down." ? `${t(error)} ${t("It is now")} ${formatMileage(currentKm, lang)}.` : t(error))}
+          error={error && t(error)}
         />
       </Stack>
     </FormDialog>

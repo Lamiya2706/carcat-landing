@@ -10,6 +10,11 @@ const config = defineConfig({
     "html, body": { bg: "bg.page", color: "fg.primary", fontFamily: "body" },
   },
   theme: {
+    keyframes: {
+      // TextField: only :-webkit-autofill starts the first one, which tells React the browser filled the field
+      ccbAutofillOn: { from: { opacity: 1 }, to: { opacity: 1 } },
+      ccbAutofillOff: { from: { opacity: 1 }, to: { opacity: 1 } },
+    },
     tokens: {
       fonts: {
         heading: { value: '"DM Sans Variable", "DM Sans", Inter, system-ui, sans-serif' },

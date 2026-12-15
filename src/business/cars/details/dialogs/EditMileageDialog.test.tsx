@@ -5,7 +5,7 @@ import { renderBusiness } from "../../../test/render";
 import { EditMileageDialog } from "./EditMileageDialog";
 
 describe("EditMileageDialog", () => {
-  it("refuses a lower mileage and saves a higher one", async () => {
+  it("saves a lower mileage too (to correct a wrong entry)", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn().mockResolvedValue(undefined);
     const onClose = vi.fn();
@@ -14,13 +14,7 @@ describe("EditMileageDialog", () => {
     const input = await screen.findByLabelText("Current mileage (km)");
     await user.type(input, "100");
     await user.click(screen.getByRole("button", { name: "Save mileage" }));
-    expect(await screen.findByText(/The mileage can't go down\. It is now 125,600 km\./)).toBeInTheDocument();
-    expect(onSave).not.toHaveBeenCalled();
-
-    await user.clear(input);
-    await user.type(input, "131,250");
-    await user.click(screen.getByRole("button", { name: "Save mileage" }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith(131_250));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(100));
     expect(onClose).toHaveBeenCalled();
   });
 

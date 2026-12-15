@@ -13,17 +13,46 @@ type Props = {
   inDialog?: boolean;
   /** Shown but not editable (e.g. the VIN of a car that already exists). */
   disabled?: boolean;
+  /**
+   * In-place editing: the field takes focus (a list opens) at once; `onCommit` runs on Enter or blur
+   * (on a pick for lists), `onCancel` on Esc (a list closed without a pick).
+   */
+  inline?: { onCommit: () => void; onCancel: () => void };
 };
 
 /** One vehicle field (input or list) bound to the form, with its label, formatting and error, for any layout. */
-export function VehicleField({ vehicle, name, inDialog, disabled }: Props) {
+export function VehicleField({ vehicle, name, inDialog, disabled, inline }: Props) {
   const t = useT();
   const { form } = vehicle;
   const { field, fieldState } = useController({ control: form.control, name });
   const id = vehicle.fieldId(name);
   const error = fieldState.error?.message ? t(fieldState.error.message) : undefined;
   const common = { id, ref: field.ref, value: field.value, error, disabled };
-  const select = { ...common, portalled: !inDialog, onChange: field.onChange };
+  const select = {
+    ...common,
+    portalled: !inDialog,
+    defaultOpen: Boolean(inline),
+    onChange: (v: string) => {
+      field.onChange(v);
+      inline?.onCommit();
+    },
+    // a pick has already saved; closing the list just ends the editing
+    onClose: () => inline?.onCancel(),
+  };
+  const inlineText = inline && {
+    autoFocus: true,
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") e.currentTarget.blur();
+      if (e.key === "Escape") {
+        form.resetField(name);
+        inline.onCancel();
+      }
+    },
+  };
+  const blur = () => {
+    field.onBlur();
+    inline?.onCommit();
+  };
   const { catalog } = vehicle;
 
   switch (name) {
@@ -74,7 +103,7 @@ export function VehicleField({ vehicle, name, inDialog, disabled }: Props) {
       return <SelectField {...select} label={t("Engine type")} options={itemOptions(catalog.engineTypes)} />;
     case "mileage":
       return (
-        <TextField {...common} variant="white" label={t("Mileage (km)")} inputMode="numeric" suffix="km" onBlur={field.onBlur} onChange={(v) => field.onChange(digitsOnly(v, 7))} />
+        <TextField {...common} {...inlineText} variant="white" label={t("Mileage (km)")} inputMode="numeric" suffix="km" onBlur={blur} onChange={(v) => field.onChange(digitsOnly(v, 7))} />
       );
     case "engineCc":
       return (
@@ -85,7 +114,8 @@ export function VehicleField({ vehicle, name, inDialog, disabled }: Props) {
           inputMode="numeric"
           suffix="cm³"
           placeholder="1548"
-          onBlur={field.onBlur}
+          {...inlineText}
+          onBlur={blur}
           onChange={(v) => field.onChange(digitsOnly(v, 5))}
         />
       );

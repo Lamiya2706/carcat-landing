@@ -26,6 +26,21 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | 
   error?: string;
 };
 
+/**
+ * Browser autofill: keep the field's own colours (no blue/yellow box) and tell React when it happens,
+ * through an animation that only :-webkit-autofill starts (keyframes in theme/system.ts).
+ */
+const autofillCss = {
+  animation: "ccbAutofillOff 1ms",
+  "&:-webkit-autofill, &:-webkit-autofill:hover, &:-webkit-autofill:focus": {
+    animation: "ccbAutofillOn 1ms",
+    WebkitTextFillColor: "var(--chakra-colors-fg-primary)",
+    caretColor: "var(--chakra-colors-fg-primary)",
+    // the autofill background can't be overridden, only delayed for ever
+    transition: "background-color 600000s 0s, color 600000s 0s",
+  },
+} as const;
+
 export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
   { label, value, onChange, variant = "grey", icon, prefix, suffix, end, clearable, clearLabel = "Clear", error, disabled, placeholder, id, onFocus, onBlur, ...rest },
   ref,
@@ -34,7 +49,9 @@ export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
   const inputId = id ?? autoId;
   const messageId = `${inputId}-message`;
   const [focused, setFocused] = useState(false);
-  const raised = focused || value !== "";
+  // the browser can fill a field (e.g. a saved password) before the page may read it: the label must still float
+  const [autofilled, setAutofilled] = useState(false);
+  const raised = focused || value !== "" || autofilled;
 
   return (
     <Flex direction="column" gap="6px">
@@ -60,6 +77,11 @@ export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
               onBlur?.(e);
             }}
             onChange={(e) => onChange(e.target.value)}
+            onAnimationStart={(e) => {
+              if (e.animationName === "ccbAutofillOn") setAutofilled(true);
+              if (e.animationName === "ccbAutofillOff") setAutofilled(false);
+            }}
+            css={autofillCss}
             flex="1"
             minW={0}
             h="24px"

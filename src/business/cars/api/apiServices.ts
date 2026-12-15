@@ -1,7 +1,7 @@
 import { authorized, emptyOn404 } from "../../api/authorized";
 import { businessCarFiles, businessCarHttp } from "../../api/client";
 import { ApiError } from "../../api/http";
-import type { CatalogService, VehicleQuery, VehicleService } from "../types";
+import { sortByMileage, type CatalogService, type VehicleQuery, type VehicleService } from "../types";
 import { moveCar, sortBySavedOrder } from "../order/carOrder";
 import { createCarApi, type CarApi } from "./carApi";
 import { createMaintenanceApi, type MaintenanceApi } from "./maintenanceApi";
@@ -19,9 +19,9 @@ export function createApiVehicleService(
 
   return {
     // the API returns the whole garage (newest first): the saved order, search and paging happen here
-    async listVehicles({ search, page, pageSize }: VehicleQuery) {
+    async listVehicles({ search, page, pageSize, sort }: VehicleQuery) {
       const q = compact(search);
-      const found = (await listAll()).filter((v) => !q || compact(`${v.make}${v.model}${v.plate}`).includes(q));
+      const found = sortByMileage(await listAll(), sort).filter((v) => !q || compact(`${v.make}${v.model}${v.plate}`).includes(q));
       const start = (page - 1) * pageSize;
       return { items: found.slice(start, start + pageSize), total: found.length };
     },

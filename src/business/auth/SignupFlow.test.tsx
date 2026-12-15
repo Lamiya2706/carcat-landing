@@ -51,7 +51,7 @@ describe("sign up with the registration API", () => {
     await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByRole("heading", { name: "Verify your number" })).toBeInTheDocument();
     expect(api.register).toHaveBeenCalledWith({ phoneNumber: "+994501112233", taxNumber: "4501786902", name: "Example LLC" }, "en");
-    expect(screen.getByText("The code is valid for", { exact: false })).toHaveTextContent(/0(3:00|2:59)/);
+    expect(screen.queryByText("The code is valid for", { exact: false })).not.toBeInTheDocument();
     expect(screen.getByText("Resend code in", { exact: false })).toHaveTextContent(/00:(30|29)/);
 
     await user.type(screen.getByLabelText("Enter 6-digit code"), "123456");

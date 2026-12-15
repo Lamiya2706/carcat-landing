@@ -328,3 +328,10 @@ export const ImageAddIcon = (p: IconProps) => (
     <path d="M4 18l4.5-3.5 3 2 3.5-3.5 5 4.5M18 2.5v6M15 5.5h6" />
   </Svg>
 );
+
+export const RefreshIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M20 11a8 8 0 0 0-14.6-4.5M4 13a8 8 0 0 0 14.6 4.5" />
+    <path d="M4 3.5v4h4M20 20.5v-4h-4" />
+  </Svg>
+);

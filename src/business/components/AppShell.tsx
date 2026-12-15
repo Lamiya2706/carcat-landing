@@ -34,9 +34,16 @@ export function AppShell({ current, trail, children }: Props) {
       </Box>
       <Drawer.Root open={menuOpen} onOpenChange={(e) => setMenuOpen(e.open)} placement="start">
         <Portal>
-          <Drawer.Backdrop />
+          <Drawer.Backdrop bg="blackAlpha.400" _open={{ animation: "fade-in 280ms ease-out" }} _closed={{ animation: "fade-out 220ms ease-in" }} />
           <Drawer.Positioner>
-            <Drawer.Content w={SIDEBAR_WIDTH} maxW={SIDEBAR_WIDTH}>
+            <Drawer.Content
+              w={SIDEBAR_WIDTH}
+              maxW={SIDEBAR_WIDTH}
+              boxShadow="0 0 40px rgba(18,18,18,.18)"
+              // a glide in and out rather than Chakra's default
+              _open={{ animation: "slide-from-left-full 320ms cubic-bezier(.22,.9,.24,1)" }}
+              _closed={{ animation: "slide-to-left-full 240ms cubic-bezier(.4,0,1,1)" }}
+            >
               {sidebar}
             </Drawer.Content>
           </Drawer.Positioner>

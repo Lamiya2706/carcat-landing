@@ -26,7 +26,7 @@ function Fact({ icon, label, value, align }: { icon: React.ReactNode; label: str
   );
 }
 
-/** One car in the Maintenance / Digital history carousel (Figma: 300×216 card; the chosen one has a grey border). */
+/** One car in the Maintenance / Digital history carousel (Figma: 300×216 card, taller here for a bigger photo; the chosen one has a grey border). */
 export const VehicleCard = forwardRef<HTMLButtonElement, Props>(function VehicleCard({ vehicle: v, selected, onSelect }, ref) {
   const { t, lang } = useLocaleContext();
   return (
@@ -38,7 +38,7 @@ export const VehicleCard = forwardRef<HTMLButtonElement, Props>(function Vehicle
       aria-label={`${v.make} ${v.model}, ${v.plate}`}
       data-selected={selected || undefined}
       w="min(300px, 100%)"
-      h="216px"
+      h="236px"
       flexShrink={0}
       display="flex"
       flexDirection="column"
@@ -57,8 +57,8 @@ export const VehicleCard = forwardRef<HTMLButtonElement, Props>(function Vehicle
       _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px" }}
     >
       <Flex justify="space-between" align="flex-start" w="full">
-        <Flex position="relative" w="150px" h="64px" borderRadius="12px" overflow="hidden" align="center" justify="center">
-          <CarPhoto vehicle={v} iconSize={40} alt="" maxW="124px" h="60px" />
+        <Flex position="relative" flex="1" maxW="200px" h="96px" borderRadius="12px" overflow="hidden" align="center" justify="center">
+          <CarPhoto vehicle={v} iconSize={40} alt="" w="full" h="full" />
         </Flex>
         <ServiceBadgeStack badges={v.serviceBadges ?? []} />
       </Flex>

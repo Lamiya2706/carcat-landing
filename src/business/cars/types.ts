@@ -35,11 +35,19 @@ export type Vehicle = {
   driver?: Driver;
 };
 
+export type MileageSort = "mileageAsc" | "mileageDesc";
+
+/** Sorts cars by mileage (a copy); `undefined` keeps their order. */
+export const sortByMileage = <T extends { mileageKm: number }>(cars: T[], sort?: MileageSort): T[] =>
+  sort ? [...cars].sort((a, b) => (sort === "mileageAsc" ? a.mileageKm - b.mileageKm : b.mileageKm - a.mileageKm)) : cars;
+
 export type VehicleQuery = {
   /** Matches make, model or plate, case-insensitively. */
   search: string;
   /** 1-based. */
   page: number;
+  /** By mileage; left out, the saved (dragged) order. */
+  sort?: MileageSort;
   pageSize: number;
 };
 

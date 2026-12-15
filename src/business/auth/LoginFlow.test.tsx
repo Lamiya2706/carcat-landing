@@ -60,7 +60,7 @@ describe("log in and reset with the login API", () => {
 
     expect(await screen.findByRole("heading", { name: "Verify your number" })).toBeInTheDocument();
     expect(api.forgotPassword).toHaveBeenCalledWith("+994501112233", "en");
-    expect(screen.getByText("The code is valid for", { exact: false })).toHaveTextContent(/0(3:00|2:59)/);
+    expect(screen.queryByText("The code is valid for", { exact: false })).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Enter 6-digit code"), "123456");
     await user.click(screen.getByRole("button", { name: "Continue" }));
 

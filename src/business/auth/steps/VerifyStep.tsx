@@ -42,15 +42,8 @@ export function VerifyStep({ flow }: { flow: AuthFlow }) {
         </Stack>
       ) : (
         <>
-          <Note>
-            {flow.codeExpired ? (
-              t("This code has expired. Request a new one.")
-            ) : (
-              <>
-                {t("The code is valid for")} <strong>{formatMmSs(flow.codeLeft)}</strong>
-              </>
-            )}
-          </Note>
+          {/* how long the code stays valid is not shown (Lamiya, 2026-12-15); only that it ran out */}
+          {flow.codeExpired && <Note>{t("This code has expired. Request a new one.")}</Note>}
           {flow.resendLeft > 0 ? (
             <Note>
               {t("Resend code in")} <strong>{formatMmSs(flow.resendLeft)}</strong>

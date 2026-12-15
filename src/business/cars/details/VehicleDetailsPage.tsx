@@ -10,6 +10,7 @@ import { useT } from "../../i18n/LocaleContext";
 import { businessPath, vehicleIdFromLocation } from "../../paths";
 import { setFlash } from "../../shared/flash";
 import { CarScheduleSection } from "./CarScheduleSection";
+import { EditMileageDialog } from "./dialogs/EditMileageDialog";
 import { UpdateDetailsDialog } from "./dialogs/UpdateDetailsDialog";
 import { useVehicleDetails } from "./useVehicleDetails";
 import { VehicleSummary } from "./VehicleSummary";
@@ -17,7 +18,7 @@ import { VehicleSummary } from "./VehicleSummary";
 const myCars = businessPath("cars");
 
 /** Which pop-up is open. */
-type OpenDialog = { kind: "details" } | { kind: "deleteCar" };
+type OpenDialog = { kind: "details" } | { kind: "deleteCar" } | { kind: "mileage" };
 
 /** /business/cars/details/?id=…: the car, its service schedule, and the pop-ups that change them. */
 export function VehicleDetailsPage() {
@@ -90,11 +91,17 @@ export function VehicleDetailsPage() {
 
         {car.status === "ready" && car.vehicle && (
           <>
-            <VehicleSummary vehicle={car.vehicle} onChangeDriver={() => comingSoon(t("Change driver"))} />
+            <VehicleSummary
+              vehicle={car.vehicle}
+              onChangeDriver={() => comingSoon(t("Change driver"))}
+              onSave={car.updateVehicle.mutateAsync}
+              onEditMileage={() => setDialog({ kind: "mileage" })}
+            />
             <Box mt="8px">
               <CarScheduleSection vehicle={car.vehicle} title={t("Car schedule")} />
             </Box>
 
+            {dialog?.kind === "mileage" && <EditMileageDialog currentKm={car.vehicle.mileageKm} onClose={close} onSave={car.updateMileage.mutateAsync} />}
             {dialog?.kind === "details" && <UpdateDetailsDialog vehicle={car.vehicle} onClose={close} onSave={car.updateVehicle.mutateAsync} />}
             <ConfirmDialog
               open={dialog?.kind === "deleteCar"}

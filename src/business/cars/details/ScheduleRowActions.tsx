@@ -1,46 +1,38 @@
-import { IconButton, Menu, Portal } from "@chakra-ui/react";
+import { IconButton } from "@chakra-ui/react";
 import type { ReactNode } from "react";
-import { EyeOffIcon, MoreVerticalIcon, PencilIcon, PlusIcon } from "../../components/icons";
+import { EyeOffIcon, PencilIcon, PlusIcon } from "../../components/icons";
 import { useT } from "../../i18n/LocaleContext";
 
 export type RowAction = "add" | "edit" | "hide" | "show";
 
 type Props = { partLabel: string; scheduled: boolean; editable: boolean; onAction: (action: RowAction) => void };
 
-/** "+" for an item with no schedule; otherwise the ⋮ menu with Edit details (when the backend allows it) and Hide. */
-export function ScheduleRowActions({ partLabel, scheduled, editable, onAction }: Props) {
-  const t = useT();
-  if (!scheduled && editable) {
-    return (
-      <IconButton aria-label={`${t("Add schedule")}: ${partLabel}`} variant="ghost" size="sm" borderRadius="full" color="fg.primary" onClick={() => onAction("add")}>
-        <PlusIcon size={24} />
-      </IconButton>
-    );
-  }
+function Action({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <Menu.Root positioning={{ placement: "bottom-end", gutter: 4 }} onSelect={(e) => onAction(e.value as RowAction)}>
-      <Menu.Trigger asChild>
-        <IconButton aria-label={`${t("More actions")}: ${partLabel}`} variant="ghost" size="sm" borderRadius="full" color="fg.primary">
-          <MoreVerticalIcon size={24} />
-        </IconButton>
-      </Menu.Trigger>
-      <Portal>
-        <Menu.Positioner>
-          <Menu.Content minW="200px" p="8px" bg="surface.primary" borderRadius="16px" borderWidth="1px" borderColor="border.primary" boxShadow="0 16px 32px -12px rgba(18,18,18,.16)">
-            {editable && <Item value="edit" icon={<PencilIcon size={22} />} label={t("Edit details")} />}
-            <Item value="hide" icon={<EyeOffIcon size={22} />} label={t("Hide")} />
-          </Menu.Content>
-        </Menu.Positioner>
-      </Portal>
-    </Menu.Root>
+    <IconButton aria-label={label} title={label} variant="ghost" size="sm" borderRadius="full" color="fg.secondary" _hover={{ bg: "surface.field", color: "fg.primary" }} onClick={onClick}>
+      {children}
+    </IconButton>
   );
 }
 
-function Item({ value, icon, label }: { value: RowAction; icon: ReactNode; label: string }) {
+/** Row buttons: hide (eye), and edit (pencil) or "+" (add a schedule) when the backend lets the item be changed. */
+export function ScheduleRowActions({ partLabel, scheduled, editable, onAction }: Props) {
+  const t = useT();
   return (
-    <Menu.Item value={value} h="44px" px="12px" gap="10px" borderRadius="10px" textStyle="prM.regular" color="fg.primary" cursor="pointer" _highlighted={{ bg: "surface.secondary" }}>
-      {icon}
-      {label}
-    </Menu.Item>
+    <>
+      <Action label={`${t("Hide")}: ${partLabel}`} onClick={() => onAction("hide")}>
+        <EyeOffIcon size={22} />
+      </Action>
+      {editable &&
+        (scheduled ? (
+          <Action label={`${t("Edit details")}: ${partLabel}`} onClick={() => onAction("edit")}>
+            <PencilIcon size={22} />
+          </Action>
+        ) : (
+          <Action label={`${t("Add schedule")}: ${partLabel}`} onClick={() => onAction("add")}>
+            <PlusIcon size={22} />
+          </Action>
+        ))}
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMoveVehicle, useVehicleList } from "./queries";
+import type { MileageSort } from "./types";
 
 export const PAGE_SIZE = 7;
 const SEARCH_DEBOUNCE_MS = 250;
@@ -9,6 +10,7 @@ export function useVehicles() {
   const [search, setSearchState] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [sort, setSortState] = useState<MileageSort | undefined>();
 
   // wait until typing pauses before asking the backend
   useEffect(() => {
@@ -16,7 +18,7 @@ export function useVehicles() {
     return () => clearTimeout(id);
   }, [search]);
 
-  const listQuery = { search: query, page, pageSize: PAGE_SIZE };
+  const listQuery = { search: query, page, pageSize: PAGE_SIZE, sort };
   const list = useVehicleList(listQuery);
   const move = useMoveVehicle(listQuery);
   // the whole garage (the count in the title) is the unfiltered first page's total
@@ -42,6 +44,12 @@ export function useVehicles() {
     pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     setPage,
     retry: () => list.refetch(),
+    sort,
+    /** Mileage sort: none → highest first → lowest first → none. */
+    cycleSort: () => {
+      setSortState((s) => (s === undefined ? "mileageDesc" : s === "mileageDesc" ? "mileageAsc" : undefined));
+      setPage(1);
+    },
     /** Drag-to-reorder: puts car `id` where car `toId` is. */
     moveVehicle: (id: string, toId: string) => move.mutate({ id, toId }),
   };
