@@ -1,5 +1,6 @@
 import { Box, chakra, Flex } from "@chakra-ui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { glideTo, restingLeft } from "./scrollTrack";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../components/icons";
 import { useT } from "../../i18n/LocaleContext";
 import type { Vehicle } from "../types";
@@ -18,7 +19,7 @@ function Arrow({ direction, disabled, onClick }: { direction: "prev" | "next"; d
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={direction === "prev" ? t("Previous cars") : t("Next cars")}
+      aria-label={direction === "prev" ? t("Previous car") : t("Next car")}
       w="40px"
       h="40px"
       flexShrink={0}
@@ -41,6 +42,7 @@ function Arrow({ direction, disabled, onClick }: { direction: "prev" | "next"; d
 
 /**
  * Horizontal row of car cards with ‹ › arrows (Figma: Vehicles · horizontal carousel).
+ * ‹ › choose the previous / next car, and the row glides so the chosen car leads with the one before it peeking in.
  * It also scrolls by touch or trackpad; the edge that has more cars fades out.
  */
 export function VehicleCarousel({ cars, selectedId, onSelect }: Props) {
@@ -64,15 +66,19 @@ export function VehicleCarousel({ cars, selectedId, onSelect }: Props) {
     return () => observer.disconnect();
   }, [measure, cars.length]);
 
-  // keep the chosen car in view, e.g. after picking it from the menu
+  // glide to the chosen car, whether it came from the arrows, a click or the car menu
   useEffect(() => {
-    const card = selectedId ? cards.current.get(selectedId) : undefined;
-    card?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" });
-  }, [selectedId]);
-
-  const page = (direction: 1 | -1) => {
     const el = track.current;
-    if (el) el.scrollBy({ left: direction * Math.max(316, el.clientWidth - 316), behavior: "smooth" });
+    const card = selectedId ? cards.current.get(selectedId) : undefined;
+    if (!el || !card) return;
+    const padding = parseFloat(getComputedStyle(el).paddingLeft) || 0;
+    return glideTo(el, restingLeft(card.offsetLeft, padding, fadeFor(el.clientWidth)));
+  }, [selectedId, cars.length]);
+
+  const index = cars.findIndex((c) => c.id === selectedId);
+  const step = (direction: 1 | -1) => {
+    const next = cars[index + direction];
+    if (next) onSelect(next.id);
   };
 
   const fade = `${edges.fade}px`;
@@ -80,17 +86,18 @@ export function VehicleCarousel({ cars, selectedId, onSelect }: Props) {
 
   return (
     <Flex align="center" gap="12px" role="group" aria-label={t("Your cars")}>
-      <Arrow direction="prev" disabled={edges.start} onClick={() => page(-1)} />
+      <Arrow direction="prev" disabled={index <= 0} onClick={() => step(-1)} />
       <Box
         ref={track}
         onScroll={measure}
         flex="1"
         minW={0}
+        position="relative"
         display="flex"
         gap="16px"
         overflowX="auto"
         scrollSnapType="x mandatory"
-        scrollPaddingInline="2px"
+        scrollPaddingInlineStart={`${edges.fade + 2}px`}
         p="2px"
         css={{ scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, maskImage: `linear-gradient(to right, ${mask})` }}
       >
@@ -107,7 +114,7 @@ export function VehicleCarousel({ cars, selectedId, onSelect }: Props) {
           />
         ))}
       </Box>
-      <Arrow direction="next" disabled={edges.end} onClick={() => page(1)} />
+      <Arrow direction="next" disabled={index < 0 || index >= cars.length - 1} onClick={() => step(1)} />
     </Flex>
   );
 }

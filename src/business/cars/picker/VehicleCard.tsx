@@ -52,7 +52,7 @@ export const VehicleCard = forwardRef<HTMLButtonElement, Props>(function Vehicle
       borderColor={selected ? "border.primary" : "transparent"}
       cursor="pointer"
       scrollSnapAlign="start"
-      transition="border-color .2s"
+      transition="border-color .35s ease"
       _hover={{ borderColor: selected ? "border.primary" : "border.secondary" }}
       _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px" }}
     >

@@ -10,7 +10,7 @@ type Props = {
   locked?: boolean;
 };
 
-/** "Vehicle details" of the Add vehicle page: 3 + 3 + 4 fields as in Figma; one column on phones. */
+/** "Vehicle details" of the Add vehicle page: 3 + 3 + 4 fields as in Figma; two columns on tablets, one on phones. */
 export function VehicleDetailsFields({ vehicle, note, locked }: Props) {
   const t = useT();
   return (
@@ -23,7 +23,7 @@ export function VehicleDetailsFields({ vehicle, note, locked }: Props) {
           {note}
         </Text>
       )}
-      <Grid templateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }} gap="16px">
+      <Grid templateColumns={{ base: "1fr", sm: "repeat(2, 1fr)", xl: "repeat(3, 1fr)" }} gap="16px">
         <VehicleField vehicle={vehicle} name="vin" />
         <VehicleField vehicle={vehicle} name="make" disabled={locked} />
         <VehicleField vehicle={vehicle} name="model" disabled={locked} />
@@ -31,7 +31,7 @@ export function VehicleDetailsFields({ vehicle, note, locked }: Props) {
         <VehicleField vehicle={vehicle} name="engineType" disabled={locked} />
         <VehicleField vehicle={vehicle} name="mileage" disabled={locked} />
       </Grid>
-      <Grid templateColumns={{ base: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }} gap="16px">
+      <Grid templateColumns={{ base: "1fr", sm: "repeat(2, 1fr)", xl: "repeat(4, 1fr)" }} gap="16px">
         <VehicleField vehicle={vehicle} name="engineCc" disabled={locked} />
         <VehicleField vehicle={vehicle} name="year" disabled={locked} />
         <VehicleField vehicle={vehicle} name="color" disabled={locked} />

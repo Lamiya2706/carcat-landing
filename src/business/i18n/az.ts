@@ -262,8 +262,8 @@ export const AZ: Record<string, string> = {
   // Maintenance and Digital history
   "Choose a car": "Avtomobil seçin",
   "Your cars": "Avtomobilləriniz",
-  "Previous cars": "Əvvəlki avtomobillər",
-  "Next cars": "Növbəti avtomobillər",
+  "Previous car": "Əvvəlki avtomobil",
+  "Next car": "Növbəti avtomobil",
   "Service achievement badges": "Servis nailiyyət nişanları",
   "Loading the schedule": "Cədvəl yüklənir",
   "We couldn't load the schedule.": "Cədvəli yükləyə bilmədik.",

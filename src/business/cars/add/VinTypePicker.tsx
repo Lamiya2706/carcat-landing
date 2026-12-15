@@ -62,7 +62,7 @@ export function VinTypePicker({ value, onChange }: { value: VinType; onChange: (
                   {t("e.g.")} {type.example}
                 </Text>
               </Stack>
-              <Image src={type.image} alt="" w={{ base: "140px", lg: "197px" }} h="auto" flexShrink={0} display={{ base: "none", sm: "block" }} />
+              <Image src={type.image} alt="" w={{ base: "140px", "2xl": "197px" }} h="auto" flexShrink={0} display={{ base: "none", xl: "block" }} />
             </chakra.label>
           );
         })}

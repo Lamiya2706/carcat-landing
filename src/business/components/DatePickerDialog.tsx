@@ -69,11 +69,11 @@ export function DatePickerDialog({ open, value, fromYear, toYear, onCancel, onDo
                 </Box>
                 <WheelColumn label={t("Year")} options={years} value={draft.year} onChange={(year) => update({ year })} />
               </Flex>
-              <Flex gap="16px">
-                <SecondaryButton flex="1" h="56px" onClick={onCancel}>
+              <Flex gap="12px" wrap="wrap">
+                <SecondaryButton flex="1 0 auto" h="56px" px="24px" onClick={onCancel}>
                   {t("Cancel")}
                 </SecondaryButton>
-                <PrimaryButton flex="1" h="56px" onClick={() => onDone(toIsoParts(draft))}>
+                <PrimaryButton flex="1 0 auto" h="56px" px="24px" onClick={() => onDone(toIsoParts(draft))}>
                   {t("Done")}
                 </PrimaryButton>
               </Flex>

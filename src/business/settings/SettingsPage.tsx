@@ -48,7 +48,7 @@ export function SettingsPage() {
         {profile.data && !profile.data.verified && (
           <VerifyBanner onVerify={() => toaster.create({ title: t("Verify your identity"), description: t("This screen is coming next."), type: "info" })} />
         )}
-        <Flex gap="24px" align="flex-start" direction={{ base: "column", lg: "row" }}>
+        <Flex gap="24px" align={{ base: "stretch", lg: "flex-start" }} direction={{ base: "column", lg: "row" }}>
           <SettingsNav current={tab} onSelect={select} onLogOut={() => setConfirmLogOut(true)} />
           {tab === "profile" && <ProfilePanel onDeleted={signOut} />}
           {tab === "language" && <LanguagePanel />}

@@ -41,11 +41,11 @@ export function ConfirmDialog({ open, title, description, secondary, primary, on
                   {description}
                 </Dialog.Description>
               </Stack>
-              <Flex gap="16px">
-                <SecondaryButton flex="1" h="56px" px="12px" onClick={secondary.onClick} disabled={primary.busy}>
+              <Flex gap="12px" wrap="wrap">
+                <SecondaryButton flex="1 0 auto" h="56px" px="24px" onClick={secondary.onClick} disabled={primary.busy}>
                   {secondary.label}
                 </SecondaryButton>
-                <PrimaryButton flex="1" h="56px" px="12px" onClick={primary.onClick} disabled={primary.busy} aria-busy={primary.busy || undefined}>
+                <PrimaryButton flex="1 0 auto" h="56px" px="24px" onClick={primary.onClick} disabled={primary.busy} aria-busy={primary.busy || undefined}>
                   {primary.label}
                 </PrimaryButton>
               </Flex>

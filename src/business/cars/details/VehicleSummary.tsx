@@ -28,14 +28,14 @@ export function VehicleSummary({ vehicle: v, onChangeDriver }: Props) {
 
   return (
     <Box as="section" aria-label={t("Car")} bg="surface.primary" borderRadius="card" p="24px">
-      <Flex gap="24px" align={{ base: "stretch", md: "flex-start" }} direction={{ base: "column", md: "row" }}>
+      <Flex gap="24px" align={{ base: "stretch", md: "flex-start" }} direction={{ base: "column", md: "row" }} wrap={{ md: "wrap" }}>
         <Flex position="relative" w={{ base: "full", md: "240px" }} h="130px" flexShrink={0} borderRadius="16px" align="center" justify="center" bg={hasPicture ? undefined : "surface.secondary"}>
           <CarPhoto vehicle={v} iconSize={48} loaderSize={72} alt={`${v.make} ${v.model}`} maxW="240px" w="full" h="130px" />
           {v.serviceBadges?.[0] && <Image src={v.serviceBadges[0].imageUrl} alt={`${t("Service achievement badge")}: ${v.serviceBadges[0].name}`} position="absolute" top="0" left="6px" w="21px" h="32px" />}
         </Flex>
 
-        <Stack gap="8px" flex="1" minW={0} pt={{ md: "4px" }}>
-          <Text as="h2" textStyle="h4" color="fg.primary" truncate>
+        <Stack gap="8px" flex="1 1 240px" minW={0} pt={{ md: "4px" }}>
+          <Text as="h2" textStyle="h4" color="fg.primary" lineClamp={2}>
             {v.make} {v.model}
           </Text>
           <CopyVin vin={v.vin} label="VIN:" textStyle="prS.regular" />

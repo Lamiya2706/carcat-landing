@@ -69,13 +69,13 @@ export function FormDialog({ open, title, description, onClose, onSubmit, submit
                     {formError}
                   </Text>
                 )}
-                <Flex gap="16px">
+                <Flex gap="12px" wrap="wrap">
                   {withCancel && (
-                    <SecondaryButton type="button" flex="1" h="56px" onClick={requestClose} disabled={submitting}>
+                    <SecondaryButton type="button" flex="1 0 auto" h="56px" px="24px" onClick={requestClose} disabled={submitting}>
                       {t("Cancel")}
                     </SecondaryButton>
                   )}
-                  <PrimaryButton type="submit" flex="1" h="56px" disabled={submitting} aria-busy={submitting || undefined}>
+                  <PrimaryButton type="submit" flex="1 0 auto" h="56px" px="24px" disabled={submitting} aria-busy={submitting || undefined}>
                     {submitting ? t("Please wait…") : submitLabel}
                   </PrimaryButton>
                 </Flex>
