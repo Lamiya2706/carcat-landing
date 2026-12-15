@@ -2,6 +2,7 @@ import { authorized, emptyOn404 } from "../../api/authorized";
 import { businessCarFiles, businessCarHttp } from "../../api/client";
 import { ApiError } from "../../api/http";
 import type { CatalogService, VehicleQuery, VehicleService } from "../types";
+import { moveCar, sortBySavedOrder } from "../order/carOrder";
 import { createCarApi, type CarApi } from "./carApi";
 import { createMaintenanceApi, type MaintenanceApi } from "./maintenanceApi";
 import { carToVehicle, saveFailure, vehicleToApi, vinDetailsFromApi } from "./mapping";
@@ -13,11 +14,11 @@ export function createApiVehicleService(
   photos: MaintenanceApi = createMaintenanceApi(businessCarHttp, businessCarFiles),
 ): VehicleService {
   const listAll = () =>
-    authorized(async (auth) => (await api.list(auth).catch((e) => emptyOn404(e, []))).map(carToVehicle));
+    authorized(async (auth) => sortBySavedOrder((await api.list(auth).catch((e) => emptyOn404(e, []))).map(carToVehicle)));
   const find = async (id: string) => (await listAll()).find((v) => v.id === id) ?? null;
 
   return {
-    // the API returns the whole garage (newest first): search and paging happen here
+    // the API returns the whole garage (newest first): the saved order, search and paging happen here
     async listVehicles({ search, page, pageSize }: VehicleQuery) {
       const q = compact(search);
       const found = (await listAll()).filter((v) => !q || compact(`${v.make}${v.model}${v.plate}`).includes(q));
@@ -26,6 +27,10 @@ export function createApiVehicleService(
     },
 
     getVehicle: find,
+
+    async moveVehicle(id, toId) {
+      moveCar(await listAll(), id, toId);
+    },
 
     async checkVin(vin) {
       try {

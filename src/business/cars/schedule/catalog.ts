@@ -3,6 +3,7 @@ import brake from "../../../assets/business/part-brake.webp";
 import cabinFilter from "../../../assets/business/part-cabin-filter.webp";
 import engineOil from "../../../assets/business/part-engine-oil.webp";
 import fuelFilter from "../../../assets/business/part-fuel-filter.webp";
+import sparkPlug from "../../../assets/business/part-spark-plug.webp";
 
 /** Pictures for the services the backend names, matched on the English (or Azerbaijani) name. First match wins. */
 const PICTURES: [RegExp, string][] = [
@@ -10,6 +11,7 @@ const PICTURES: [RegExp, string][] = [
   [/fuel filter|yanacaq/i, fuelFilter],
   [/cabin|salon|air filter|hava/i, cabinFilter],
   [/batter|akkumul/i, battery],
+  [/spark|şam/i, sparkPlug],
   [/oil|yağ|fluid|maye/i, engineOil],
 ];
 

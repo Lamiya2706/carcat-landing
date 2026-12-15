@@ -30,7 +30,6 @@ export function carToVehicle(car: ApiCar): Vehicle {
     colorId: orUndefined(car.colorId),
     transmission: text(car.transmissionType),
     vinProvidedFields: orUndefined(car.vinProvidedFields),
-    maintenance: [],
   };
 }
 

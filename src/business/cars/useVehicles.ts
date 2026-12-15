@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useVehicleList } from "./queries";
+import { useMoveVehicle, useVehicleList } from "./queries";
 
 export const PAGE_SIZE = 7;
 const SEARCH_DEBOUNCE_MS = 250;
@@ -16,7 +16,9 @@ export function useVehicles() {
     return () => clearTimeout(id);
   }, [search]);
 
-  const list = useVehicleList({ search: query, page, pageSize: PAGE_SIZE });
+  const listQuery = { search: query, page, pageSize: PAGE_SIZE };
+  const list = useVehicleList(listQuery);
+  const move = useMoveVehicle(listQuery);
   // the whole garage (the count in the title) is the unfiltered first page's total
   const garage = useVehicleList({ search: "", page: 1, pageSize: PAGE_SIZE });
 
@@ -40,5 +42,7 @@ export function useVehicles() {
     pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     setPage,
     retry: () => list.refetch(),
+    /** Drag-to-reorder: puts car `id` where car `toId` is. */
+    moveVehicle: (id: string, toId: string) => move.mutate({ id, toId }),
   };
 }

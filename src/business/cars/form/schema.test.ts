@@ -94,7 +94,7 @@ describe("normalizers", () => {
 describe("form <-> API", () => {
   it("fills the form from a car, with catalogue ids", () => {
     const { vinProvidedFields: _f, ...car } = vehicleFormSchema.parse(valid);
-    const values = valuesFromVehicle({ id: "1", ...car, engineType: "Petrol", color: "White", maintenance: [] });
+    const values = valuesFromVehicle({ id: "1", ...car, engineType: "Petrol", color: "White" });
     const { vinProvidedFields: _v, ...expected } = valid;
     expect(values).toEqual(expected);
   });

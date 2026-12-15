@@ -4,7 +4,8 @@ import { useLocaleContext } from "../i18n/LocaleContext";
 import { clearPhotoRequest, markPhotoRequested, mayAskForPhoto } from "./photo/photoRequests";
 import { isReadableImage } from "./photo/readableImage";
 import type { NewSchedule, ScheduleChanges, VehicleSchedule } from "./schedule/types";
-import type { NewVehicle, Vehicle, VehicleQuery } from "./types";
+import { moveId } from "./order/carOrder";
+import type { NewVehicle, Vehicle, VehiclePage, VehicleQuery } from "./types";
 import { catalogService, scheduleService, vehicleService } from "./vehicleService";
 
 /**
@@ -33,6 +34,26 @@ export const useVehicle = (id: string | null) =>
 
 export const useSchedule = (id: string | null, enabled = true) =>
   useQuery({ queryKey: carKeys.schedule(id ?? ""), queryFn: () => scheduleService.getSchedule(id!), enabled: Boolean(id) && enabled });
+
+/**
+ * Drag-to-reorder on My Cars: the shown page changes at once, then every list is read again
+ * (the order is kept in this browser, so the write cannot fail on the network).
+ */
+export function useMoveVehicle(query: VehicleQuery) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, toId }: { id: string; toId: string }) => vehicleService.moveVehicle(id, toId),
+    onMutate: async ({ id, toId }) => {
+      await client.cancelQueries({ queryKey: carKeys.lists() });
+      client.setQueryData<VehiclePage>(carKeys.list(query), (page) => {
+        if (!page) return page;
+        const order = moveId(page.items.map((v) => v.id), id, toId);
+        return { ...page, items: order.map((vid) => page.items.find((v) => v.id === vid)!) };
+      });
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: carKeys.lists() }),
+  });
+}
 
 export const useMakes = () => useQuery({ queryKey: carKeys.makes(), queryFn: () => catalogService.listMakes(), staleTime: Infinity });
 

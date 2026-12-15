@@ -1,12 +1,3 @@
-/** Parts whose wear is tracked in the My Cars table, in display order. */
-export type MaintenancePart = "brakePads" | "battery" | "sparkPlugs";
-
-export type MaintenanceStatus = {
-  part: MaintenancePart;
-  /** 0 = new, 1 = fully worn and due for replacement. */
-  wear: number;
-};
-
 export type VinType = "standard" | "special";
 
 /** Achievement emblem a service center gave the car (Figma: Service Achievement Badge). */
@@ -42,7 +33,6 @@ export type Vehicle = {
   /** Service achievement badges, newest first; the first one is shown on the car photo. */
   serviceBadges?: ServiceBadge[];
   driver?: Driver;
-  maintenance: MaintenanceStatus[];
 };
 
 export type VehicleQuery = {
@@ -97,6 +87,8 @@ export interface VehicleService {
   listVehicles(query: VehicleQuery): Promise<VehiclePage>;
   /** null when the car does not exist (or is not this company's). */
   getVehicle(id: string): Promise<Vehicle | null>;
+  /** Moves a car to where another one is in the My Cars order. */
+  moveVehicle(id: string, toId: string): Promise<void>;
   /** Looks a VIN up before adding the car. */
   checkVin(vin: string): Promise<VinCheckResult>;
   addVehicle(vehicle: NewVehicle): Promise<SaveVehicleResult>;

@@ -5,6 +5,7 @@ import hyperBadge from "../../assets/business/service-badge.webp";
 import { delay } from "../shared/delay";
 import { readStored, writeStored } from "../shared/sessionStore";
 import { MOCK_COLORS, MOCK_ENGINE_TYPES } from "./mockCatalogService";
+import { moveCar, sortBySavedOrder } from "./order/carOrder";
 import type { NewVehicle, SaveVehicleResult, ServiceBadge, Vehicle, VehicleQuery, VehicleService } from "./types";
 
 const FLEET_SIZE = 24;
@@ -35,11 +36,6 @@ const buildFleet = (): Vehicle[] =>
       mileageKm: 125_600 - i * 3_150,
       color: "White",
       colorId: 2,
-      maintenance: [
-        { part: "brakePads", wear: 0.15 + ((i * 13) % 30) / 100 },
-        { part: "battery", wear: 0.1 + ((i * 29) % 25) / 100 },
-        { part: "sparkPlugs", wear: 0.05 + ((i * 17) % 20) / 100 },
-      ],
     });
   });
 
@@ -99,7 +95,7 @@ export function createMockVehicleService({ empty = false } = {}): VehicleService
   return {
     async listVehicles({ search, page, pageSize }: VehicleQuery) {
       await delay(250);
-      const found = garage.filter((v) => matches(v, search));
+      const found = sortBySavedOrder(garage).filter((v) => matches(v, search));
       const start = (page - 1) * pageSize;
       return { items: found.slice(start, start + pageSize), total: found.length };
     },
@@ -114,6 +110,11 @@ export function createMockVehicleService({ empty = false } = {}): VehicleService
       return { ok: true, details: { vinProvidedFields: [] } };
     },
 
+    async moveVehicle(id, toId) {
+      await delay(100);
+      moveCar(sortBySavedOrder(garage), id, toId);
+    },
+
     async getVehicle(id) {
       await delay(250);
       return find(id);
@@ -126,11 +127,6 @@ export function createMockVehicleService({ empty = false } = {}): VehicleService
       const vehicle: Vehicle = {
         ...fromInput(input),
         id: `veh-${Date.now()}`,
-        maintenance: [
-          { part: "brakePads", wear: 0 },
-          { part: "battery", wear: 0 },
-          { part: "sparkPlugs", wear: 0 },
-        ],
       };
       garage = [vehicle, ...garage];
       persist();

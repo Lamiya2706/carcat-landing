@@ -40,7 +40,6 @@ describe("carToVehicle", () => {
       vinType: "standard",
       mileageKm: 12000,
       colorId: 2,
-      maintenance: [],
     });
     expect(v.transmission).toBeUndefined();
   });

@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, waitFor, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderBusiness } from "../../test/render";
 import { CarPhoto } from "../CarPhoto";
@@ -16,9 +16,10 @@ describe("AI car photo", () => {
     expect(isPhotoPending("7", now)).toBe(false);
   });
 
-  it("shows the dot animation while the photo is being made, then the car icon", async () => {
+  it("shows a skeleton while fetching, the dot animation while the photo is being made, then the car icon", async () => {
     renderBusiness(<CarPhoto vehicle={{ id: "new-car" }} iconSize={40} alt="" />);
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading photo" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
     act(() => markPhotoRequested("new-car"));
     expect(await screen.findByRole("status", { name: "Your photo is being prepared" })).toBeInTheDocument();
     act(() => clearPhotoRequest("new-car"));

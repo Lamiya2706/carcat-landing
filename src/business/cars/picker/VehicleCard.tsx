@@ -57,7 +57,7 @@ export const VehicleCard = forwardRef<HTMLButtonElement, Props>(function Vehicle
       _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px" }}
     >
       <Flex justify="space-between" align="flex-start" w="full">
-        <Flex w="150px" h="64px" align="center" justify="center">
+        <Flex position="relative" w="150px" h="64px" borderRadius="12px" overflow="hidden" align="center" justify="center">
           <CarPhoto vehicle={v} iconSize={40} alt="" maxW="124px" h="60px" />
         </Flex>
         <ServiceBadgeStack badges={v.serviceBadges ?? []} />

@@ -1,5 +1,6 @@
 import { Box, chakra, Flex, Text } from "@chakra-ui/react";
 import type { ComponentType } from "react";
+import { useT } from "../i18n/LocaleContext";
 
 export type NavItemProps = {
   label: string;
@@ -9,15 +10,16 @@ export type NavItemProps = {
   badge?: number;
 };
 
-/** One row of the sidebar (Figma: Business / Sidebar item). Rows without href are not built yet. */
+/** One row of the sidebar (Figma: Business / Sidebar item). Rows without href are not built yet: greyed out with a "Soon" pill. */
 export function NavItem({ label, icon: Icon, href, active, badge }: NavItemProps) {
+  const t = useT();
   const available = Boolean(href);
   return (
     <chakra.a
       href={href}
       aria-current={active ? "page" : undefined}
       aria-disabled={available ? undefined : true}
-      title={available ? undefined : "Coming soon"}
+      title={available ? undefined : t("Coming soon")}
       display="flex"
       alignItems="center"
       gap="12px"
@@ -25,7 +27,7 @@ export function NavItem({ label, icon: Icon, href, active, badge }: NavItemProps
       px="12px"
       borderRadius="12px"
       textStyle="prS.medium"
-      color="fg.primary"
+      color={available ? "fg.primary" : "fg.placeholder"}
       textDecoration="none"
       bg={active ? "action.secondaryActive" : "transparent"}
       cursor={available ? "pointer" : "default"}
@@ -34,10 +36,15 @@ export function NavItem({ label, icon: Icon, href, active, badge }: NavItemProps
       _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px" }}
     >
       <Icon size={20} />
-      <Text as="span" flex="1" truncate>
+      {/* a "Soon" pill leaves less room: those labels may take two lines instead of being cut */}
+      <Text as="span" flex="1" minW={0} {...(available ? { truncate: true } : { lineClamp: 2, lineHeight: "16px" })}>
         {label}
       </Text>
-      {badge ? (
+      {!available ? (
+        <Box as="span" flexShrink={0} px="6px" py="1px" borderRadius="full" bg="surface.field" color="fg.secondary" fontSize="10px" lineHeight="14px" fontWeight="600">
+          {t("Soon")}
+        </Box>
+      ) : badge ? (
         <Flex
           as="span"
           minW="16px"
