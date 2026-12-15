@@ -34,8 +34,9 @@ export function formatDuration(from: IsoDate, to: IsoDate, t: Translate) {
   return parts.length ? parts.join(", ") : `0 ${t("days")}`;
 }
 
-/** A service interval in months, as "1 yr, 6 mo" (or "0 days" for none). */
-export function formatMonths(total: number, t: Translate) {
+/** A service interval in months, as "1 yr, 6 mo"; "—" for a distance-only service. */
+export function formatMonths(total: number | null, t: Translate) {
+  if (!total) return "—";
   const years = Math.floor(total / 12);
   const months = total % 12;
   const parts = [years ? `${years} ${t("yr")}` : "", months ? `${months} ${t("mo")}` : ""].filter(Boolean);

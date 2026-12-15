@@ -1,8 +1,8 @@
 import type { ApiLang } from "../../api/http";
 import type { IsoDate } from "../../shared/dates";
 
-/** A service on a day at a mileage. */
-export type ServicePoint = { date: IsoDate; km: number };
+/** A service at a mileage, on a day. Some services are due by distance only: their date is null. */
+export type ServicePoint = { date: IsoDate | null; km: number };
 
 /**
  * One row of "Car schedule", as the backend's maintenance schedule lists it.
@@ -16,8 +16,8 @@ export type ScheduleItem = {
   name: Record<ApiLang, string>;
   last: ServicePoint | null;
   next: ServicePoint | null;
-  /** How often the service is due, when the backend says. */
-  interval: { km: number; months: number } | null;
+  /** How often the service is due, when the backend says; months is null for a distance-only service. */
+  interval: { km: number; months: number | null } | null;
   /** Share of the interval used up (0–1) as the backend works it out; null to work it out here. */
   used: number | null;
   /** The backend allows editing this line. */

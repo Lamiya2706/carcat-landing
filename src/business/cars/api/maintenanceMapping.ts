@@ -24,9 +24,9 @@ export function parseApiDate(text: string | null | undefined): IsoDate | null {
   return null;
 }
 
+/** A service needs its mileage; the date may be missing (services due by distance only). */
 function point(km: number | null | undefined, date: string | null | undefined): ServicePoint | null {
-  const iso = parseApiDate(date);
-  return iso && km != null ? { date: iso, km } : null;
+  return km == null ? null : { date: parseApiDate(date), km };
 }
 
 const share = (percent: number | null | undefined) => (percent == null ? null : Math.min(1, Math.max(0, percent / 100)));
@@ -41,7 +41,7 @@ export function lineToItem(line: ApiMaintenanceLine, hidden = false): ScheduleIt
     name: { az: line.serviceNameAz || fallback, en: line.serviceNameEn || fallback, ru: line.serviceNameRu || fallback },
     last: point(line.lastServiceKm, line.lastServiceDate),
     next: point(line.nextServiceKm, line.nextServiceDate),
-    interval: line.intervalKm != null && line.intervalMonth != null ? { km: line.intervalKm, months: line.intervalMonth } : null,
+    interval: line.intervalKm ? { km: line.intervalKm, months: line.intervalMonth || null } : null,
     // whichever runs out first, distance or time
     used: byKm === null && byTime === null ? null : Math.max(byKm ?? 0, byTime ?? 0),
     editable: line.editable ?? true,

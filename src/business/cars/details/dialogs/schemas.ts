@@ -32,14 +32,14 @@ export const editScheduleSchema = (mileageKm: number, lastLocked = false) =>
     .object({ lastDate: z.string(), lastKm: z.string(), nextDate: z.string(), nextKm: z.string() })
     .superRefine((v, ctx) => {
       if (!lastLocked) checkLast(v, mileageKm, ctx);
-      if (!v.nextDate) issue(ctx, "nextDate", REQUIRED);
-      else if (v.lastDate && v.nextDate <= v.lastDate) issue(ctx, "nextDate", AFTER_LAST);
+      // services due by distance only have no next date
+      if (v.nextDate && v.lastDate && v.nextDate <= v.lastDate) issue(ctx, "nextDate", AFTER_LAST);
       if (!v.nextKm) issue(ctx, "nextKm", REQUIRED);
       else if (v.lastKm && Number(v.nextKm) <= Number(v.lastKm)) issue(ctx, "nextKm", AFTER_LAST);
     })
     .transform((v) => ({
       last: { date: v.lastDate, km: Number(v.lastKm) },
-      next: { date: v.nextDate, km: Number(v.nextKm) },
+      next: { date: v.nextDate || null, km: Number(v.nextKm) },
     }));
 
 /** The odometer only goes up. */

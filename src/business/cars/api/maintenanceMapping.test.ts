@@ -45,6 +45,11 @@ describe("maintenance mapping", () => {
 
   it("marks a partner's service and a line without a schedule", () => {
     const item = lineToItem({ ...line, status: "EDITED_BY_PARTNER", lastServiceDate: null, nextServiceKm: null, kmPercentage: null, monthPercentage: null }, true);
-    expect(item).toMatchObject({ last: null, next: null, used: null, lastFromPartner: true, hidden: true });
+    expect(item).toMatchObject({ last: { date: null, km: 40000 }, next: null, used: null, lastFromPartner: true, hidden: true });
+  });
+
+  it("keeps a service due by distance only (no month interval, no next date)", () => {
+    const item = lineToItem({ ...line, intervalMonth: null, nextServiceDate: null, kmPercentage: 0, monthPercentage: null });
+    expect(item).toMatchObject({ next: { date: null, km: 50000 }, interval: { km: 10000, months: null }, used: 0 });
   });
 });

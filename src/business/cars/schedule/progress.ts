@@ -25,7 +25,7 @@ export function serviceProgress(item: Pick<ScheduleItem, "last" | "next" | "used
   if (item.next && item.used !== null) used = clamp01(item.used);
   else if (item.last && item.next) {
     const byKm = (mileageKm - item.last.km) / Math.max(1, item.next.km - item.last.km);
-    const byTime = daysBetween(item.last.date, today) / Math.max(1, daysBetween(item.last.date, item.next.date));
+    const byTime = item.last.date && item.next.date ? daysBetween(item.last.date, today) / Math.max(1, daysBetween(item.last.date, item.next.date)) : 0;
     used = clamp01(Math.max(byKm, byTime));
   }
   const left = 1 - used;

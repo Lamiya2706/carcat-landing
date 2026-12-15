@@ -56,7 +56,7 @@ export function ScheduleTable({
   );
   const point = (p: ServicePoint | null, empty: string) =>
     p
-      ? two(formatMileage(p.km, lang), formatDate(p.date, lang))
+      ? two(formatMileage(p.km, lang), p.date ? formatDate(p.date, lang) : "—")
       : two(empty, "-");
 
   return (
@@ -145,7 +145,7 @@ export function ScheduleTable({
                 <Table.Cell {...cell} {...border}>
                   {item.interval
                     ? two(formatMileage(item.interval.km, lang), formatMonths(item.interval.months, t))
-                    : item.last && item.next
+                    : item.last?.date && item.next?.date
                     ? two(
                         formatMileage(item.next.km - item.last.km, lang),
                         formatDuration(item.last.date, item.next.date, t),

@@ -47,19 +47,19 @@ export function createApiScheduleService({ mileageOf }: Deps, api: MaintenanceAp
     async addSchedule(vehicleId, itemId, { last }) {
       const item = await itemOf(vehicleId, itemId);
       if (!last) return edit(vehicleId, itemId, { nextServiceDate: todayIso(), nextServiceKm: await mileageOf(vehicleId) });
-      const body: ApiMaintenanceEdit = { lastServiceDate: last.date, lastServiceKm: last.km };
+      const body: ApiMaintenanceEdit = { lastServiceDate: last.date ?? undefined, lastServiceKm: last.km };
       if (item?.interval) {
-        body.nextServiceDate = addMonths(last.date, item.interval.months);
         body.nextServiceKm = last.km + item.interval.km;
+        if (last.date && item.interval.months) body.nextServiceDate = addMonths(last.date, item.interval.months);
       }
       return edit(vehicleId, itemId, body);
     },
 
     async editSchedule(vehicleId, itemId, { last, next }) {
       const item = await itemOf(vehicleId, itemId);
-      const body: ApiMaintenanceEdit = { nextServiceDate: next.date, nextServiceKm: next.km };
+      const body: ApiMaintenanceEdit = { nextServiceDate: next.date ?? undefined, nextServiceKm: next.km };
       // a partner's last service can't be changed: the backend refuses the whole edit if it is sent
-      if (!item?.lastFromPartner) Object.assign(body, { lastServiceDate: last.date, lastServiceKm: last.km });
+      if (!item?.lastFromPartner) Object.assign(body, { lastServiceDate: last.date ?? undefined, lastServiceKm: last.km });
       return edit(vehicleId, itemId, body);
     },
 

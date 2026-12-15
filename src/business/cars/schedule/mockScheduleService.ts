@@ -89,7 +89,9 @@ export function createMockScheduleService({ mileageOf, hasDemoSchedule }: Deps):
       const mileage = await mileageOf(vehicleId);
       return updateItem(vehicleId, itemId, (item) => {
         const interval = item.interval ?? { km: 10_000, months: 12 };
-        const next = last ? { km: last.km + interval.km, date: addMonths(last.date, interval.months) } : { km: mileage, date: todayIso() };
+        const next = last
+          ? { km: last.km + interval.km, date: last.date && interval.months ? addMonths(last.date, interval.months) : null }
+          : { km: mileage, date: todayIso() };
         return { ...item, last, next };
       });
     },
