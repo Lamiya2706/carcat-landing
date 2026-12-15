@@ -25,3 +25,12 @@ describe("AI car photo", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });
+
+describe("isReadableImage", () => {
+  it("turns down an empty file and one that isn't a picture", async () => {
+    const { isReadableImage } = await import("./readableImage");
+    expect(await isReadableImage(new Blob([], { type: "image/webp" }))).toBe(false);
+    expect(await isReadableImage(new Blob(['{"error":"x"}'], { type: "application/json" }))).toBe(false);
+    expect(await isReadableImage(new Blob(["img"], { type: "image/webp" }))).toBe(true);
+  });
+});

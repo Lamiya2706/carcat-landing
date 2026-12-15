@@ -1,5 +1,5 @@
 import { Box, Image, type ImageProps } from "@chakra-ui/react";
-import { useEffect } from "react";
+import { useState } from "react";
 import { CarIcon } from "../components/icons";
 import { useT } from "../i18n/LocaleContext";
 import { useObjectUrl } from "../shared/useObjectUrl";
@@ -23,16 +23,23 @@ type Props = Omit<ImageProps, "src"> & {
 export function CarPhoto({ vehicle, iconSize, loaderSize = iconSize * 1.4, ...image }: Props) {
   const t = useT();
   const pending = usePhotoPending(vehicle.id);
-  const photo = useCarPhoto(vehicle.id, pending);
+  // the address of a photo that failed to show; a new fetch gives a new address and another try
+  const [broken, setBroken] = useState<string>();
+  const photo = useCarPhoto(vehicle.id, pending || broken !== undefined);
   const url = useObjectUrl(photo.data);
+  const shown = url && url !== broken ? url : undefined;
 
-  useEffect(() => {
-    if (pending && photo.data) clearPhotoRequest(vehicle.id);
-  }, [pending, photo.data, vehicle.id]);
+  const loaded = () => {
+    setBroken(undefined);
+    if (pending) clearPhotoRequest(vehicle.id);
+  };
 
-  const src = url ?? vehicle.imageUrl;
-  if (src) return <Image src={src} objectFit="contain" {...image} />;
-  if (pending) return <PhotoLoader size={loaderSize} label={t("Your photo is being prepared")} />;
+  if (shown) return <Image src={shown} objectFit="contain" {...image} onLoad={loaded} onError={() => setBroken(shown)} />;
+  // while the photo is being made, or one came back that doesn't open: keep the animation and keep looking
+  if (pending || broken !== undefined) {
+    return <PhotoLoader size={loaderSize} label={t("Your photo is being prepared")} />;
+  }
+  if (vehicle.imageUrl) return <Image src={vehicle.imageUrl} objectFit="contain" {...image} />;
   return (
     <Box color="fg.placeholder">
       <CarIcon size={iconSize} />

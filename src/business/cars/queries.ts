@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { useEffect } from "react";
 import { useLocaleContext } from "../i18n/LocaleContext";
 import { clearPhotoRequest, markPhotoRequested, mayAskForPhoto } from "./photo/photoRequests";
+import { isReadableImage } from "./photo/readableImage";
 import type { NewSchedule, ScheduleChanges, VehicleSchedule } from "./schedule/types";
 import type { NewVehicle, Vehicle, VehicleQuery } from "./types";
 import { catalogService, scheduleService, vehicleService } from "./vehicleService";
@@ -120,7 +121,11 @@ export const useScheduleActions = (id: string) => ({
 export const useCarPhoto = (id: string, poll = false) =>
   useQuery({
     queryKey: carKeys.photo(id),
-    queryFn: () => vehicleService.getPhoto(id),
+    // a file that doesn't open as a picture is not the photo yet
+    queryFn: async () => {
+      const blob = await vehicleService.getPhoto(id);
+      return blob && (await isReadableImage(blob)) ? blob : null;
+    },
     staleTime: 5 * 60_000,
     refetchInterval: poll ? 10_000 : false,
   });
