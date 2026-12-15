@@ -3,6 +3,8 @@
  * until it expires or the person logs out. `token` is the API access token (15 minutes); the refresh
  * token (1 year) gets a new one, see refresh.ts.
  */
+import { forgetAllPhotos } from "../cars/photo/photoCache";
+
 export type Session = {
   /** API access token. */
   token: string;
@@ -45,6 +47,7 @@ export function saveSession(session: Session, now = Date.now()) {
 }
 
 export function clearSession() {
+  forgetAllPhotos();
   try {
     localStorage.removeItem(KEY);
   } catch {

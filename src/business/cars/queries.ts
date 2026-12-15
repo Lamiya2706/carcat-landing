@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { useEffect } from "react";
 import { useLocaleContext } from "../i18n/LocaleContext";
 import { clearPhotoRequest, markPhotoRequested, mayAskForPhoto } from "./photo/photoRequests";
+import { readCachedPhoto, rememberPhoto } from "./photo/photoCache";
 import { isReadableImage } from "./photo/readableImage";
 import type { NewSchedule, ScheduleChanges, VehicleSchedule } from "./schedule/types";
 import { moveId } from "./order/carOrder";
@@ -19,6 +20,8 @@ export const carKeys = {
   detail: (id: string) => [...carKeys.all, "detail", id] as const,
   schedule: (id: string) => [...carKeys.all, "schedule", id] as const,
   photo: (id: string) => [...carKeys.all, "photo", id] as const,
+  /** The copy of the photo kept in this browser (Cache Storage). */
+  keptPhoto: (id: string) => [...carKeys.all, "keptPhoto", id] as const,
   vin: (vin: string) => [...carKeys.all, "vin", vin] as const,
   makes: () => ["catalog", "makes"] as const,
   models: (make: string) => ["catalog", "models", make] as const,
@@ -136,20 +139,34 @@ export const useScheduleActions = (id: string) => ({
 });
 
 /**
- * The car's photo, or null. While `poll` is on (a new photo was just asked for) it is fetched again every
- * 5 seconds, so the new one shows up when it is ready.
+ * The car's photo (stale-while-revalidate): the copy kept in this browser shows at once, while the backend's
+ * is fetched and then replaces it (and the kept copy). While `poll` is on (a new photo was just asked for)
+ * the backend is asked again every 5 seconds, so the new one shows up when it is ready.
  */
-export const useCarPhoto = (id: string, poll = false) =>
-  useQuery({
+export function useCarPhoto(id: string, poll = false) {
+  const kept = useQuery({ queryKey: carKeys.keptPhoto(id), queryFn: () => readCachedPhoto(id), staleTime: Infinity });
+  const live = useQuery({
     queryKey: carKeys.photo(id),
     // a file that doesn't open as a picture is not the photo yet
     queryFn: async () => {
-      const blob = await vehicleService.getPhoto(id);
-      return blob && (await isReadableImage(blob)) ? blob : null;
+      const fetched = await vehicleService.getPhoto(id);
+      const blob = fetched && (await isReadableImage(fetched)) ? fetched : null;
+      await rememberPhoto(id, blob);
+      return blob;
     },
     staleTime: 5 * 60_000,
     refetchInterval: poll ? 5_000 : false,
   });
+  const data = live.data !== undefined ? live.data : (kept.data ?? undefined);
+  return {
+    /** The photo, null when the car has none, undefined while not known yet. */
+    data,
+    /** Nothing to show yet: no kept copy and the backend hasn't answered (the skeleton shows). */
+    isPending: data === undefined && (live.isPending || kept.isPending),
+    /** The backend said this car has no photo. */
+    missing: live.isSuccess && live.data === null,
+  };
+}
 
 export const useGenerateCarPhoto = (id: string) => useMutation({ mutationFn: () => vehicleService.generatePhoto(id) });
 
@@ -158,9 +175,8 @@ export const useGenerateCarPhoto = (id: string) => useMutation({ mutationFn: () 
  * and not again for a while. CarPhoto then shows the waiting animation until the photo is there.
  */
 export function useAutoCarPhoto(id: string) {
-  const photo = useCarPhoto(id);
+  const { missing } = useCarPhoto(id);
   const generate = useGenerateCarPhoto(id);
-  const missing = photo.isSuccess && photo.data === null;
   useEffect(() => {
     if (!missing || !mayAskForPhoto(id)) return;
     markPhotoRequested(id);
