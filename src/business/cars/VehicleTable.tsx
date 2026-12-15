@@ -159,10 +159,12 @@ function VehicleRow({ vehicle: v, href, sortable }: { vehicle: Vehicle; href: st
         variant="ghost"
         px="0"
         h="40px"
-        gap="8px"
+        gap="4px"
         textStyle="prM.semibold"
         color="fg.primary"
-        _hover={{ bg: "transparent", textDecoration: "underline", textUnderlineOffset: "4px" }}
+        // text and arrow act as one: the arrow nudges right on hover (an underline covered only the text)
+        css={{ "& svg": { transition: "transform .2s" } }}
+        _hover={{ bg: "transparent", "& svg": { transform: "translateX(3px)" } }}
       >
         <a href={href} aria-label={`${t("View details")}: ${v.make} ${v.model}, ${v.plate}`}>
           {t("View details")}
