@@ -33,9 +33,18 @@ describe("MaintenancePage", () => {
     const user = userEvent.setup();
     renderBusiness(<MaintenancePage />);
     await user.click(await screen.findByRole("button", { name: /Choose a car/ }));
-    const item = await screen.findByRole("menuitemradio", { name: /24-RT-003/ });
+    const item = await screen.findByRole("option", { name: /24-RT-003/ });
     await user.click(item);
     await waitFor(() => expect(card("24-RT-003")).toHaveAttribute("aria-pressed", "true"));
+  });
+
+  it("filters the car menu by model or plate", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<MaintenancePage />);
+    await user.click(await screen.findByRole("button", { name: /Choose a car/ }));
+    await user.type(await screen.findByRole("searchbox", { name: "Search by model or plate" }), "24rt");
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
+    expect(screen.getByRole("option", { name: /24-RT-003/ })).toBeInTheDocument();
   });
 
   it("opens on the car named in the address", async () => {

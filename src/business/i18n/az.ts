@@ -137,6 +137,8 @@ export const AZ: Record<string, string> = {
   "Choose the make first": "Əvvəlcə markanı seçin",
   "Select an option": "Seçim edin",
   "Close": "Bağla",
+  "Select a vehicle": "Avtomobil seçin",
+  "Search by model or plate": "Model və ya nömrə ilə axtarın",
   "Search": "Axtar",
   "No results found": "Nəticə tapılmadı",
   "Try a different search term": "Başqa söz ilə axtarın",

@@ -34,7 +34,7 @@ export function ServiceProgressBar({ progress }: { progress: ServiceProgress }) 
         {Array.from({ length: SEGMENTS }, (_, i) => {
           const fill = Math.min(1, Math.max(0, progress.left * SEGMENTS - i));
           return (
-            <Box key={i} flex="1" h="5px" borderRadius="2px" bg="surface.secondary" overflow="hidden">
+            <Box key={i} data-track="" flex="1" h="5px" borderRadius="2px" bg="surface.secondary" transition="background-color 150ms" overflow="hidden">
               {fill > 0 && <Box h="full" w={`${fill * 100}%`} bg={color} borderRadius="2px" />}
             </Box>
           );

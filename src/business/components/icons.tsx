@@ -342,3 +342,10 @@ export const SortIcon = (p: IconProps) => (
     <path d="m8 9 4-4 4 4M8 15l4 4 4-4" />
   </Svg>
 );
+
+/** "arrow-left" from the Figma icon set (Arrow · Linear). */
+export const ArrowLeftLinearIcon = (p: IconProps) => (
+  <Svg strokeWidth={1.5} {...p}>
+    <path d="M15 19.92 8.48 13.4c-.77-.77-.77-2.03 0-2.8L15 4.08" />
+  </Svg>
+);

@@ -143,7 +143,8 @@ export function ScheduleTable({
                 ref={flip(item.id)}
                 bg="transparent"
                 cursor={item.editable ? "pointer" : undefined}
-                _hover={item.editable ? { bg: "surface.secondary" } : undefined}
+                // the empty bar dashes share the hover colour, so they darken to stay visible
+                _hover={item.editable ? { bg: "surface.secondary", "& [data-track]": { bg: "surface.fieldHover" } } : undefined}
                 // clicking the row edits the service (or adds its schedule); its buttons and menu keep their own action
                 onClick={(e) => {
                   if (item.editable && !(e.target as HTMLElement).closest("a, button, [role=menu], [role=menuitem]")) onAction(item.id, scheduled ? "edit" : "add");

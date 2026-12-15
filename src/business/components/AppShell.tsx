@@ -1,4 +1,6 @@
-import { Box, Drawer, Flex, Portal, useBreakpointValue } from "@chakra-ui/react";
+import { Box, chakra, Drawer, Flex, Portal } from "@chakra-ui/react";
+import { useT } from "../i18n/LocaleContext";
+import { ArrowLeftLinearIcon } from "./icons";
 import { useState, type ReactNode } from "react";
 import { useAccount } from "../session/useAccount";
 import { useProfilePhoto } from "../settings/queries";
@@ -10,6 +12,44 @@ import { WorkspaceHeader } from "./WorkspaceHeader";
 const SIDEBAR_WIDTH = "224px";
 const RAIL_WIDTH = "80px";
 const COLLAPSED_KEY = "ccb-sidebar-collapsed";
+const GLIDE = "300ms cubic-bezier(.22,.9,.24,1)";
+
+/** Round « / » on the sidebar's right edge, level with the logo (Lamiya's reference, icon from the Figma set). */
+function RailToggle({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const t = useT();
+  const label = collapsed ? t("Expand menu") : t("Collapse menu");
+  return (
+    <chakra.button
+      type="button"
+      onClick={onToggle}
+      aria-label={label}
+      title={label}
+      aria-expanded={!collapsed}
+      position="absolute"
+      top="44px"
+      right="-14px"
+      w="28px"
+      h="28px"
+      display="flex"
+      alignItems="center"
+      justifyContent="center"
+      borderRadius="full"
+      bg="surface.primary"
+      borderWidth="1px"
+      borderColor="border.secondary"
+      boxShadow="0 2px 8px rgba(18,18,18,.08)"
+      color="fg.secondary"
+      cursor="pointer"
+      transition="color .2s, background-color .2s"
+      _hover={{ color: "fg.primary", bg: "surface.secondary" }}
+      _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px" }}
+    >
+      <Box as="span" display="flex" transition={`transform ${GLIDE}`} transform={collapsed ? "rotate(180deg)" : undefined}>
+        <ArrowLeftLinearIcon size={14} />
+      </Box>
+    </chakra.button>
+  );
+}
 
 const readCollapsed = () => {
   try {
@@ -27,11 +67,10 @@ export function AppShell({ current, trail, children }: Props) {
   // the company's photo from the backend; without one the header shows initials
   const photoUrl = useObjectUrl(useProfilePhoto().data);
   const [menuOpen, setMenuOpen] = useState(false);
-  // wide screens: the sidebar folds to an icon rail and back (remembered in this browser); narrow ones use a drawer
-  const wide = useBreakpointValue({ base: false, lg: true }) ?? false;
+  // wide screens: the round « button on the sidebar's edge folds it to an icon rail and back (remembered in
+  // this browser); narrow screens open it as a drawer from the header's menu button
   const [collapsed, setCollapsed] = useState(readCollapsed);
-  const toggleMenu = () => {
-    if (!wide) return setMenuOpen(true);
+  const toggleRail = () => {
     const next = !collapsed;
     setCollapsed(next);
     try {
@@ -44,18 +83,11 @@ export function AppShell({ current, trail, children }: Props) {
 
   return (
     <Flex minH="100vh" bg="bg.page">
-      <Box
-        as="aside"
-        w={collapsed ? RAIL_WIDTH : SIDEBAR_WIDTH}
-        flexShrink={0}
-        display={{ base: "none", lg: "block" }}
-        position="sticky"
-        top={0}
-        h="100vh"
-        overflow="hidden"
-        transition="width 300ms cubic-bezier(.22,.9,.24,1)"
-      >
-        {sidebar(collapsed)}
+      <Box flexShrink={0} display={{ base: "none", lg: "block" }} position="sticky" top={0} h="100vh" zIndex={2}>
+        <Box as="aside" w={collapsed ? RAIL_WIDTH : SIDEBAR_WIDTH} h="full" overflow="hidden" transition={`width ${GLIDE}`}>
+          {sidebar(collapsed)}
+        </Box>
+        <RailToggle collapsed={collapsed} onToggle={toggleRail} />
       </Box>
       <Drawer.Root open={menuOpen} onOpenChange={(e) => setMenuOpen(e.open)} placement="start">
         <Portal>
@@ -75,7 +107,7 @@ export function AppShell({ current, trail, children }: Props) {
         </Portal>
       </Drawer.Root>
       <Flex direction="column" flex="1" minW={0}>
-        <WorkspaceHeader trail={trail} account={account && { ...account, avatarUrl: photoUrl }} onOpenMenu={toggleMenu} sidebarCollapsed={wide ? collapsed : undefined} />
+        <WorkspaceHeader trail={trail} account={account && { ...account, avatarUrl: photoUrl }} onOpenMenu={() => setMenuOpen(true)} />
         <Box as="main" flex="1" display="flex" flexDirection="column" px={{ base: "16px", md: "40px" }} pt="28px" pb="40px">
           {children}
         </Box>
