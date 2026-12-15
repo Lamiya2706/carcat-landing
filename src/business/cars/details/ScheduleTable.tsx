@@ -138,7 +138,17 @@ export function ScheduleTable({
             const lastRow = i === items.length - 1 || items[i + 1]?.hidden;
             const border = lastRow ? { borderBottomWidth: 0 } : {};
             return (
-              <Table.Row key={item.id} ref={flip(item.id)} bg="transparent">
+              <Table.Row
+                key={item.id}
+                ref={flip(item.id)}
+                bg="transparent"
+                cursor={item.editable ? "pointer" : undefined}
+                _hover={item.editable ? { bg: "surface.secondary" } : undefined}
+                // clicking the row edits the service (or adds its schedule); its buttons and menu keep their own action
+                onClick={(e) => {
+                  if (item.editable && !(e.target as HTMLElement).closest("a, button, [role=menu], [role=menuitem]")) onAction(item.id, scheduled ? "edit" : "add");
+                }}
+              >
                 <Table.Cell {...cell} {...border} pl="18px">
                   {name}
                 </Table.Cell>

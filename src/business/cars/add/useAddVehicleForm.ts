@@ -3,7 +3,7 @@ import { useWatch } from "react-hook-form";
 import { findByName, matchLabel } from "../options";
 import { EMPTY_VALUES, formFieldFor, SPECIAL_VIN, STANDARD_VIN, type VehicleFormValues } from "../form/schema";
 import { useVehicleForm, type VehicleForm } from "../form/useVehicleForm";
-import { useAddVehicle, useVinCheck } from "../queries";
+import { requestPhotoFor, useAddVehicle, useVinCheck } from "../queries";
 import type { Vehicle, VinDetails } from "../types";
 
 /** Puts what the VIN check found into the fields the person has not filled in yet. */
@@ -52,7 +52,11 @@ export function useAddVehicleForm() {
     if (result && !result.ok) return form.setError("vin", { type: "server", message: result.error }, { shouldFocus: true });
     try {
       const saved = await addVehicle.mutateAsync(input);
-      if (saved.ok) return setAdded(saved.vehicle);
+      if (saved.ok) {
+        // the AI photo is made in the background; the car's card shows the waiting animation meanwhile
+        requestPhotoFor(saved.vehicle.id);
+        return setAdded(saved.vehicle);
+      }
       const field = formFieldFor(saved.field);
       if (field) form.setError(field, { message: saved.error }, { shouldFocus: true });
       else setFormError(saved.error);

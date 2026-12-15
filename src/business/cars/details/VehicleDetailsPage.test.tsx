@@ -51,6 +51,14 @@ describe("VehicleDetailsPage", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "More actions: Fuel filter" })).toBeInTheDocument());
   });
 
+  it("opens Edit schedule when a service row is clicked", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<VehicleDetailsPage />);
+    await user.click(await screen.findByText("Brake pads"));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Edit schedule")).toBeInTheDocument();
+  });
+
   it("recalculates the schedule", async () => {
     const user = userEvent.setup();
     renderBusiness(<VehicleDetailsPage />);

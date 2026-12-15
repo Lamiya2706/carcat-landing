@@ -1,5 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { useLocaleContext } from "../i18n/LocaleContext";
+import { clearPhotoRequest, markPhotoRequested, mayAskForPhoto } from "./photo/photoRequests";
 import type { NewSchedule, ScheduleChanges, VehicleSchedule } from "./schedule/types";
 import type { NewVehicle, Vehicle, VehicleQuery } from "./types";
 import { catalogService, scheduleService, vehicleService } from "./vehicleService";
@@ -124,3 +126,25 @@ export const useCarPhoto = (id: string, poll = false) =>
   });
 
 export const useGenerateCarPhoto = (id: string) => useMutation({ mutationFn: () => vehicleService.generatePhoto(id) });
+
+/**
+ * Asks for an AI photo of a car that has none, without a button: once its photo is known to be missing,
+ * and not again for a while. CarPhoto then shows the waiting animation until the photo is there.
+ */
+export function useAutoCarPhoto(id: string) {
+  const photo = useCarPhoto(id);
+  const generate = useGenerateCarPhoto(id);
+  const missing = photo.isSuccess && photo.data === null;
+  useEffect(() => {
+    if (!missing || !mayAskForPhoto(id)) return;
+    markPhotoRequested(id);
+    generate.mutate(undefined, { onError: () => clearPhotoRequest(id) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per car, when its photo turns out missing
+  }, [missing, id]);
+}
+
+/** Right after a car is added: ask for its photo straight away. */
+export function requestPhotoFor(id: string) {
+  markPhotoRequested(id);
+  vehicleService.generatePhoto(id).catch(() => clearPhotoRequest(id));
+}

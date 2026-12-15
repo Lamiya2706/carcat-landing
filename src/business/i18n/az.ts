@@ -444,8 +444,6 @@ export const AZ: Record<string, string> = {
   "Calculate schedule": "Cədvəli hesabla",
   "The last service was entered by a service centre and can't be changed.": "Son xidmət servis mərkəzi tərəfindən daxil edildiyi üçün dəyişdirilə bilməz.",
   "Your photo is being prepared": "Şəkiliniz hazırlanır",
-  "New AI photo": "Yeni AI şəkli",
-  "Make an AI photo": "AI şəkli yarat",
   "The photo was removed.": "Şəkil silindi.",
   "Undo photo change": "Şəkil dəyişikliyini ləğv et",
   "Remove photo": "Şəkli sil",

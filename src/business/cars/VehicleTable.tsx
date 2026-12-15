@@ -53,7 +53,17 @@ export function VehicleTable({ vehicles, detailsHref, busy }: Props) {
         </Table.Header>
         <Table.Body>
           {vehicles.map((v) => (
-            <Table.Row key={v.id} bg="transparent" _hover={{ bg: "surface.secondary" }} transition="background-color .15s">
+            <Table.Row
+              key={v.id}
+              bg="transparent"
+              cursor="pointer"
+              _hover={{ bg: "surface.secondary" }}
+              transition="background-color .15s"
+              // the whole row opens the car; its own buttons and links (copy VIN, View details) keep their action
+              onClick={(e) => {
+                if (!(e.target as HTMLElement).closest("a, button, input")) location.assign(detailsHref(v));
+              }}
+            >
               <Table.Cell {...cellPadding} borderColor="border.secondary" color="fg.secondary" textAlign="center">
                 <DragIcon size={20} />
               </Table.Cell>

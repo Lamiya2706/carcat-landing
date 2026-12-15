@@ -104,8 +104,9 @@ send the token, `phoneNumber` and `Accept-Language`, but not `X-Business-User-Id
   (`maintenanceMapping.ts`); names come in az/en/ru. Edits send the panel's language, so refusals (e.g. a service centre's locked
   last service, 409) read right. Add schedule works the next service out from the line's interval. Hide is kept in this browser
   (localStorage `ccb-hidden-schedule`); the API has no delete or drivetrain, so those actions are gone.
-- Car photo (`CarPhoto.tsx`): the AI photo is fetched with the token as a file; "Make an AI photo" queues one and the card looks
-  for it every 10 s for 3 minutes.
+- Car photo (`CarPhoto.tsx`, `photo/`): the AI photo is fetched with the token as a file. There is no button: a photo is asked
+  for right after a car is added, and when a car's details open and it has none (at most every 30 min per car). While it is
+  being made, every card of that car shows the dot ripple (Figma 7482:35904) and looks for it every 10 s for up to 3 minutes.
 - Profile photo (`settings/profilePhotoService.ts`): Settings › Profile uploads it on Save (multipart `file`) and can remove it;
   the header shows it too.
 
