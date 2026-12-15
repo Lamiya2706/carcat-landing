@@ -335,3 +335,10 @@ export const RefreshIcon = (p: IconProps) => (
     <path d="M4 3.5v4h4M20 20.5v-4h-4" />
   </Svg>
 );
+
+/** ⇅ for a column that can be sorted but isn't. */
+export const SortIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m8 9 4-4 4 4M8 15l4 4 4-4" />
+  </Svg>
+);

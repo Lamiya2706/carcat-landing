@@ -3,7 +3,7 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDownIcon, ChevronRightIcon, DragIcon } from "../components/icons";
+import { ChevronDownIcon, ChevronRightIcon, DragIcon, SortIcon } from "../components/icons";
 import { useLocaleContext } from "../i18n/LocaleContext";
 import { CarPhoto } from "./CarPhoto";
 import { CopyVin } from "./CopyVin";
@@ -204,9 +204,16 @@ function SortHeader({ label, sort, onSort }: { label: string; sort?: MileageSort
       _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", borderRadius: "4px" }}
     >
       {label}
-      <Box as="span" display="flex" opacity={sort ? 1 : 0.5} transition="transform .2s" transform={sort === "mileageAsc" ? "rotate(180deg)" : undefined}>
-        <ChevronDownIcon size={16} />
-      </Box>
+      {/* ⇅ while unsorted, then an arrow for the direction */}
+      {sort ? (
+        <Box as="span" display="flex" transition="transform .2s" transform={sort === "mileageAsc" ? "rotate(180deg)" : undefined}>
+          <ChevronDownIcon size={16} />
+        </Box>
+      ) : (
+        <Box as="span" display="flex" opacity={0.6}>
+          <SortIcon size={16} />
+        </Box>
+      )}
     </chakra.button>
   );
 }

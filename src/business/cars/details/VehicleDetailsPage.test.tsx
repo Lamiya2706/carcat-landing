@@ -35,7 +35,8 @@ describe("VehicleDetailsPage", () => {
     const user = userEvent.setup();
     renderBusiness(<VehicleDetailsPage />);
     await user.click(await screen.findByRole("button", { name: "Show details" }));
-    await user.click(await screen.findByRole("button", { name: "Hide: Battery" }));
+    await user.click(await screen.findByRole("button", { name: "More actions: Battery" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Hide" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Show details" })).toBeInTheDocument());
   });
 
@@ -46,7 +47,7 @@ describe("VehicleDetailsPage", () => {
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByText("Never serviced"));
     await user.click(within(dialog).getByRole("button", { name: "Add" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Edit details: Fuel filter" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("button", { name: "More actions: Fuel filter" })).toBeInTheDocument());
   });
 
   it("opens Edit schedule when a service row is clicked", async () => {
@@ -71,7 +72,7 @@ describe("VehicleDetailsPage", () => {
     const user = userEvent.setup();
     renderBusiness(<VehicleDetailsPage />);
     await user.click(await screen.findByRole("button", { name: /^Edit: Year/ }));
-    await user.click(await screen.findByRole("option", { name: "2015" }));
+    await user.selectOptions(await screen.findByRole("combobox", { name: "Year" }), "2015");
     expect(await screen.findByRole("button", { name: "Edit: Year, 2015" }, { timeout: 4000 })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /^Edit: Current mileage/ }));

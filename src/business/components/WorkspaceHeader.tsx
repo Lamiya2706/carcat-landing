@@ -11,6 +11,8 @@ type Props = {
   trail: string[];
   account: Account | null;
   onOpenMenu: () => void;
+  /** Wide screens: whether the sidebar is folded to icons (the button says what it will do). */
+  sidebarCollapsed?: boolean;
 };
 
 const logOut = () => {
@@ -19,15 +21,16 @@ const logOut = () => {
 };
 
 /** Top bar of the workspace: breadcrumb on the left, account on the right (Figma: Workspace header, 76px). */
-export function WorkspaceHeader({ trail, account, onOpenMenu }: Props) {
+export function WorkspaceHeader({ trail, account, onOpenMenu, sidebarCollapsed }: Props) {
   const t = useT();
   return (
     <Flex as="header" h="76px" px={{ base: "16px", md: "40px" }} bg="surface.primary" align="center" justify="space-between" gap="16px">
       <Flex align="center" gap="8px" minW={0}>
         <IconButton
-          aria-label={t("Open menu")}
+          aria-label={sidebarCollapsed === undefined ? t("Open menu") : sidebarCollapsed ? t("Expand menu") : t("Collapse menu")}
+          aria-expanded={sidebarCollapsed === undefined ? undefined : !sidebarCollapsed}
           variant="ghost"
-          display={{ base: "inline-flex", lg: "none" }}
+          ml={{ base: 0, md: "-12px" }}
           onClick={onOpenMenu}
           color="fg.primary"
         >

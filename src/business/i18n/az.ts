@@ -284,6 +284,8 @@ export const AZ: Record<string, string> = {
   "Discount:": "Endirim:",
   "Total:": "Cəmi:",
   "Hide details": "Detalları gizlət",
+  "Collapse menu": "Menyunu yığ",
+  "Expand menu": "Menyunu aç",
   "highest first": "çoxdan aza",
   "lowest first": "azdan çoxa",
   "not sorted": "sıralanmayıb",

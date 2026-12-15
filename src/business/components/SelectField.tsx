@@ -29,10 +29,6 @@ type Props = {
   icon?: ReactNode;
   /** false inside a dialog: the list opens in place so the dialog keeps focus. */
   portalled?: boolean;
-  /** Opens the list as soon as the field shows (in-place editing). */
-  defaultOpen?: boolean;
-  /** Called each time the list closes, whether or not an option was picked. */
-  onClose?: () => void;
 };
 
 /**
@@ -40,7 +36,7 @@ type Props = {
  * Keyboard: Enter/Space/↓ opens, ↑↓ Home End move, Enter picks, Esc closes; typing filters when searchable.
  */
 export const SelectField = forwardRef<HTMLButtonElement, Props>(function SelectField(
-  { id: fieldId, label, value, onChange, options, searchable, variant = "white", disabled, error, emptyText, icon, portalled = true, defaultOpen = false, onClose },
+  { id: fieldId, label, value, onChange, options, searchable, variant = "white", disabled, error, emptyText, icon, portalled = true },
   ref,
 ) {
   const t = useT();
@@ -48,13 +44,7 @@ export const SelectField = forwardRef<HTMLButtonElement, Props>(function SelectF
   const labelId = `${id}-label`;
   const listId = `${id}-list`;
   const messageId = `${id}-message`;
-  const [open, setOpen] = useState(defaultOpen);
-  const wasOpen = useRef(open);
-  useEffect(() => {
-    if (wasOpen.current && !open) onClose?.();
-    wasOpen.current = open;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on open → closed
-  }, [open]);
+  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const searchRef = useRef<HTMLInputElement>(null);
