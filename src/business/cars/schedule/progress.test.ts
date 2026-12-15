@@ -30,10 +30,20 @@ describe("serviceProgress", () => {
     expect(serviceProgress(item({ km: 100, date: today }, { km: 200, date: "2030-01-01" }), 50, today).left).toBe(1);
   });
 
-  it("shows the backend's share used when it sends one", () => {
-    const p = serviceProgress(item({ km: 40_000, date: "2026-06-01" }, { km: 50_000, date: "2027-06-01" }, 0.4), 44_000, today);
-    expect(percentLeft(p.left)).toBe(60);
+  it("works it out from the car's mileage even when the backend sends a share", () => {
+    const p = serviceProgress(item({ km: 0, date: "2018-01-01" }, { km: 10_000, date: "2019-01-01" }, 0), 128_565, today);
+    expect(p.left).toBe(0);
+    expect(p.tone).toBe("error");
+  });
+
+  it("uses the backend's share when there is no last service", () => {
+    expect(percentLeft(serviceProgress(item(null, { km: 50_000, date: null }, 0.4), 0, today).left)).toBe(60);
     expect(serviceProgress(item(null, null, 0.4), 0, today).left).toBe(0);
+  });
+
+  it("goes by distance alone for a service without dates", () => {
+    const p = serviceProgress(item({ km: 40_000, date: null }, { km: 50_000, date: null }), 44_000, today);
+    expect(percentLeft(p.left)).toBe(60);
   });
 
   it("counts not scheduled and never serviced items as due", () => {
