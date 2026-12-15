@@ -106,7 +106,7 @@ send the token, `phoneNumber` and `Accept-Language`, but not `X-Business-User-Id
   (localStorage `ccb-hidden-schedule`); the API has no delete or drivetrain, so those actions are gone.
 - Car photo (`CarPhoto.tsx`, `photo/`): the AI photo is fetched with the token as a file. There is no button: a photo is asked
   for right after a car is added, and when a car's details open and it has none (at most every 30 min per car). While it is
-  being made, every card of that car shows the dot ripple (Figma 7482:35904) and looks for it every 10 s for up to 3 minutes.
+  being made, every card of that car shows the dot ripple (Figma 7482:35904) and looks for it every 5 s for up to 3 minutes.
 - Profile photo (`settings/profilePhotoService.ts`): Settings › Profile uploads it on Save (multipart `file`) and can remove it;
   the header shows it too.
 

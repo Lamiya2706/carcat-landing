@@ -18,7 +18,7 @@ type Props = Omit<ImageProps, "src"> & {
 
 /**
  * The car's AI photo from the backend; while one is being made, the dot animation (and a look for it every
- * 10 seconds); else its bundled picture; else a car icon.
+ * 5 seconds); else its bundled picture; else a car icon.
  */
 export function CarPhoto({ vehicle, iconSize, loaderSize = iconSize * 1.4, ...image }: Props) {
   const t = useT();

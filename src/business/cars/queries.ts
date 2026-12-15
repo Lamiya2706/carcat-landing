@@ -116,7 +116,7 @@ export const useScheduleActions = (id: string) => ({
 
 /**
  * The car's photo, or null. While `poll` is on (a new photo was just asked for) it is fetched again every
- * 10 seconds, so the new one shows up when it is ready.
+ * 5 seconds, so the new one shows up when it is ready.
  */
 export const useCarPhoto = (id: string, poll = false) =>
   useQuery({
@@ -127,7 +127,7 @@ export const useCarPhoto = (id: string, poll = false) =>
       return blob && (await isReadableImage(blob)) ? blob : null;
     },
     staleTime: 5 * 60_000,
-    refetchInterval: poll ? 10_000 : false,
+    refetchInterval: poll ? 5_000 : false,
   });
 
 export const useGenerateCarPhoto = (id: string) => useMutation({ mutationFn: () => vehicleService.generatePhoto(id) });
