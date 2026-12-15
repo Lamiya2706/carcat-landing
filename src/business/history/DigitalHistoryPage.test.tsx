@@ -20,19 +20,18 @@ describe("DigitalHistoryPage", () => {
     expect(within(visits[0]).getAllByText("524 ₼")).toHaveLength(2);
   });
 
-  it("keeps one visit open: opening an older one closes the newest", async () => {
+  it("chooses one visit at a time and shows its invoice", async () => {
     const user = userEvent.setup();
     renderBusiness(<DigitalHistoryPage />);
-    const visits = await screen.findAllByRole("article");
-    const article = (i: number) => screen.getByRole("article", { name: visits[i].getAttribute("aria-label")! });
-    const toggleOf = (i: number) => within(article(i)).getByRole("button", { name: /details/ });
-    expect(toggleOf(0)).toHaveAttribute("aria-expanded", "true");
-    expect(toggleOf(3)).toHaveAttribute("aria-expanded", "false");
-    await user.click(toggleOf(3));
-    expect(toggleOf(3)).toHaveAttribute("aria-expanded", "true");
-    expect(toggleOf(0)).toHaveAttribute("aria-expanded", "false");
-    await user.click(toggleOf(3));
-    expect(visits.every((_, i) => toggleOf(i).getAttribute("aria-expanded") === "false")).toBe(true);
+    const radios = await screen.findAllByRole("radio");
+    expect(radios[0]).toHaveAttribute("aria-checked", "true");
+    expect(radios[3]).toHaveAttribute("aria-checked", "false");
+    await user.click(radios[3]);
+    expect(radios[3]).toHaveAttribute("aria-checked", "true");
+    expect(radios[0]).toHaveAttribute("aria-checked", "false");
+    const visits = screen.getAllByRole("article");
+    expect(within(visits[3]).getByText("Total:")).toBeInTheDocument();
+    expect(within(visits[0]).queryByText("Total:")).not.toBeInTheDocument();
   });
 
   it("shows the empty state for a car without services, with sharing turned off", async () => {

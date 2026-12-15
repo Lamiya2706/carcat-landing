@@ -2,6 +2,7 @@ import { Box, chakra, Flex, Image } from "@chakra-ui/react";
 import photo from "../../assets/business-auth.webp";
 import { BusinessLogo } from "../components/BusinessLogo";
 import { LanguageSwitch } from "../components/LanguageSwitch";
+import { Sponsors } from "./Sponsors";
 import { DoneStep } from "./steps/DoneStep";
 import { ForgotStep } from "./steps/ForgotStep";
 import { PasswordStep } from "./steps/PasswordStep";
@@ -30,7 +31,7 @@ function CurrentStep({ flow }: { flow: AuthFlow }) {
   }
 }
 
-/** /business/login/ and /business/signup/: the form card with the photo on the right. */
+/** /business/login/ and /business/signup/: the form card with the photo on the right, and the sponsors below. */
 export function AuthPage({ initialTab }: { initialTab: AuthTab }) {
   const flow = useAuthFlow(initialTab);
   const stepKey = flow.step === "login" || flow.step === "signup" ? "tabs" : flow.step;
@@ -41,7 +42,7 @@ export function AuthPage({ initialTab }: { initialTab: AuthTab }) {
         <BusinessLogo />
         <LanguageSwitch />
       </Flex>
-      <Flex as="main" flex="1" align={{ base: "flex-start", md: "center" }} justify="center" px={{ base: "16px", md: "24px" }} pt={{ base: "8px", md: "24px" }} pb={{ base: "40px", md: "64px" }}>
+      <Flex as="main" flex="1" direction="column" gap="24px" align="center" justify={{ base: "flex-start", md: "center" }} px={{ base: "16px", md: "24px" }} pt={{ base: "8px", md: "24px" }} pb={{ base: "40px", md: "64px" }}>
         <Flex
           position="relative"
           gap="24px"
@@ -71,6 +72,7 @@ export function AuthPage({ initialTab }: { initialTab: AuthTab }) {
             <Image src={photo} alt="" w="full" h="full" objectFit="cover" />
           </Box>
         </Flex>
+        <Sponsors />
       </Flex>
     </Flex>
   );

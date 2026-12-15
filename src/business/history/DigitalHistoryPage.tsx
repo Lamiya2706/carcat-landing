@@ -5,44 +5,48 @@ import type { Vehicle } from "../cars/types";
 import { SecondaryButton } from "../components/SecondaryButton";
 import { toaster } from "../components/toaster";
 import { useT } from "../i18n/LocaleContext";
-import { historyColumns } from "./columns";
-import { useFlipAnimation } from "../shared/useFlipAnimation";
 import { HistoryOverview } from "./HistoryOverview";
 import { NoServiceHistory } from "./NoServiceHistory";
 import { useServiceVisits } from "./queries";
-import { ServiceVisitCard } from "./ServiceVisitCard";
+import { ServiceVisitCard, VisitFacts, VisitTitle } from "./ServiceVisitCard";
 import { ShareHistoryDialog } from "./ShareHistoryDialog";
 import { historySummary } from "./totals";
+import type { ServiceVisit } from "./types";
+import { VisitInvoice } from "./VisitInvoice";
+
+/** The fade at the bottom of the scrolling visit list, and a thin scrollbar (Figma: the bar between the columns). */
+const listFade = {
+  maskImage: "linear-gradient(to bottom, black calc(100% - 40px), transparent)",
+  scrollbarWidth: "thin",
+  scrollbarColor: "var(--chakra-colors-border-secondary) transparent",
+} as const;
+
+/** The chosen visit beside the list on wide screens: title, facts and the invoice; it fades in on each change. */
+function VisitPanel({ visit }: { visit: ServiceVisit }) {
+  const t = useT();
+  return (
+    <Box as="section" aria-label={t("Visit details")} flex="1" minW={0} position="sticky" top="24px" bg="surface.primary" borderRadius="card" p="24px">
+      <Stack key={visit.id} gap="16px" animation="fade-in 0.3s ease-out">
+        <VisitTitle visit={visit} />
+        <VisitFacts visit={visit} />
+        <VisitInvoice visit={visit} />
+      </Stack>
+    </Box>
+  );
+}
 
 /** Overview, visits and sharing for one car. Remounted when the car changes. */
 function CarHistory({ vehicle }: { vehicle: Vehicle }) {
   const t = useT();
   const visits = useServiceVisits(vehicle.id);
-  /** The visit shown on the left (undefined: the newest) and whether it is open. */
+  /** The chosen visit; undefined: the newest. */
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
-  const [expanded, setExpanded] = useState(true);
   const [sharing, setSharing] = useState(false);
   const items = visits.data ?? [];
   const summary = historySummary(items);
-
-  // the newest visit starts open; opening another one closes it and, on wide screens, swaps it to the left
-  const currentId = selectedId ?? items[0]?.id ?? null;
-  const toggle = (id: string) => {
-    if (id === currentId) setExpanded((open) => !open);
-    else {
-      setSelectedId(id);
-      setExpanded(true);
-    }
-  };
-
-  const columnCount = useBreakpointValue({ base: 1, lg: 2 }) ?? 1;
-  const columns = historyColumns(items, currentId, columnCount);
-  const flip = useFlipAnimation();
-  const card = (v: (typeof items)[number]) => (
-    <Box key={v.id} ref={flip(v.id)}>
-      <ServiceVisitCard visit={v} open={expanded && currentId === v.id} onToggle={() => toggle(v.id)} />
-    </Box>
-  );
+  const selected = items.find((v) => v.id === selectedId) ?? items[0];
+  // wide screens show the chosen visit's invoice in a panel beside the list; narrow ones under its card
+  const sidePanel = useBreakpointValue({ base: false, lg: true }) ?? false;
 
   return (
     <>
@@ -70,11 +74,21 @@ function CarHistory({ vehicle }: { vehicle: Vehicle }) {
             {t("Service history")}
           </Text>
           <Flex gap="16px" align="flex-start">
-            {columns.map((column, i) => (
-              <Stack key={i} gap="16px" flex="1" minW={0}>
-                {column.map(card)}
-              </Stack>
-            ))}
+            <Stack
+              role="radiogroup"
+              aria-labelledby="visits-title"
+              gap="12px"
+              flex="1"
+              minW={0}
+              {...(sidePanel && { maxH: "min(960px, calc(100vh - 160px))", overflowY: "auto", pr: "12px", pb: "24px", css: listFade })}
+            >
+              {items.map((v) => (
+                <ServiceVisitCard key={v.id} visit={v} selected={v.id === selected?.id} onSelect={() => setSelectedId(v.id)}>
+                  {!sidePanel && v.id === selected?.id && <VisitInvoice visit={v} />}
+                </ServiceVisitCard>
+              ))}
+            </Stack>
+            {sidePanel && selected && <VisitPanel visit={selected} />}
           </Flex>
         </Stack>
       )}

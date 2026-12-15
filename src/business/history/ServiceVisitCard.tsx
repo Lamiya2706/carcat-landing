@@ -1,174 +1,123 @@
-import { Box, chakra, Collapsible, Flex, Grid, Image, Stack, Text } from "@chakra-ui/react";
-import { Fragment, useId, type ReactNode } from "react";
-import { ChevronDownIcon, ServicesIcon } from "../components/icons";
+import { Box, chakra, Flex, Grid, Image, Stack, Text } from "@chakra-ui/react";
+import type { ReactNode } from "react";
+import { ServicesIcon } from "../components/icons";
 import { useLocaleContext } from "../i18n/LocaleContext";
 import { formatDate, formatMileage } from "../cars/format";
-import { formatManat, visitSubtotal, visitTotal } from "./totals";
-import type { LineItem, ServiceVisit } from "./types";
+import { formatManat, visitTotal } from "./totals";
+import type { ServiceVisit } from "./types";
 
-type Props = { visit: ServiceVisit; open: boolean; onToggle: () => void };
-
-const Divider = () => <Box h="1px" bg="border.secondary" />;
-
-function Row({ label, value, labelColor = "fg.secondary" }: { label: ReactNode; value: string; labelColor?: string }) {
+/** Service center logo, name and an optional end slot (price, radio). */
+export function VisitTitle({ visit: v, end }: { visit: ServiceVisit; end?: ReactNode }) {
   return (
-    <Flex justify="space-between" gap="12px">
-      <Text textStyle="prS.regular" color={labelColor} minW={0}>
-        {label}
+    <Flex align="center" gap="12px">
+      <Flex w="44px" h="44px" flexShrink={0} borderRadius="8px" bg="surface.secondary" align="center" justify="center" overflow="hidden">
+        {v.center.logoUrl ? <Image src={v.center.logoUrl} alt="" w="40px" h="auto" objectFit="contain" /> : <ServicesIcon size={22} />}
+      </Flex>
+      <Text flex="1" minW={0} textStyle="prM.semibold" color="fg.primary" truncate>
+        {v.center.name}
       </Text>
-      <Text textStyle="prS.medium" color="fg.primary" flexShrink={0}>
-        {value}
-      </Text>
+      {end}
     </Flex>
   );
 }
 
-function Section({ title, items }: { title: string; items: LineItem[] }) {
+/** Date, time and mileage of a visit. */
+export function VisitFacts({ visit: v }: { visit: ServiceVisit }) {
+  const { t, lang } = useLocaleContext();
   return (
-    <Stack gap="2px">
-      <Text textStyle="prS.medium" color="fg.primary" pb="4px">
-        {title}
-      </Text>
-      <Stack gap="8px">
-        {items.map((item, i) => (
-          <Row key={`${item.name}-${i}`} label={item.name} value={formatManat(item.price)} />
-        ))}
-      </Stack>
-    </Stack>
+    <Grid as="dl" templateColumns="repeat(3, minmax(0, 1fr))" gap="12px">
+      {[
+        { label: t("Date"), value: formatDate(v.date, lang) },
+        { label: t("Time"), value: v.time },
+        { label: t("Mileage"), value: formatMileage(v.mileageKm, lang) },
+      ].map((fact) => (
+        <Stack key={fact.label} gap="2px" minW={0}>
+          <Text as="dt" textStyle="caption.regular" color="fg.secondary">
+            {fact.label}
+          </Text>
+          <Text as="dd" textStyle="prS.medium" color="fg.primary" truncate>
+            {fact.value}
+          </Text>
+        </Stack>
+      ))}
+    </Grid>
   );
 }
 
-/** One visit (Figma: Digital history card): center, price and date line; opens to the full invoice. */
-export function ServiceVisitCard({ visit: v, open, onToggle }: Props) {
-  const { t, lang } = useLocaleContext();
-  const contentId = useId();
-  const subtotal = visitSubtotal(v);
-  const total = visitTotal(v);
-
-  const sections = [
-    v.package && <Section title={t("Package")} items={[v.package]} />,
-    v.services.length > 0 && <Section title={t("Individual services")} items={v.services} />,
-    v.products.length > 0 && <Section title={t("Products")} items={v.products} />,
-    v.inspection && (
-      <Stack gap="8px">
-        <Flex justify="space-between" gap="12px">
-          <Text textStyle="prS.medium" color="fg.primary">
-            {t("Inspection & repair")}
-          </Text>
-          <Text textStyle="prS.medium" color="fg.primary">
-            {formatManat(v.inspection.price)}
-          </Text>
-        </Flex>
-        {v.inspection.note && (
-          <Box bg="surface.secondary" borderRadius="12px" px="16px" py="12px">
-            <Text textStyle="prS.regular" color="fg.primary" whiteSpace="pre-line">
-              {v.inspection.note}
-            </Text>
-          </Box>
-        )}
-      </Stack>
-    ),
-  ].filter(Boolean);
-
+function Radio({ checked }: { checked: boolean }) {
   return (
-    <Box as="article" aria-label={`${v.center.name}, ${formatDate(v.date, lang)}`} bg="surface.primary" borderRadius="card" p="24px">
-      <Collapsible.Root open={open}>
+    <Flex
+      as="span"
+      aria-hidden="true"
+      w="20px"
+      h="20px"
+      flexShrink={0}
+      borderRadius="full"
+      borderWidth="1.5px"
+      borderColor={checked ? "fg.primary" : "fg.placeholder"}
+      align="center"
+      justify="center"
+      transition="border-color .2s"
+    >
+      <Box w="10px" h="10px" borderRadius="full" bg="fg.primary" transform={checked ? "scale(1)" : "scale(0)"} transition="transform .2s cubic-bezier(.2,.8,.2,1)" />
+    </Flex>
+  );
+}
+
+type Props = { visit: ServiceVisit; selected: boolean; onSelect: () => void; children?: ReactNode };
+
+/**
+ * One visit in the list (Figma: Digital history card): center, price and date line, with a radio; the chosen one
+ * has a grey border. `children` (the invoice) shows under it on narrow screens, where there is no side panel.
+ */
+export function ServiceVisitCard({ visit: v, selected, onSelect, children }: Props) {
+  const { lang } = useLocaleContext();
+  return (
+    <Box
+      as="article"
+      aria-label={`${v.center.name}, ${formatDate(v.date, lang)}`}
+      bg="surface.primary"
+      borderRadius="card"
+      borderWidth="1.5px"
+      borderColor={selected ? "border.primary" : "transparent"}
+      transition="border-color .25s"
+      _hover={selected ? undefined : { borderColor: "border.secondary" }}
+    >
+      <chakra.button
+        type="button"
+        role="radio"
+        aria-checked={selected}
+        onClick={onSelect}
+        display="block"
+        w="full"
+        textAlign="start"
+        p="20px"
+        borderRadius="card"
+        cursor="pointer"
+        _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px" }}
+      >
         <Stack gap="16px">
-          <Flex align="center" gap="12px">
-            <Flex w="44px" h="44px" flexShrink={0} borderRadius="8px" bg="surface.secondary" align="center" justify="center" overflow="hidden">
-              {v.center.logoUrl ? <Image src={v.center.logoUrl} alt="" w="40px" h="auto" objectFit="contain" /> : <ServicesIcon size={22} />}
-            </Flex>
-            <Text flex="1" minW={0} textStyle="prM.semibold" color="fg.primary" truncate>
-              {v.center.name}
-            </Text>
-            <Box px="12px" py="4px" borderRadius="full" bg="surface.secondary" flexShrink={0}>
-              <Text textStyle="prM.semibold" color="fg.primary" whiteSpace="nowrap">
-                {formatManat(total)}
-              </Text>
-            </Box>
-            <chakra.button
-              type="button"
-              onClick={onToggle}
-              aria-expanded={open}
-              aria-label={open ? t("Hide details") : t("Show details")}
-              aria-controls={contentId}
-              w="40px"
-              h="40px"
-              flexShrink={0}
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              borderRadius="full"
-              bg="surface.secondary"
-              color="fg.primary"
-              cursor="pointer"
-              _hover={{ bg: "surface.fieldHover" }}
-              _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px" }}
-            >
-              <Box as="span" display="flex" transition="transform .25s" transform={open ? "rotate(180deg)" : undefined}>
-                <ChevronDownIcon size={20} />
-              </Box>
-            </chakra.button>
-          </Flex>
-
-          <Grid as="dl" templateColumns="repeat(3, minmax(0, 1fr))" gap="12px">
-            {[
-              { label: t("Date"), value: formatDate(v.date, lang) },
-              { label: t("Time"), value: v.time },
-              { label: t("Mileage"), value: formatMileage(v.mileageKm, lang) },
-            ].map((fact) => (
-              <Stack key={fact.label} gap="2px" minW={0}>
-                <Text as="dt" textStyle="caption.regular" color="fg.secondary">
-                  {fact.label}
-                </Text>
-                <Text as="dd" textStyle="prS.medium" color="fg.primary" truncate>
-                  {fact.value}
-                </Text>
-              </Stack>
-            ))}
-          </Grid>
+          <VisitTitle
+            visit={v}
+            end={
+              <>
+                <Box px="12px" py="4px" borderRadius="full" bg="surface.secondary" flexShrink={0}>
+                  <Text textStyle="prM.semibold" color="fg.primary" whiteSpace="nowrap">
+                    {formatManat(visitTotal(v))}
+                  </Text>
+                </Box>
+                <Radio checked={selected} />
+              </>
+            }
+          />
+          <VisitFacts visit={v} />
         </Stack>
-
-        <Collapsible.Content id={contentId}>
-          <Stack gap="16px" pt="16px">
-            {sections.map((section, i) => (
-              <Fragment key={i}>
-                <Divider />
-                {section}
-              </Fragment>
-            ))}
-            <Stack bg="bg.page" borderRadius="16px" p="16px" gap={0}>
-              <Flex justify="space-between" py="6px" gap="12px">
-                <Text textStyle="prS.regular" color="fg.secondary">
-                  {t("Subtotal:")}
-                </Text>
-                <Text textStyle="prS.semibold" color="fg.primary">
-                  {formatManat(subtotal)}
-                </Text>
-              </Flex>
-              {v.discount > 0 && (
-                <Flex justify="space-between" py="6px" gap="12px">
-                  <Text textStyle="prS.regular" color="fg.secondary">
-                    {t("Discount:")}
-                  </Text>
-                  <Text textStyle="prS.semibold" color="fg.success">
-                    {formatManat(-v.discount)}
-                  </Text>
-                </Flex>
-              )}
-              <Box h="1px" bg="border.primary" opacity={0.5} my="4px" />
-              <Flex justify="space-between" align="center" py="6px" gap="12px">
-                <Text textStyle="prM.semibold" color="fg.primary">
-                  {t("Total:")}
-                </Text>
-                <Text textStyle="h6" color="fg.primary">
-                  {formatManat(total)}
-                </Text>
-              </Flex>
-            </Stack>
-          </Stack>
-        </Collapsible.Content>
-      </Collapsible.Root>
+      </chakra.button>
+      {children && (
+        <Box px="20px" pb="20px" animation="fade-in 0.3s ease-out">
+          {children}
+        </Box>
+      )}
     </Box>
   );
 }
