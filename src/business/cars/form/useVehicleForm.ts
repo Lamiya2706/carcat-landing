@@ -1,5 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { normalize } from "../options";
 import { useMakes, useModels, useVehicleCatalog } from "../queries";
 import type { NewVehicle } from "../types";
 import { vehicleFormSchema, type VehicleFormValues } from "./schema";
@@ -22,6 +24,11 @@ export function useVehicleForm(defaultValues: VehicleFormValues, idPrefix: strin
   const models = useModels(make);
   const catalog = useVehicleCatalog();
 
+  // a make or model written differently from the list (VIN check, older cars: "İnsight" vs "Insight")
+  // is swapped for the list's own spelling, so the select shows it
+  useCanonical(form, "make", makes.data);
+  useCanonical(form, "model", models.data);
+
   return {
     form,
     make,
@@ -35,6 +42,16 @@ export function useVehicleForm(defaultValues: VehicleFormValues, idPrefix: strin
     models: models.data ?? [],
     modelsLoading: models.isFetching,
   };
+}
+
+function useCanonical(form: ReturnType<typeof useForm<VehicleFormValues, unknown, NewVehicle>>, name: "make" | "model", list: string[] | undefined) {
+  const value = useWatch({ control: form.control, name });
+  useEffect(() => {
+    if (!value || !list?.length || list.includes(value)) return;
+    // same name only: a model shouldn't turn into another one that merely starts the same way
+    const match = list.find((l) => normalize(l) === normalize(value));
+    if (match && match !== value) form.setValue(name, match, { shouldDirty: form.getFieldState(name).isDirty });
+  }, [form, name, value, list]);
 }
 
 export type VehicleForm = ReturnType<typeof useVehicleForm>;

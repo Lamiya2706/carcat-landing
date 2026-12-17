@@ -52,6 +52,8 @@ describe("AddVehiclePage", () => {
     await user.type(await screen.findByLabelText("VIN number"), "KNDPM3AC5M7123456");
     expect(await screen.findByDisplayValue("88-BX-793")).toBeInTheDocument();
     expect(screen.getByDisplayValue("42000")).toBeInTheDocument();
+    // the check's "SPORTAGE" is shown as the list's "Sportage"
+    expect(await screen.findByText("Sportage")).toBeInTheDocument();
   });
 
   it("asks before cancelling with something typed", async () => {

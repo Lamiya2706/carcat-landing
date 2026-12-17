@@ -8,8 +8,12 @@ export const itemOptions = (items: CatalogItem[]): SelectOption[] => items.map((
 
 export const colorOptions = (items: ColorItem[]): SelectOption[] => items.map((c) => ({ value: String(c.id), label: c.name, swatch: c.hex }));
 
-/** The catalogue entry whose name matches, ignoring case and spaces (VIN decoder names vs. list names). */
-const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+/**
+ * For matching names from different sources: case, spaces and accents ignored, and the Azerbaijani /
+ * Turkish dotted İ and dotless ı read as plain i (the API can answer "İnsight" for the list's "Insight").
+ */
+export const normalize = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").toLowerCase().replace(/\s+/g, " ").trim();
 
 /**
  * The catalogue label a decoded value stands for. The VIN decoder's words are shorter than the

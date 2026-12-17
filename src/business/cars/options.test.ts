@@ -30,3 +30,11 @@ describe("findByName", () => {
     expect(findByName(engines, "LPG")?.id).toBe(6);
   });
 });
+
+describe("normalize", () => {
+  it("reads the dotted İ and dotless ı as i", async () => {
+    const { normalize } = await import("./options");
+    expect(normalize("İnsight")).toBe(normalize("Insight"));
+    expect(normalize("Hıbrid")).toBe("hibrid");
+  });
+});
