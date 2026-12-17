@@ -2,10 +2,11 @@ import type { NewVehicle, Vehicle } from "../types";
 
 /**
  * When an edited car needs a new AI photo (Lamiya, 2026-12-17): only a change to the model, year, body
- * type or colour asks for a new one. Make, plate, mileage, engine and the schedule keep the photo.
+ * type, colour or plate asks for a new one. Make, mileage, engine and the schedule keep the photo.
  */
-type PhotoFields = Pick<Vehicle, "model" | "year" | "bodyType" | "colorId">;
+type PhotoFields = Pick<Vehicle, "model" | "year" | "bodyType" | "colorId" | "plate">;
 
+const plain = (plate: string) => plate.toUpperCase().replace(/[^0-9A-Z]/g, "");
 const norm = (text: string) => text.trim().toLowerCase().replace(/\s+/g, " ");
 
 export function photoFieldsChanged(before: PhotoFields, after: PhotoFields | NewVehicle): boolean {
@@ -13,7 +14,8 @@ export function photoFieldsChanged(before: PhotoFields, after: PhotoFields | New
     norm(before.model) !== norm(after.model) ||
     before.year !== after.year ||
     norm(before.bodyType) !== norm(after.bodyType) ||
-    (before.colorId ?? null) !== (after.colorId ?? null)
+    (before.colorId ?? null) !== (after.colorId ?? null) ||
+    plain(before.plate) !== plain(after.plate)
   );
 }
 
