@@ -38,7 +38,7 @@ export const VehicleCard = forwardRef<HTMLButtonElement, Props>(function Vehicle
       aria-label={`${v.make} ${v.model}, ${v.plate}`}
       data-selected={selected || undefined}
       w="min(300px, 100%)"
-      h="236px"
+      h="310px"
       flexShrink={0}
       display="flex"
       flexDirection="column"
@@ -56,12 +56,14 @@ export const VehicleCard = forwardRef<HTMLButtonElement, Props>(function Vehicle
       _hover={{ borderColor: selected ? "border.primary" : "border.secondary" }}
       _focusVisible={{ outline: "2px solid", outlineColor: "fg.primary", outlineOffset: "2px" }}
     >
-      <Flex justify="space-between" align="flex-start" w="full">
-        <Flex position="relative" flex="1" maxW="200px" h="96px" borderRadius="12px" overflow="hidden" align="center" justify="center">
-          <CarPhoto vehicle={v} iconSize={40} alt="" w="full" h="full" />
-        </Flex>
-        <ServiceBadgeStack badges={v.serviceBadges ?? []} />
-      </Flex>
+      {/* the AI photos are square with the car across their middle: cover a wide box so the car (and its
+          plate) fills the width instead of sitting small between white sides */}
+      <Box position="relative" w="full" maxW="230px" h="170px" mx="auto" borderRadius="12px" overflow="hidden" display="flex" alignItems="center" justifyContent="center">
+        <CarPhoto vehicle={v} iconSize={40} alt="" w="full" h="full" objectFit="cover" objectPosition="center 53%" />
+        <Box position="absolute" top="0" right="0">
+          <ServiceBadgeStack badges={v.serviceBadges ?? []} />
+        </Box>
+      </Box>
       <Stack gap="4px" w="full" minW={0}>
         <Text textStyle="prM.semibold" color="fg.primary" truncate>
           {v.make} {v.model}
