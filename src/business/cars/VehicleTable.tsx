@@ -167,14 +167,16 @@ function VehicleRow({ vehicle: v, href, sortable }: { vehicle: Vehicle; href: st
       <Button
         asChild
         variant="ghost"
-        px="0"
+        px="12px"
+        ml="-12px"
         h="40px"
         gap="4px"
+        borderRadius="full"
         textStyle="prM.semibold"
         color="fg.primary"
-        // text and arrow act as one: the arrow nudges right on hover (an underline covered only the text)
-        css={{ "& svg": { transition: "transform .2s" } }}
-        _hover={{ bg: "transparent", "& svg": { transform: "translateX(3px)" } }}
+        // text and arrow act as one: hover shades a single pill behind both, nothing moves
+        transition="background-color .15s"
+        _hover={{ bg: "surface.fieldHover" }}
       >
         <a href={href} aria-label={`${t("View details")}: ${v.make} ${v.model}, ${v.plate}`}>
           {t("View details")}
