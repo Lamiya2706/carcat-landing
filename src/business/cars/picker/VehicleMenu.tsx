@@ -31,6 +31,8 @@ export function VehicleMenu({ cars, selected, onSelect }: Props) {
   const choose = (id: string) => {
     onSelect(id);
     setOpen(false);
+    // the next open starts with the full list (closing this way skips onOpenChange)
+    setQuery("");
   };
 
   return (

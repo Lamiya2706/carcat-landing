@@ -42,6 +42,10 @@ export const vinCheckSchema = z.object({
   engineType: optionalText,
   vinProvidedFields: z.array(z.string()).nullish(),
   resource: optionalText,
+  // filled when the car is already in CarCat's database (e.g. an app customer's car)
+  plateNumber: optionalText,
+  mileage: optionalNumber,
+  colorId: optionalNumber,
 });
 export type ApiVinCheck = z.infer<typeof vinCheckSchema>;
 

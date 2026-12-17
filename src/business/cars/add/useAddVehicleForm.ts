@@ -18,6 +18,10 @@ function fillFromVin(vehicle: VehicleForm, details: VinDetails) {
   fill("bodyType", matchLabel(catalog.bodyTypes, details.bodyType));
   fill("engineType", findByName(catalog.engineTypes, details.engineType)?.id.toString());
   fill("engineCc", details.engineCc ? String(details.engineCc) : undefined);
+  // a car already in CarCat's database also brings its plate, mileage and colour (Tale, 2026-12-17)
+  fill("plate", details.plate);
+  fill("mileage", details.mileageKm ? String(details.mileageKm) : undefined);
+  fill("color", details.colorId ? String(details.colorId) : undefined);
   form.setValue("vinProvidedFields", details.vinProvidedFields);
 }
 

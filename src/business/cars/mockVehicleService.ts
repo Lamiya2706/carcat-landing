@@ -107,6 +107,10 @@ export function createMockVehicleService({ empty = false } = {}): VehicleService
       if (vin.startsWith("JT")) {
         return { ok: true, details: { make: "Toyota", model: "Camry", year: 2020, bodyType: "Sedan", engineType: "Petrol", engineCc: 2494, vinProvidedFields: ["brand", "model", "modelYear", "bodyType", "engineType", "engineVolume"] } };
       }
+      // a car CarCat already knows (an app customer's): its plate, mileage and colour come back too
+      if (vin.startsWith("KN")) {
+        return { ok: true, details: { make: "Kia", model: "Sportage", year: 2021, plate: "88-BX-793", mileageKm: 42000, colorId: 1, vinProvidedFields: ["brand", "model", "modelYear"] } };
+      }
       return { ok: true, details: { vinProvidedFields: [] } };
     },
 

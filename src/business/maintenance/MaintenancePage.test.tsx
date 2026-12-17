@@ -45,6 +45,12 @@ describe("MaintenancePage", () => {
     await user.type(await screen.findByRole("searchbox", { name: "Search by model or plate" }), "24rt");
     await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
     expect(screen.getByRole("option", { name: /24-RT-003/ })).toBeInTheDocument();
+
+    // after picking, the next open shows every car again
+    await user.click(screen.getByRole("option", { name: /24-RT-003/ }));
+    await user.click(screen.getByRole("button", { name: /Choose a car/ }));
+    expect(await screen.findByRole("searchbox", { name: "Search by model or plate" })).toHaveValue("");
+    expect(screen.getAllByRole("option").length).toBeGreaterThan(1);
   });
 
   it("opens on the car named in the address", async () => {

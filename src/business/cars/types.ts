@@ -84,6 +84,10 @@ export type VinDetails = {
   engineType?: string;
   engineCc?: number;
   transmission?: string;
+  /** Known when the car is already in CarCat's database: shown as 99-AA-999. */
+  plate?: string;
+  mileageKm?: number;
+  colorId?: number;
   vinProvidedFields: string[];
 };
 

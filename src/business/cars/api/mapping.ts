@@ -61,6 +61,9 @@ export function vinDetailsFromApi(check: ApiVinCheck): VinDetails {
     engineType: text(check.engineType),
     engineCc: check.engineVolume || undefined,
     transmission: text(check.transmissionType),
+    plate: check.plateNumber ? plateFromApi(check.plateNumber) : undefined,
+    mileageKm: check.mileage || undefined,
+    colorId: check.colorId || undefined,
     vinProvidedFields: check.vinProvidedFields ?? [],
   };
 }

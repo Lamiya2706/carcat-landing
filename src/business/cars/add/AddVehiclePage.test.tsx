@@ -46,6 +46,14 @@ describe("AddVehiclePage", () => {
     expect(screen.getByLabelText("Engine size (cm³)")).toHaveValue("2494");
   });
 
+  it("fills plate, mileage and colour for a car CarCat already knows", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<AddVehiclePage />);
+    await user.type(await screen.findByLabelText("VIN number"), "KNDPM3AC5M7123456");
+    expect(await screen.findByDisplayValue("88-BX-793")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("42000")).toBeInTheDocument();
+  });
+
   it("stops a VIN that is already in a business garage", async () => {
     const user = userEvent.setup();
     renderBusiness(<AddVehiclePage />);
