@@ -1,19 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { photoFieldsChanged, photoFingerprint } from "./photoRefresh";
 
-const car = { make: "Changan", model: "Uni-V", year: 2023, colorId: 3, plate: "99-ES-002" };
+const car = { model: "Uni-V", year: 2023, bodyType: "SUV", colorId: 3 };
 
 describe("photoFieldsChanged", () => {
   it("is false when only spelling of the same values differs", () => {
-    expect(photoFieldsChanged(car, { ...car, make: " changan ", plate: "99 es 002" })).toBe(false);
+    expect(photoFieldsChanged(car, { ...car, model: " uni-v ", bodyType: "suv" })).toBe(false);
+  });
+
+  it("is false when only the make or plate changes", () => {
+    expect(photoFieldsChanged({ ...car, make: "Changan", plate: "99-ES-002" } as typeof car, { ...car, make: "Mercedes", plate: "10-LL-100" } as typeof car)).toBe(false);
   });
 
   it.each([
-    ["make", { make: "Mercedes" }],
     ["model", { model: "Uni-Z" }],
     ["year", { year: 2024 }],
+    ["body type", { bodyType: "Sedan" }],
     ["colour", { colorId: 4 }],
-    ["plate", { plate: "10-LL-100" }],
   ])("is true when the %s changes", (_name, change) => {
     expect(photoFieldsChanged(car, { ...car, ...change })).toBe(true);
   });
