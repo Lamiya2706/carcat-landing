@@ -1,7 +1,7 @@
 import { Box, chakra, Drawer, Flex, Portal } from "@chakra-ui/react";
 import { useT } from "../i18n/LocaleContext";
 import { ArrowLeftLinearIcon } from "./icons";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAccount } from "../session/useAccount";
 import { useProfilePhoto } from "../settings/queries";
 import { useObjectUrl } from "../shared/useObjectUrl";
@@ -79,15 +79,47 @@ export function AppShell({ current, trail, children }: Props) {
       /* not remembered */
     }
   };
+  // a folded rail opens over the page while the pointer (or keyboard focus) is on it, and folds again on leave
+  const [peek, setPeek] = useState(false);
+  const peekTimer = useRef<number | undefined>(undefined);
+  const peekSoon = (on: boolean) => {
+    window.clearTimeout(peekTimer.current);
+    // a short wait before opening, so passing over the rail on the way to the page doesn't flash it open
+    peekTimer.current = window.setTimeout(() => setPeek(on), on ? 120 : 80);
+  };
+  useEffect(() => () => window.clearTimeout(peekTimer.current), []);
+  const open = !collapsed || peek;
   const sidebar = (folded: boolean) => <Sidebar current={current} unreadChats={account?.unreadChats} collapsed={folded} />;
 
   return (
     <Flex minH="100vh" bg="bg.page">
-      <Box flexShrink={0} display={{ base: "none", lg: "block" }} position="sticky" top={0} h="100vh" zIndex={2}>
-        <Box as="aside" w={collapsed ? RAIL_WIDTH : SIDEBAR_WIDTH} h="full" overflow="hidden" transition={`width ${GLIDE}`}>
-          {sidebar(collapsed)}
+      {/* the space the sidebar takes in the layout: the rail's width while folded, even while it peeks open */}
+      <Box flexShrink={0} display={{ base: "none", lg: "block" }} position="sticky" top={0} h="100vh" zIndex={3} w={collapsed ? RAIL_WIDTH : SIDEBAR_WIDTH} transition={`width ${GLIDE}`}>
+        <Box
+          position="absolute"
+          top={0}
+          left={0}
+          h="full"
+          w={open ? SIDEBAR_WIDTH : RAIL_WIDTH}
+          transition={`width ${GLIDE}, box-shadow ${GLIDE}`}
+          boxShadow={collapsed && peek ? "8px 0 32px rgba(18,18,18,.12)" : "none"}
+          onMouseEnter={() => collapsed && peekSoon(true)}
+          onMouseLeave={() => peekSoon(false)}
+          onFocus={() => collapsed && setPeek(true)}
+          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setPeek(false)}
+        >
+          <Box as="aside" w="full" h="full" overflow="hidden">
+            {sidebar(!open)}
+          </Box>
+          {/* while peeking, the button pins the sidebar open */}
+          <RailToggle
+            collapsed={collapsed}
+            onToggle={() => {
+              toggleRail();
+              setPeek(false);
+            }}
+          />
         </Box>
-        <RailToggle collapsed={collapsed} onToggle={toggleRail} />
       </Box>
       <Drawer.Root open={menuOpen} onOpenChange={(e) => setMenuOpen(e.open)} placement="start">
         <Portal>
