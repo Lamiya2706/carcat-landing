@@ -192,6 +192,7 @@ export const AZ: Record<string, string> = {
   "This car and its service history will be permanently removed from your garage": "Bu avtomobil və onun servis tarixçəsi qarajınızdan birdəfəlik silinəcək",
   "Yes, delete": "Bəli, sil",
   "Delete car": "Avtomobili sil",
+  "Car details": "Avtomobil məlumatları",
   "Update details": "Məlumatları yenilə",
   "Update mileage": "Yürüşü yenilə",
   "Edit mileage": "Yürüşü redaktə et",

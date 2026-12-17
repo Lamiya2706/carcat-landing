@@ -1,4 +1,4 @@
-import { Grid, Stack } from "@chakra-ui/react";
+import { Button, Grid, Stack } from "@chakra-ui/react";
 import { useMemo, useState } from "react";
 import { FormDialog } from "../../../components/FormDialog";
 import { useT } from "../../../i18n/LocaleContext";
@@ -7,10 +7,16 @@ import { useVehicleForm } from "../../form/useVehicleForm";
 import { VehicleField } from "../../form/VehicleField";
 import type { NewVehicle, SaveVehicleResult, Vehicle } from "../../types";
 
-type Props = { vehicle: Vehicle; onClose: () => void; onSave: (changes: NewVehicle) => Promise<SaveVehicleResult> };
+type Props = {
+  vehicle: Vehicle;
+  onClose: () => void;
+  onSave: (changes: NewVehicle) => Promise<SaveVehicleResult>;
+  /** Shows "Delete car" under the buttons (Figma: Car details pop-up on Maintenance). */
+  onDelete?: () => void;
+};
 
-/** "Update details": the Add vehicle fields, filled in, in the Figma pop-up layout (4 full rows, then pairs). */
-export function UpdateDetailsDialog({ vehicle: car, onClose, onSave }: Props) {
+/** "Car details": the Add vehicle fields, filled in, in the Figma pop-up layout (4 full rows, then pairs). */
+export function UpdateDetailsDialog({ vehicle: car, onClose, onSave, onDelete }: Props) {
   const t = useT();
   const initial = useMemo(() => valuesFromVehicle(car), [car]);
   const vehicle = useVehicleForm(initial, "edit");
@@ -34,7 +40,7 @@ export function UpdateDetailsDialog({ vehicle: car, onClose, onSave }: Props) {
   return (
     <FormDialog
       open
-      title={t("Update details")}
+      title={t("Car details")}
       onClose={onClose}
       onSubmit={submit}
       submitLabel={t("Save changes")}
@@ -42,6 +48,13 @@ export function UpdateDetailsDialog({ vehicle: car, onClose, onSave }: Props) {
       submitting={form.formState.isSubmitting}
       formError={formError && t(formError)}
       dirty={form.formState.isDirty}
+      footer={
+        onDelete && (
+          <Button type="button" variant="ghost" h="40px" px="16px" borderRadius="full" color="fg.error" textStyle="prM.semibold" _hover={{ bg: "surface.primary" }} onClick={onDelete}>
+            {t("Delete car")}
+          </Button>
+        )
+      }
     >
       <Stack gap="16px">
         {/* the VIN identifies the car, so it cannot be changed here */}

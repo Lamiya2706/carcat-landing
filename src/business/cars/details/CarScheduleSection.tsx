@@ -23,13 +23,15 @@ type Props = {
   /** Heading level and wording differ between Vehicle details (a section) and Maintenance (the page's subject). */
   title: string;
   titleId?: string;
+  /** Shows a "Car details" button before Update mileage (Maintenance). */
+  onCarDetails?: () => void;
 };
 
 /**
  * "Car schedule": Update mileage, Recalculate, the schedule table and the pop-ups that change it.
  * Shared by Vehicle details and Maintenance, so both stay in step.
  */
-export function CarScheduleSection({ vehicle, title, titleId = "schedule-title" }: Props) {
+export function CarScheduleSection({ vehicle, title, titleId = "schedule-title", onCarDetails }: Props) {
   const t = useT();
   const schedule = useSchedule(vehicle.id);
   const actions = useScheduleActions(vehicle.id);
@@ -68,7 +70,8 @@ export function CarScheduleSection({ vehicle, title, titleId = "schedule-title" 
             {t("Track service history and mileage until your next service.")}
           </Text>
         </Stack>
-        <Flex gap="8px">
+        <Flex gap="8px" wrap="wrap">
+          {onCarDetails && <SecondaryButton onClick={onCarDetails}>{t("Car details")}</SecondaryButton>}
           <SecondaryButton onClick={() => setDialog({ kind: "mileage" })}>{t("Update mileage")}</SecondaryButton>
           <PrimaryButton px="20px" disabled={!data || actions.recalculate.isPending} aria-busy={actions.recalculate.isPending || undefined} onClick={() => setDialog({ kind: "recalculate" })}>
             {actions.recalculate.isPending ? t("Please wait…") : t("Recalculate")}

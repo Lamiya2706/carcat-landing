@@ -17,6 +17,8 @@ const SEGMENTS: Record<BusinessView, string> = {
 export const businessPath = (view: BusinessView) => `${BASE}business/${SEGMENTS[view]}/`;
 /** One static page serves every car, so the id travels in the query: /business/cars/details/?id=veh-1 */
 export const vehicleDetailsPath = (id: string) => `${businessPath("carDetails")}?id=${encodeURIComponent(id)}`;
+/** Where a car opens from My Cars (Elchin, 2026-12-17): its Maintenance page. */
+export const carMaintenancePath = (id: string) => `${businessPath("maintenance")}?id=${encodeURIComponent(id)}`;
 export const vehicleIdFromLocation = () => new URLSearchParams(location.search).get("id");
 /** Maintenance and Digital history keep the chosen car in the address (?id=…), so a reload or a shared link shows the same car. */
 export function rememberVehicleInLocation(id: string) {

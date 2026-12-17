@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { renderBusiness } from "../../test/render";
@@ -52,6 +52,17 @@ describe("AddVehiclePage", () => {
     await user.type(await screen.findByLabelText("VIN number"), "KNDPM3AC5M7123456");
     expect(await screen.findByDisplayValue("88-BX-793")).toBeInTheDocument();
     expect(screen.getByDisplayValue("42000")).toBeInTheDocument();
+  });
+
+  it("asks before cancelling with something typed", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<AddVehiclePage />);
+    await user.type(await screen.findByLabelText("VIN number"), "JTD");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByText("Discard changes?")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText("VIN number")).toHaveValue("JTD");
   });
 
   it("stops a VIN that is already in a business garage", async () => {

@@ -4,9 +4,10 @@ import standard from "../../../assets/business/vin-standard.webp";
 import { useT } from "../../i18n/LocaleContext";
 import type { VinType } from "../types";
 
-const TYPES: { value: VinType; title: string; hint: string; example: string; image: string }[] = [
-  { value: "standard", title: "Standard", hint: "Find the VIN on your car's door frame.", example: "1HGCM82633A004352", image: standard },
-  { value: "special", title: "Special", hint: "Shorter VINs for JDM and some older vehicles.", example: "V46W-0102345", image: special },
+/** `lineAt`: where the drawing's pointer line starts, as a share of its width; the example label sits over it. */
+const TYPES: { value: VinType; title: string; hint: string; example: string; image: string; lineAt: number }[] = [
+  { value: "standard", title: "Standard", hint: "Find the VIN on your car's door frame.", example: "1HGCM82633A004352", image: standard, lineAt: 0.363 },
+  { value: "special", title: "Special", hint: "Shorter VINs for JDM and some older vehicles.", example: "V46W-0102345", image: special, lineAt: 0.372 },
 ];
 
 /** "VIN type": two radio cards with an illustration of where to find the number (Figma: VIN type radio choice). */
@@ -58,16 +59,46 @@ export function VinTypePicker({ value, onChange }: { value: VinType; onChange: (
                 <Text textStyle="prS.regular" color="fg.secondary">
                   {t(type.hint)}
                 </Text>
-                <Text textStyle="prS.regular" color="fg.secondary">
+                {/* the example sits on the drawing on wide screens */}
+                <Text textStyle="prS.regular" color="fg.secondary" display={{ base: "block", xl: "none" }}>
                   {t("e.g.")} {type.example}
                 </Text>
               </Stack>
-              <Image src={type.image} alt="" w={{ base: "140px", "2xl": "197px" }} h="auto" flexShrink={0} display={{ base: "none", xl: "block" }} />
+              <VinIllustration image={type.image} example={`${t("e.g.")} ${type.example}`} lineAt={type.lineAt} />
             </chakra.label>
           );
         })}
       </SimpleGrid>
     </chakra.fieldset>
+  );
+}
+
+/** Figma 7239:33843: a line drawing of where the VIN is, with the example VIN in a label at the end of its pointer line. */
+function VinIllustration({ image, example, lineAt }: { image: string; example: string; lineAt: number }) {
+  return (
+    <Box position="relative" w={{ base: "180px", "2xl": "210px" }} flexShrink={0} pt="16px" display={{ base: "none", xl: "block" }} aria-hidden="true">
+      <Text
+        as="span"
+        position="absolute"
+        top={0}
+        left={`${lineAt * 100}%`}
+        transform="translateX(-50%)"
+        whiteSpace="nowrap"
+        px="6px"
+        py="1px"
+        bg="surface.primary"
+        borderWidth="1px"
+        borderColor="fg.primary"
+        borderRadius="4px"
+        fontSize="10px"
+        lineHeight="14px"
+        fontWeight="600"
+        color="fg.primary"
+      >
+        {example}
+      </Text>
+      <Image src={image} alt="" w="full" h="auto" />
+    </Box>
   );
 }
 

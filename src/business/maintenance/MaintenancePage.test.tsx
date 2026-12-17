@@ -53,6 +53,16 @@ describe("MaintenancePage", () => {
     expect(screen.getAllByRole("option").length).toBeGreaterThan(1);
   });
 
+  it("opens Car details with Delete car, which asks first", async () => {
+    const user = userEvent.setup();
+    renderBusiness(<MaintenancePage />);
+    await user.click(await screen.findByRole("button", { name: "Car details" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText("VIN number")).toBeDisabled();
+    await user.click(within(dialog).getByRole("button", { name: "Delete car" }));
+    expect(within(await screen.findByRole("alertdialog")).getByText("Delete this car?")).toBeInTheDocument();
+  });
+
   it("opens on the car named in the address", async () => {
     open("?id=veh-3");
     renderBusiness(<MaintenancePage />);

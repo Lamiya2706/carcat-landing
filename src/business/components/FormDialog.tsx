@@ -21,6 +21,8 @@ type Props = {
   formError?: string;
   /** Unsaved changes: closing asks "Discard changes?" first. */
   dirty?: boolean;
+  /** Under the buttons, after a divider (Figma: Car details › Delete car). */
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -28,7 +30,7 @@ type Props = {
  * Pop-up form of the business panel (Figma: Add schedule, Edit schedule, Update details, Edit mileage,
  * Set Drivetrain): 480px, grey, H3 title with a close button, fields, then the buttons.
  */
-export function FormDialog({ open, title, description, onClose, onSubmit, submitLabel, withCancel, submitting, formError, dirty, children }: Props) {
+export function FormDialog({ open, title, description, onClose, onSubmit, submitLabel, withCancel, submitting, formError, dirty, footer, children }: Props) {
   const t = useT();
   const [askDiscard, setAskDiscard] = useState(false);
 
@@ -79,6 +81,11 @@ export function FormDialog({ open, title, description, onClose, onSubmit, submit
                     {submitting ? t("Please wait…") : submitLabel}
                   </PrimaryButton>
                 </Flex>
+                {footer && (
+                  <Flex justify="center" pt="12px" mt="4px" borderTopWidth="1px" borderColor="border.secondary">
+                    {footer}
+                  </Flex>
+                )}
               </Stack>
             </chakra.form>
           </Dialog.Content>

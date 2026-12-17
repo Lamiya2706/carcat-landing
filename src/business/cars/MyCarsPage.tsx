@@ -7,7 +7,7 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { SearchField } from "../components/SearchField";
 import { toaster } from "../components/toaster";
 import { useT } from "../i18n/LocaleContext";
-import { businessPath, vehicleDetailsPath } from "../paths";
+import { businessPath, carMaintenancePath } from "../paths";
 import { takeFlash } from "../shared/flash";
 import { EmptyGarage } from "./EmptyGarage";
 import { PAGE_SIZE, useVehicles } from "./useVehicles";
@@ -70,7 +70,7 @@ export function MyCarsPage() {
           />
           <Box bg="surface.primary" borderRadius="card" p="16px">
             {cars.vehicles.length > 0 ? (
-              <VehicleTable vehicles={cars.vehicles} busy={cars.pending} detailsHref={(v) => vehicleDetailsPath(v.id)} onMove={cars.sort ? undefined : cars.moveVehicle} sort={cars.sort} onSort={cars.cycleSort} />
+              <VehicleTable vehicles={cars.vehicles} busy={cars.pending} detailsHref={(v) => carMaintenancePath(v.id)} onMove={cars.sort ? undefined : cars.moveVehicle} sort={cars.sort} onSort={cars.cycleSort} />
             ) : (
               <Text textStyle="prM.regular" color="fg.secondary" textAlign="center" py="48px">
                 {cars.pending ? t("Searching…") : t("No cars match your search.")}
