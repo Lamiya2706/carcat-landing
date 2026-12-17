@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toaster } from "../../components/toaster";
 import { renderBusiness } from "../../test/render";
+import { vehicleService } from "../vehicleService";
 import { VehicleDetailsPage } from "./VehicleDetailsPage";
 
 const open = (id: string) => history.replaceState(null, "", `/business/cars/details/?id=${id}`);
@@ -77,6 +78,31 @@ describe("VehicleDetailsPage", () => {
 
     await user.click(screen.getByRole("button", { name: /^Edit: Current mileage/ }));
     expect(within(await screen.findByRole("dialog")).getByText("Edit mileage")).toBeInTheDocument();
+  });
+
+  it("asks for a new photo when the year changes, not when the body type does", async () => {
+    // the car's missing photo was just asked for, so the page doesn't ask on its own
+    localStorage.setItem("ccb-photo-asked", JSON.stringify({ "veh-1": Date.now() }));
+    const generate = vi.spyOn(vehicleService, "generatePhoto");
+    const user = userEvent.setup();
+    renderBusiness(<VehicleDetailsPage />);
+
+    await user.click(await screen.findByRole("button", { name: /^Edit: Body type/ }));
+    const body = await screen.findByRole("combobox", { name: "Body type" });
+    const other = [...(body as HTMLSelectElement).options].find((o) => !o.selected && o.value)!;
+    await user.selectOptions(body, other.value);
+    await screen.findByRole("button", { name: new RegExp(`^Edit: Body type, ${other.text}`) }, { timeout: 4000 });
+    expect(generate).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: /^Edit: Year/ }));
+    // the cars are shared across tests, so pick a year the car doesn't have now
+    const year = await screen.findByRole("combobox", { name: "Year" });
+    const newYear = [...(year as HTMLSelectElement).options].find((o) => !o.selected && o.value)!.value;
+    await user.selectOptions(year, newYear);
+    await screen.findByRole("button", { name: `Edit: Year, ${newYear}` }, { timeout: 4000 });
+    await waitFor(() => expect(generate).toHaveBeenCalledWith("veh-1"));
+    generate.mockRestore();
+    localStorage.clear();
   });
 
   it("says so when the car does not exist", async () => {

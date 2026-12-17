@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocaleContext } from "../i18n/LocaleContext";
-import { clearPhotoRequest, markPhotoRequested, mayAskForPhoto } from "./photo/photoRequests";
+import { clearPhotoRequest, isPhotoPending, markPhotoRequested, mayAskForPhoto } from "./photo/photoRequests";
+import { forgetReplacedPhoto, photoFieldsChanged, photoFingerprint, rememberReplacedPhoto, replacedPhoto } from "./photo/photoRefresh";
 import { readCachedPhoto, rememberPhoto } from "./photo/photoCache";
 import { isReadableImage } from "./photo/readableImage";
 import type { NewSchedule, ScheduleChanges, VehicleSchedule } from "./schedule/types";
@@ -99,12 +100,51 @@ export function useAddVehicle() {
   });
 }
 
+/**
+ * Edits the car. When the edit changes what the AI photo shows (make, model, year, colour or plate),
+ * a new photo is asked for; other edits keep the photo.
+ */
 export function useUpdateVehicle(id: string) {
+  const client = useQueryClient();
   const saved = useCarSaved();
+  const refreshPhoto = useRefreshCarPhoto(id);
   return useMutation({
     mutationFn: (changes: NewVehicle) => vehicleService.updateVehicle(id, changes),
-    onSuccess: (result) => (result.ok ? saved(result.vehicle) : undefined),
+    // a copy of the car as it was, before the edit
+    onMutate: () => {
+      const before = client.getQueryData<Vehicle | null>(carKeys.detail(id));
+      return { before: before ? { ...before } : undefined };
+    },
+    onSuccess: (result, _changes, context) => {
+      if (!result.ok) return;
+      if (context?.before && photoFieldsChanged(context.before, result.vehicle)) void refreshPhoto();
+      return saved(result.vehicle);
+    },
   });
+}
+
+/**
+ * Asks for a new AI photo of a car that already has one. The old photo is put aside (and remembered by
+ * fingerprint, since the backend may hand it out until the new one is ready), so the waiting animation
+ * shows until the new photo arrives. If the request fails, the old photo comes back.
+ */
+function useRefreshCarPhoto(id: string) {
+  const client = useQueryClient();
+  return async () => {
+    const old = client.getQueryData<Blob | null>(carKeys.photo(id)) ?? client.getQueryData<Blob | null>(carKeys.keptPhoto(id)) ?? null;
+    if (old) rememberReplacedPhoto(id, await photoFingerprint(old));
+    markPhotoRequested(id);
+    client.setQueryData(carKeys.photo(id), null);
+    client.setQueryData(carKeys.keptPhoto(id), null);
+    await rememberPhoto(id, null);
+    try {
+      await vehicleService.generatePhoto(id);
+    } catch {
+      clearPhotoRequest(id);
+      forgetReplacedPhoto(id);
+      await client.invalidateQueries({ queryKey: carKeys.photo(id) });
+    }
+  };
 }
 
 export function useUpdateMileage(id: string) {
@@ -151,12 +191,25 @@ export function useCarPhoto(id: string, poll = false) {
     queryFn: async () => {
       const fetched = await vehicleService.getPhoto(id);
       const blob = fetched && (await isReadableImage(fetched)) ? fetched : null;
+      const replaced = replacedPhoto(id);
+      if (replaced && blob) {
+        // a new photo is being made: the old one doesn't count as it (once the wait is over, it does)
+        if (isPhotoPending(id) && (await photoFingerprint(blob)) === replaced) return null;
+        forgetReplacedPhoto(id);
+      }
       await rememberPhoto(id, blob);
       return blob;
     },
     staleTime: 5 * 60_000,
     refetchInterval: poll ? 5_000 : false,
   });
+  // the wait is over: look once more, so a photo that was put aside for a new one shows again if none came
+  const { refetch } = live;
+  const wasPolling = useRef(poll);
+  useEffect(() => {
+    if (wasPolling.current && !poll) void refetch();
+    wasPolling.current = poll;
+  }, [poll, refetch]);
   const data = live.data !== undefined ? live.data : (kept.data ?? undefined);
   return {
     /** The photo, null when the car has none, undefined while not known yet. */
