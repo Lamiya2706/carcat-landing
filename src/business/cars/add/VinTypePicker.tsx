@@ -25,7 +25,9 @@ export function VinTypePicker({ value, onChange }: { value: VinType; onChange: (
             <chakra.label
               key={type.value}
               display="flex"
-              alignItems="center"
+              // tablets: the drawing goes under the text; wide screens: beside it
+              flexDirection={{ base: "column", xl: "row" }}
+              alignItems={{ base: "stretch", xl: "center" }}
               gap="20px"
               minH={{ base: "auto", sm: "176px" }}
               p="20px"
@@ -59,8 +61,8 @@ export function VinTypePicker({ value, onChange }: { value: VinType; onChange: (
                 <Text textStyle="prS.regular" color="fg.secondary">
                   {t(type.hint)}
                 </Text>
-                {/* the example sits on the drawing on wide screens */}
-                <Text textStyle="prS.regular" color="fg.secondary" display={{ base: "block", xl: "none" }}>
+                {/* the example sits on the drawing, which phones don't show */}
+                <Text textStyle="prS.regular" color="fg.secondary" display={{ base: "block", sm: "none" }}>
                   {t("e.g.")} {type.example}
                 </Text>
               </Stack>
@@ -76,7 +78,7 @@ export function VinTypePicker({ value, onChange }: { value: VinType; onChange: (
 /** Figma 7239:33843: a line drawing of where the VIN is, with the example VIN in a label at the end of its pointer line. */
 function VinIllustration({ image, example, lineAt }: { image: string; example: string; lineAt: number }) {
   return (
-    <Box position="relative" w={{ base: "180px", "2xl": "210px" }} flexShrink={0} pt="16px" display={{ base: "none", xl: "block" }} aria-hidden="true">
+    <Box position="relative" w={{ base: "200px", xl: "180px", "2xl": "210px" }} flexShrink={0} alignSelf={{ base: "center", xl: "auto" }} pt="16px" display={{ base: "none", sm: "block" }} aria-hidden="true">
       <Text
         as="span"
         position="absolute"
