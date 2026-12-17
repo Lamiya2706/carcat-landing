@@ -72,7 +72,7 @@ export const VehicleCard = forwardRef<HTMLButtonElement, Props>(function Vehicle
       </Stack>
       <Flex justify="space-between" align="center" w="full">
         <Fact icon={<GaugeIcon size={20} />} label={t("Mileage")} value={formatMileage(v.mileageKm, lang)} />
-        <Fact icon={<DateIcon size={20} />} label={t("Year")} value={String(v.year)} align="end" />
+        <Fact icon={<DateIcon size={20} />} label={t("Year")} value={String(v.year)} />
       </Flex>
     </chakra.button>
   );
