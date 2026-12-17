@@ -110,9 +110,14 @@ export function useUpdateVehicle(id: string) {
   const refreshPhoto = useRefreshCarPhoto(id);
   return useMutation({
     mutationFn: (changes: NewVehicle) => vehicleService.updateVehicle(id, changes),
-    // a copy of the car as it was, before the edit
+    // a copy of the car as it was, before the edit: from its detail cache (Vehicle details) or from a
+    // cached list (Maintenance and My Cars read the car from the list)
     onMutate: () => {
-      const before = client.getQueryData<Vehicle | null>(carKeys.detail(id));
+      const fromLists = client
+        .getQueriesData<VehiclePage>({ queryKey: carKeys.lists() })
+        .flatMap(([, page]) => page?.items ?? [])
+        .find((v) => v.id === id);
+      const before = client.getQueryData<Vehicle | null>(carKeys.detail(id)) ?? fromLists;
       return { before: before ? { ...before } : undefined };
     },
     onSuccess: (result, _changes, context) => {

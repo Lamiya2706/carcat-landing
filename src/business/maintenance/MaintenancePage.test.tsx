@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { vehicleService } from "../cars/vehicleService";
 import { renderBusiness } from "../test/render";
 import { MaintenancePage } from "./MaintenancePage";
 
@@ -61,6 +62,22 @@ describe("MaintenancePage", () => {
     expect(within(dialog).getByLabelText("VIN number")).toBeDisabled();
     await user.click(within(dialog).getByRole("button", { name: "Delete car" }));
     expect(within(await screen.findByRole("alertdialog")).getByText("Delete this car?")).toBeInTheDocument();
+  });
+
+  it("asks for a new photo when Car details changes the plate", async () => {
+    localStorage.setItem("ccb-photo-asked", JSON.stringify({ "veh-1": Date.now(), "veh-2": Date.now(), "veh-3": Date.now() }));
+    const generate = vi.spyOn(vehicleService, "generatePhoto");
+    const user = userEvent.setup();
+    renderBusiness(<MaintenancePage />);
+    await user.click(await screen.findByRole("button", { name: "Car details" }));
+    const dialog = await screen.findByRole("dialog");
+    const plate = within(dialog).getByLabelText("Plate number");
+    await user.clear(plate);
+    await user.type(plate, "77BU669");
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(generate).toHaveBeenCalled(), { timeout: 4000 });
+    generate.mockRestore();
+    localStorage.clear();
   });
 
   it("opens on the car named in the address", async () => {
