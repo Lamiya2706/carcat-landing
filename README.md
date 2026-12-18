@@ -49,8 +49,10 @@ Old `/business/...` links forward to the same page on the panel's site (a 301 in
 Cloudflare Pages, plus small forwarding pages from `scripts/prerender.mjs` for other hosts), keeping `?id=...`.
 
 - `main` / carcat.app: repository variable `BUSINESS_URL` overrides the address.
-- `staging` / the test site: links to the panel's test site, `https://staging.carcat-business.pages.dev/login/`
-  (repository variable `STAGING_BUSINESS_URL` overrides it).
+- `staging` / the test site: shows the test panel at `https://staging.carcat.app/business/`. The Pages Function
+  `functions/business/` fetches it from `https://staging.carcat-business.pages.dev` (built with base `/business/`);
+  on carcat.app the same function sends `/business/...` to `https://business.carcat.app/`.
+  Repository variable `STAGING_BUSINESS_URL` overrides the button's address.
 
 ## Cloudflare Pages (carcat.app host, for app links)
 
