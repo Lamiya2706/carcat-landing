@@ -45,6 +45,9 @@ The business panel has its own repo: [Lamiya2706/carcat-business](https://github
 (served at `business.carcat.app`). This site only links to it: the **CarCat Business** button in the header uses
 `VITE_BUSINESS_URL` (`src/business.ts`), default `https://business.carcat.app/login/`.
 
+Old `/business/...` links forward to the same page on the panel's site (a 301 in the generated `_redirects` on
+Cloudflare Pages, plus small forwarding pages from `scripts/prerender.mjs` for other hosts), keeping `?id=...`.
+
 - `main` / carcat.app: repository variable `BUSINESS_URL` overrides the address.
 - `staging` / the test site: links to the panel's test site, `https://staging.carcat-business.pages.dev/login/`
   (repository variable `STAGING_BUSINESS_URL` overrides it).
