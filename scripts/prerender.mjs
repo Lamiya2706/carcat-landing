@@ -119,6 +119,20 @@ fs.writeFileSync(path.join(dist, "404.html"),
   `<body><p>Page not found. <a href="${base}">Go to CarCat</a></p></body></html>`);
 console.log("prerendered", urls.length, "pages for", site);
 
+// Old /business/... links: the CarCat Business panel moved to its own site (repo Lamiya2706/carcat-business).
+// One small page per old address forwards to the same page there, keeping ?id=... and #...; works on any static host.
+// On Cloudflare Pages a 301 in _redirects answers first, for any /business/... path.
+const businessHome = (process.env.VITE_BUSINESS_URL || "https://business.carcat.app/login/").replace(/login\/?$/, "").replace(/\/*$/, "/");
+for (const route of ["", "login/", "signup/", "cars/", "cars/add/", "cars/details/", "maintenance/", "history/", "settings/"]) {
+  const to = businessHome + route;
+  write(`business/${route}`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>CarCat Business</title>` +
+    `<link rel="canonical" href="${to}"><script>location.replace(${JSON.stringify(to)} + location.search + location.hash)</script>` +
+    `<meta http-equiv="refresh" content="0; url=${to}"></head>` +
+    `<body><p>CarCat Business has moved: <a href="${to}">${to}</a></p></body></html>`);
+}
+fs.appendFileSync(path.join(dist, "_redirects"), `/business  ${businessHome}  301\n/business/*  ${businessHome}:splat  301\n`);
+
 // version.json: lets pages that a browser served from its cache notice a newer deploy and reload once.
 const entry = (html) => (html.match(/assets\/[\w-]+\.js/) || [""])[0].split("/").pop();
 fs.writeFileSync(path.join(dist, "version.json"), JSON.stringify({
