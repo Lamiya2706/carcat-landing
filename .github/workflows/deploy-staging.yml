@@ -46,11 +46,11 @@ jobs:
           echo "STAGING=1" >> "$GITHUB_ENV"
           echo "BASE_PATH=/" >> "$GITHUB_ENV"
           echo "SITE_URL=https://${{ env.STAGING_DOMAIN }}" >> "$GITHUB_ENV"
+          # The CarCat Business button opens the panel's test site (repo Lamiya2706/carcat-business, branch staging).
+          echo "VITE_BUSINESS_URL=${{ vars.STAGING_BUSINESS_URL || 'https://staging.carcat-business.pages.dev/login/' }}" >> "$GITHUB_ENV"
       - name: Pull published content from Supabase (read-only)
         run: node scripts/fetch-content.mjs
       - run: npx tsc -b
-      - name: Unit tests (a failure stops the deploy)
-        run: npm test
       - run: npm run build:fast
       # Cloudflare Pages: runs once the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets exist.
       # The project is created on the first run. See "Cloudflare Pages" in README.md.

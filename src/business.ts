@@ -1,2 +1,5 @@
-/** Where the "CarCat Business" button in the header sends people: the business login on this same site. */
-export const BUSINESS_URL: string = import.meta.env.VITE_BUSINESS_URL || import.meta.env.BASE_URL + "business/login/";
+/**
+ * Where the "CarCat Business" button in the header sends people: the business panel, its own site
+ * (repo Lamiya2706/carcat-business). VITE_BUSINESS_URL overrides it per build, e.g. the test site.
+ */
+export const BUSINESS_URL: string = import.meta.env.VITE_BUSINESS_URL || "https://business.carcat.app/login/";
