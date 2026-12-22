@@ -62,7 +62,6 @@ export default function Scene({ dark }: { dark: boolean }) {
           <span className="ny-digit ny-last">
             <span className="ny-strip"><span>6</span><span>7</span></span>
           </span>
-          <svg className="ny-line" viewBox="0 0 300 24" preserveAspectRatio="none"><path pathLength="1" d="M4 16C80 4 200 4 296 12" fill="none" stroke="#C6F24E" strokeWidth="9" strokeLinecap="round" /></svg>
         </div>
       </div>
     </div>

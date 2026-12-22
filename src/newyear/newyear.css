@@ -46,21 +46,18 @@
 .ny-digit{display:block;width:.62em;height:1em;text-align:center}
 .ny-last{overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 .ny-strip{display:block}.ny-strip span{display:block;height:1em}
-.dark .ny-last .ny-strip span:last-child{color:#C6F24E}
-.ny-line{position:absolute;left:0;bottom:-.1em;width:100%;height:.16em;overflow:visible}
-.ny-line path{stroke-dasharray:1;stroke-dashoffset:1}
+.ny-last .ny-strip span:last-child{color:#C6F24E;-webkit-text-stroke:.05em #111;paint-order:stroke fill}
+.dark .ny-last .ny-strip span:last-child{-webkit-text-stroke:0}
 
 .ny-play .ny-car{transform:none;animation:ny-drive 1.9s cubic-bezier(.16,.72,.3,1)}
 .ny-play .ny-wheel{animation:ny-turn .45s linear 4}
 .ny-play .ny-body{animation:ny-brake .5s 1.7s ease-out}
 .ny-play .ny-beam{opacity:.9;animation:ny-lamp 2.6s linear}
 .ny-play .ny-strip{transform:translateY(-1em);animation:ny-roll 1.3s cubic-bezier(.6,0,.2,1.12) 2.4s backwards}
-.ny-play .ny-line path{stroke-dashoffset:0;animation:ny-draw .7s 3.6s ease-out backwards}
 @keyframes ny-drive{from{transform:translateX(-100vw)}}
 @keyframes ny-brake{40%{transform:rotate(1.4deg)}}
 @keyframes ny-lamp{0%,76%{opacity:0}80%{opacity:.9}84%{opacity:.1}90%{opacity:.9}}
 @keyframes ny-roll{from{transform:none}}
-@keyframes ny-draw{from{stroke-dashoffset:1}}
 
 @media (max-width:1040px){.ny-hero{padding-bottom:230px}}
 @media (max-width:760px){
@@ -78,6 +75,6 @@
 @media (prefers-reduced-motion:reduce){
 .ny-scene,.ny-scene *{animation:none!important}
 .ny-car{transform:none!important}.ny-beam{opacity:.9}
-.ny-strip{transform:translateY(-1em)}.ny-line path{stroke-dashoffset:0}
+.ny-strip{transform:translateY(-1em)}
 .ny-burst{opacity:.9}
 }
