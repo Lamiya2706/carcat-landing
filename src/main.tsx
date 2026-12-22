@@ -4,9 +4,11 @@ import Router from "./Router";
 import { currentRoute } from "./news";
 import "./fonts.css";
 import "./landing.css";
+import { dressFavicon } from "./newyear/favicon";
 import { reloadIfStale } from "./stale";
 
 reloadIfStale("main");
+dressFavicon();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
