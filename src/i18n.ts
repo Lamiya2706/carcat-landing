@@ -21,7 +21,7 @@ export const AZ: Record<string, string> = {
   "Close and go back to carcat.app": "Bağla və carcat.app-a qayıt",
   "Light": "İşıqlı",
   "Dark": "Qaranlıq",
-  "2027: all road, no breakdowns!": "Yeni ildə bol yol, sıfır nasazlıq!",
+  "2027: all road, no breakdowns!": "Yeni ildə yol çox, nasazlıq yox!",
   "Always ready": "Həmişə yola",
   "to": "",
   "drive.": "hazır.",
