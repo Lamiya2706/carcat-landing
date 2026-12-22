@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { useLanding } from "./useLanding";
-import logo from "./assets/carcat-logo.png";
+import Logo from "./newyear/Logo";
 import { BUSINESS_URL } from "./business";
 
 export const home = import.meta.env.BASE_URL;
@@ -21,7 +21,7 @@ export default function Shell({ title, children }: { title: string; children: (l
       <header className="nd-hdr">
         <div className="nd-wrap nd-hdr-in">
           <a href={home} aria-label="CarCat home" className="nd-logo">
-            <img src={logo} className="cc-logo" alt="CarCat, always ready to drive" />
+            <Logo />
           </a>
           <nav className="nd-nav" aria-label="Main">
             <a href={home + "#how"}>{t("How it works")}</a>
