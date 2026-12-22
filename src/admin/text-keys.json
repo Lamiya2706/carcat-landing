@@ -1,5 +1,20 @@
 [
  {
+  "key": "Language and theme",
+  "section": "Header & menu",
+  "az": "Dil və rejim"
+ },
+ {
+  "key": "Light",
+  "section": "Header & menu",
+  "az": "İşıqlı"
+ },
+ {
+  "key": "Dark",
+  "section": "Header & menu",
+  "az": "Qaranlıq"
+ },
+ {
   "key": "How it works",
   "section": "Header & menu",
   "az": "Necə işləyir"
