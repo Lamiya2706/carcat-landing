@@ -32,10 +32,6 @@ export default function Scene({ dark }: { dark: boolean }) {
         </>
       )}
       <div className="ny-car">
-        <svg className="ny-beam" viewBox="0 0 260 100" preserveAspectRatio="none">
-          <defs><linearGradient id="ny-beam"><stop offset="0" stopColor="#FFE27A" stopOpacity=".7" /><stop offset="1" stopColor="#FFE27A" stopOpacity="0" /></linearGradient></defs>
-          <path d="M0 38L260 0V100L0 56Z" fill="url(#ny-beam)" />
-        </svg>
         <Drawing className="ny-body" svg={car} />
       </div>
     </div>

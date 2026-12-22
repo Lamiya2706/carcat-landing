@@ -40,7 +40,6 @@
 .ny-car{position:absolute;left:0;bottom:18px;width:250px;z-index:1;animation:ny-ride 13s -1.4s linear infinite}
 .ny-body{animation:ny-bob .42s ease-in-out infinite alternate}
 .ny-wheel{animation:ny-turn .8s linear infinite}
-.ny-beam{position:absolute;left:88%;bottom:14%;width:230px;height:88px;opacity:.9}
 @keyframes ny-ride{from{transform:translateX(-200%)}to{transform:translateX(100vw)}}
 @keyframes ny-bob{to{transform:translateY(-2px)}}
 
@@ -51,7 +50,6 @@
 .ny-greet{font-size:min(17px,4.1vw);gap:8px}
 .ny-ground{margin-left:-1262px}
 .ny-car{width:min(41vw,240px);bottom:22px;animation-duration:9s}
-.ny-beam{width:34vw;height:13vw}
 .ny-burst{width:190px;height:190px}
 .ny-burst-1{left:auto;right:-50px;top:90px}.ny-burst-2{left:auto;right:6px;top:auto;bottom:150px}.ny-burst-3{left:-30px;top:auto;bottom:140px;width:170px;height:170px}
 }
