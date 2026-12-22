@@ -46,8 +46,8 @@
 .ny-digit{display:block;width:.62em;height:1em;text-align:center}
 .ny-last{overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 .ny-strip{display:block}.ny-strip span{display:block;height:1em}
-.ny-last .ny-strip span:last-child{color:#C6F24E;-webkit-text-stroke:.05em #111;paint-order:stroke fill}
-.dark .ny-last .ny-strip span:last-child{-webkit-text-stroke:0}
+.ny-last .ny-strip span:last-child{color:#A5DB1C}
+.dark .ny-last .ny-strip span:last-child{color:#C6F24E}
 
 .ny-play .ny-car{transform:none;animation:ny-drive 1.9s cubic-bezier(.16,.72,.3,1)}
 .ny-play .ny-wheel{animation:ny-turn .45s linear 4}
