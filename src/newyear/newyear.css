@@ -36,28 +36,13 @@
 .ny-burst-3{left:calc(50% - 90px);top:330px;width:220px;height:220px;animation-delay:-3.2s}
 @keyframes ny-burst{0%{transform:scale(.08);opacity:0}4%{opacity:1}26%{opacity:1}46%,100%{transform:scale(1) translateY(8px);opacity:0}}
 
-/* the car and the year */
-.ny-row{--t:0s;position:absolute;left:0;right:0;bottom:34px;max-width:1200px;margin:0 auto;padding:0 24px;box-sizing:border-box;display:flex;align-items:flex-end;gap:40px;z-index:1}
-.ny-car{position:relative;flex:none;width:250px;margin-bottom:-16px;transform:translateX(-100vw)}
-.ny-body{transform-origin:75% 100%}
-.ny-beam{position:absolute;left:88%;bottom:14%;width:230px;height:88px;opacity:0}
-.ny-year{position:relative;display:flex;font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:132px;line-height:1;letter-spacing:-.02em;color:#111;padding-bottom:.02em}
-.dark .ny-year{color:#fff}
-.ny-digit{display:block;width:.62em;height:1em;text-align:center}
-.ny-last{overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
-.ny-strip{display:block}.ny-strip span{display:block;height:1em}
-.ny-last .ny-strip span:last-child{color:#A5DB1C}
-.dark .ny-last .ny-strip span:last-child{color:#C6F24E}
-
-.ny-play .ny-car{transform:none;animation:ny-drive 1.9s cubic-bezier(.16,.72,.3,1)}
-.ny-play .ny-wheel{animation:ny-turn .45s linear 4}
-.ny-play .ny-body{animation:ny-brake .5s 1.7s ease-out}
-.ny-play .ny-beam{opacity:.9;animation:ny-lamp 2.6s linear}
-.ny-play .ny-strip{transform:translateY(-1em);animation:ny-roll 1.3s cubic-bezier(.6,0,.2,1.12) 2.4s backwards}
-@keyframes ny-drive{from{transform:translateX(-100vw)}}
-@keyframes ny-brake{40%{transform:rotate(1.4deg)}}
-@keyframes ny-lamp{0%,76%{opacity:0}80%{opacity:.9}84%{opacity:.1}90%{opacity:.9}}
-@keyframes ny-roll{from{transform:none}}
+/* the car rides along the road, over and over */
+.ny-car{position:absolute;left:0;bottom:18px;width:250px;z-index:1;animation:ny-ride 13s -1.4s linear infinite}
+.ny-body{animation:ny-bob .42s ease-in-out infinite alternate}
+.ny-wheel{animation:ny-turn .8s linear infinite}
+.ny-beam{position:absolute;left:88%;bottom:14%;width:230px;height:88px;opacity:.9}
+@keyframes ny-ride{from{transform:translateX(-200%)}to{transform:translateX(100vw)}}
+@keyframes ny-bob{to{transform:translateY(-2px)}}
 
 @media (max-width:1040px){.ny-hero{padding-bottom:230px}}
 @media (max-width:760px){
@@ -65,16 +50,13 @@
 .ny-ferris{display:none}
 .ny-greet{font-size:min(17px,4.1vw);gap:8px}
 .ny-ground{margin-left:-1262px}
-.ny-row{gap:4vw;bottom:32px}
-.ny-car{width:min(41vw,240px);margin-bottom:-10px}
-.ny-year{font-size:min(18vw,110px)}
+.ny-car{width:min(41vw,240px);bottom:22px;animation-duration:9s}
 .ny-beam{width:34vw;height:13vw}
 .ny-burst{width:190px;height:190px}
 .ny-burst-1{left:auto;right:-50px;top:90px}.ny-burst-2{left:auto;right:6px;top:auto;bottom:150px}.ny-burst-3{left:-30px;top:auto;bottom:140px;width:170px;height:170px}
 }
 @media (prefers-reduced-motion:reduce){
 .ny-scene,.ny-scene *{animation:none!important}
-.ny-car{transform:none!important}.ny-beam{opacity:.9}
-.ny-strip{transform:translateY(-1em)}
+.ny-car{transform:translateX(24px)}
 .ny-burst{opacity:.9}
 }

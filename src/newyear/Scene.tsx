@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import baku from "./baku.svg?raw";
 import car from "./car.svg?raw";
 import hills from "./hills.svg?raw";
@@ -14,23 +13,8 @@ const Burst = ({ n, a, b }: { n: number; a: string; b: string }) => (
 );
 
 export default function Scene({ dark }: { dark: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [play, setPlay] = useState(false);
-
-  // the car arrives and 2026 turns into 2027 when the visitor can see it, and again each time they come back
-  useEffect(() => {
-    const row = ref.current?.querySelector(".ny-row");
-    if (!row || typeof IntersectionObserver === "undefined") return setPlay(true);
-    const io = new IntersectionObserver(([e]) => {
-      if (e.intersectionRatio > 0.6) setPlay(true);
-      else if (!e.isIntersecting) setPlay(false);
-    }, { threshold: [0, 0.61] });
-    io.observe(row);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <div ref={ref} className={"ny-scene" + (play ? " ny-play" : "")} aria-hidden="true">
+    <div className="ny-scene" aria-hidden="true">
       {dark ? (
         <>
           <div className="ny-stars" />
@@ -47,22 +31,12 @@ export default function Scene({ dark }: { dark: boolean }) {
           <Drawing className="ny-ground" svg={hills} />
         </>
       )}
-      <div className="ny-row">
-        <div className="ny-car">
-          <svg className="ny-beam" viewBox="0 0 260 100" preserveAspectRatio="none">
-            <defs><linearGradient id="ny-beam"><stop offset="0" stopColor="#FFE27A" stopOpacity=".7" /><stop offset="1" stopColor="#FFE27A" stopOpacity="0" /></linearGradient></defs>
-            <path d="M0 38L260 0V100L0 56Z" fill="url(#ny-beam)" />
-          </svg>
-          <Drawing className="ny-body" svg={car} />
-        </div>
-        <div className="ny-year">
-          <span className="ny-digit">2</span>
-          <span className="ny-digit">0</span>
-          <span className="ny-digit">2</span>
-          <span className="ny-digit ny-last">
-            <span className="ny-strip"><span>6</span><span>7</span></span>
-          </span>
-        </div>
+      <div className="ny-car">
+        <svg className="ny-beam" viewBox="0 0 260 100" preserveAspectRatio="none">
+          <defs><linearGradient id="ny-beam"><stop offset="0" stopColor="#FFE27A" stopOpacity=".7" /><stop offset="1" stopColor="#FFE27A" stopOpacity="0" /></linearGradient></defs>
+          <path d="M0 38L260 0V100L0 56Z" fill="url(#ny-beam)" />
+        </svg>
+        <Drawing className="ny-body" svg={car} />
       </div>
     </div>
   );
