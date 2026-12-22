@@ -17,6 +17,7 @@ export const AZ: Record<string, string> = {
   "Close menu": "Menyunu bağla",
   "Switch to light mode": "İşıqlı rejimə keç",
   "Switch to dark mode": "Qaranlıq rejimə keç",
+  "2027: all road, no breakdowns!": "Yeni ildə yol çox, nasazlıq yox!",
   "Always ready": "Həmişə yola",
   "to": "",
   "drive.": "hazır.",

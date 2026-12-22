@@ -9,6 +9,9 @@ import app_head from "./assets/app/s3-head.webp";
 import app_list from "./assets/app/s3-list.webp";
 import React from "react";
 import { useLanding } from "./useLanding";
+import Logo from "./newyear/Logo";
+import { NewYearGreeting, NewYearScene } from "./newyear/NewYear";
+import { isNewYear } from "./newyear/season";
 import { NEWS, newsUrl } from "./news";
 import { CENTERS, PARTNERS, SPONSORS, TEAM, isShown, media } from "./content";
 import historyPreview from "./assets/history-preview.webp";
@@ -29,7 +32,7 @@ export default function App() {
       {/* NAV */}
       <header style={{position: "sticky", top: "0", zIndex: "10", background: "var(--hdr)", borderBottom: "1px solid var(--line)"}}>
       <div style={{maxWidth: "1200px", margin: "0 auto", padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap"}}>
-      <a href="#top" aria-label="CarCat home" style={{display: "flex", alignItems: "center", textDecoration: "none"}}><img src={img_bec8cbd1} className="cc-logo" alt="CarCat, always ready to drive" style={{height: "40px", width: "auto", display: "block"}} /></a>
+      <a href="#top" aria-label="CarCat home" style={{display: "flex", alignItems: "center", textDecoration: "none"}}><Logo /></a>
       <nav className="hd-desk" aria-label="Main" style={{display: "flex", gap: "28px", flexWrap: "wrap", fontSize: "15px", fontWeight: "500"}}>
       <a href="#how" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("How it works")}</a>
       <a href="#centers" style={{textDecoration: "none", color: "var(--ink2)"}}>{t("For service centers")}</a>
@@ -66,7 +69,7 @@ export default function App() {
       </header>
 
       {/* HERO */}
-      <section id="top" style={{position: "relative", background: "var(--soft)", overflow: "hidden"}}>
+      <section id="top" className={isNewYear() ? "ny-hero" : undefined} style={{position: "relative", background: "var(--soft)", overflow: "hidden"}}>
       <div className="hb-layer" aria-hidden="true" style={{position: "absolute", inset: "0", pointerEvents: "none", zIndex: "0"}}>
       <span className="mh-blob hb-blob" style={{position: "absolute", left: "2%", top: "4%", width: "300px", height: "300px", borderRadius: "50%", background: "#C6F24E", filter: "blur(70px)", opacity: "0.55"}}></span>
       <span className="mh-blob hb-blob" style={{position: "absolute", left: "30%", top: "0%", width: "220px", height: "220px", borderRadius: "50%", background: "#7CC4FF", filter: "blur(64px)", opacity: "0.4", animationDelay: "-3s"}}></span>
@@ -86,12 +89,14 @@ export default function App() {
       <div className="hb-chip" style={{position: "absolute", left: "46%", top: "82%", opacity: "0.6", transform: "rotate(8deg) scale(0.77)"}}><div className="hb-float" style={{display: "flex", alignItems: "center", gap: "8px", background: "var(--card)", border: "1px solid var(--line)", borderRadius: "12px", padding: "6px 12px 6px 6px", boxShadow: "0 12px 28px -18px rgba(0,0,0,0.35)", whiteSpace: "nowrap", animationDuration: "20s", animationDelay: "-2.6s"}}><span style={{width: "24px", height: "24px", borderRadius: "8px", background: "var(--t-peach)", display: "flex", alignItems: "center", justifyContent: "center"}}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{stroke: "var(--ink)"}}><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 5.5v1M18.5 12h-1M12 18.5v-1M5.5 12h1"></path></svg></span><span style={{fontSize: "12px", fontWeight: "700"}}>{t("Brake service")}</span></div></div>
       <div className="hb-chip" style={{position: "absolute", left: "72%", top: "30%", opacity: "0.55", transform: "rotate(-5deg) scale(0.81)"}}><div className="hb-float" style={{display: "flex", alignItems: "center", gap: "8px", background: "var(--card)", border: "1px solid var(--line)", borderRadius: "12px", padding: "6px 12px 6px 6px", boxShadow: "0 12px 28px -18px rgba(0,0,0,0.35)", whiteSpace: "nowrap", animationDuration: "19s", animationDelay: "-0.4s"}}><span style={{width: "24px", height: "24px", borderRadius: "8px", background: "var(--t-blue)", display: "flex", alignItems: "center", justifyContent: "center"}}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{stroke: "var(--ink)"}}><rect x="4" y="5" width="16" height="14" rx="2"></rect><path d="M8 9h8M8 12h8M8 15h8"></path></svg></span><span style={{fontSize: "12px", fontWeight: "700"}}>{t("Air filter")}</span></div></div>
       </div>
+      <NewYearScene dark={v.isDark} />
       <div style={{position: "relative", zIndex: "1", maxWidth: "1200px", margin: "0 auto", padding: "42px 24px", display: "flex", flexWrap: "wrap", gap: "48px", alignItems: "center"}}>
 
       <div style={{flex: "1 1 460px", minWidth: "0", display: "flex", flexDirection: "column", gap: "26px"}}>
+      <NewYearGreeting text={t("2027: all road, no breakdowns!")} />
       <h1 className="cc-rise cc-d1" style={{margin: "0", fontFamily: "Manrope, Inter, sans-serif", fontWeight: "800", fontSize: "76px", lineHeight: "1.0", letterSpacing: "-0.04em"}}>{t("Always ready")}<br />{t("to") && <>{t("to")} </>}<span style={{position: "relative", display: "inline-block"}}>{t("drive.")}<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true" style={{position: "absolute", left: "0", bottom: "-14px", width: "100%", height: "20px", overflow: "visible"}}><path className="cc-swoosh" pathLength="1" d="M4 16 C 80 4, 200 4, 296 12" fill="none" stroke={v.accent} strokeWidth="9" strokeLinecap="round"></path></svg></span></h1>
       <p className="cc-rise cc-d2" style={{margin: "6px 0 0", fontSize: "19px", lineHeight: "1.55", color: "var(--ink2)", maxWidth: "500px"}}>{t("Your car's maintenance plan, service bookings and full history, in one simple app.")}</p>
-      <div className="only-mob cc-rise cc-d3" style={{flexDirection: "column", gap: "14px", minWidth: "0"}}>
+      <div className="only-mob hb-mob cc-rise cc-d3" style={{flexDirection: "column", gap: "14px", minWidth: "0"}}>
       <div aria-hidden="true" style={{position: "relative", height: "210px", margin: "0 -8px"}}>
       <span className="mh-blob" style={{position: "absolute", left: "8%", top: "18%", width: "150px", height: "150px", borderRadius: "50%", background: v.accent, filter: "blur(36px)", opacity: "0.75"}}></span>
       <span className="mh-blob" style={{position: "absolute", right: "4%", top: "34%", width: "130px", height: "130px", borderRadius: "50%", background: "#7CC4FF", filter: "blur(36px)", opacity: "0.6", animationDelay: "-3s"}}></span>
